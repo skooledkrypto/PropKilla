@@ -1,0 +1,9 @@
+# Cost assumptions. These are the PROPOSALS from CLAUDE.md, not approved values.
+commission_per_contract_round_turn: 1.50   # PLACEHOLDER - Connor decides (USD, micro, round turn)
+slippage_ticks_per_side: 1                 # PLACEHOLDER - Connor decides (market + stop orders)
+target_slippage_ticks: 0                   # PLACEHOLDER - Connor decides (limit exits; 0 = fill at limit price)
+limit_requires_trade_through_ticks: 1      # PLACEHOLDER - Connor decides (price must trade this far THROUGH a limit to count as filled; 0 = touch fills)
+# Optional per-instrument overrides, e.g.:
+# overrides:
+#   MCL: {slippage_ticks_per_side: 2}
+overrides: {}

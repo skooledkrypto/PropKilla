@@ -1,0 +1,46 @@
+# FundedNext Futures 50K (template) - TEMPLATE. EVERY VALUE BELOW IS UNVERIFIED.
+# Numbers are rough placeholders so the simulator can run; they were NOT taken from the firm's site.
+# Replace each one from the firm's official rules page (and written support confirmation) before trusting any result.
+id: fundednext_50k_template
+firm: FundedNext Futures
+plan: 50K (template)
+verified: false
+checked: null
+account_size: 50000
+evaluation:
+  profit_target: 3000            # UNVERIFIED
+  max_drawdown: 2000             # UNVERIFIED
+  drawdown_type: eod_trailing      # UNVERIFIED - intraday_trailing | eod_trailing | static
+  drawdown_lock: at_start_balance   # UNVERIFIED - none | at_start_balance
+  drawdown_lock_offset: 0      # UNVERIFIED
+  eod_breach_check: intraday   # UNVERIFIED - intraday | eod
+  daily_loss_limit: null       # UNVERIFIED
+  daily_loss_action: fail      # UNVERIFIED - fail | pause
+  consistency_pct: 0.4        # UNVERIFIED
+  min_trading_days: 1          # UNVERIFIED
+  max_contracts: 5             # UNVERIFIED
+  max_contracts_unit: minis    # UNVERIFIED - minis | micros | unconfirmed
+  micros_per_mini: 10          # UNVERIFIED
+  max_trades_per_day: null     # UNVERIFIED
+  time_limit_days: null        # UNVERIFIED
+  flatten_by: "15:10"          # UNVERIFIED - America/Chicago
+fees:
+  eval_fee: 150                # UNVERIFIED
+  eval_fee_period: one_time     # UNVERIFIED - monthly | one_time
+  trading_days_per_month: 21
+  reset_fee: null              # UNVERIFIED
+  activation_fee: 0            # UNVERIFIED
+funded:                        # UNVERIFIED block
+  max_drawdown: 2000
+  drawdown_type: eod_trailing
+  drawdown_lock: at_start_balance
+  drawdown_lock_offset: 0
+  daily_loss_limit: null
+  consistency_pct: null
+  max_contracts: 5
+  profit_split: 0.90
+  payout_min_balance_buffer: 2000
+  payout_min_amount: 250
+  payout_max_amount: null
+  payout_min_trading_days: 5
+  payout_every_n_days: 10

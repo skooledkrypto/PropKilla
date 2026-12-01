@@ -1,0 +1,8 @@
+# Pass/fail thresholds for advancing a strategy. PROPOSALS from CLAUDE.md, not approved.
+min_oos_trades: 200                  # PLACEHOLDER - Connor decides
+require_oos_profit_after_costs: true # PLACEHOLDER - Connor decides
+min_mc_pass_rate: 0.60               # PLACEHOLDER - Connor decides
+min_edge_over_zero_edge_pass_rate: 0.20  # PLACEHOLDER - Connor decides (pass rate minus matched zero-edge pass rate)
+min_deflated_sharpe_prob: 0.95       # PLACEHOLDER - Connor decides
+max_pbo: 0.50                        # PLACEHOLDER - Connor decides
+budget_cap_usd: null                 # PLACEHOLDER - Connor decides (total spend on evals/data; null = not set)

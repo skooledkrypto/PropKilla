@@ -1,0 +1,44 @@
+# TradeDay 25K, Intraday trailing drawdown.
+# Source: plan-page screenshot + official pages checked 2026-12-01 (see CLAUDE.md). Re-verify before relying on it.
+id: tradeday_25k_intraday
+firm: TradeDay
+plan: 25K Intraday
+verified: partial          # target/drawdown/limit/consistency/min-days from the plan page; everything marked UNVERIFIED is a guess
+checked: "2026-12-01"
+account_size: 25000
+evaluation:
+  profit_target: 1500
+  max_drawdown: 1000
+  drawdown_type: intraday_trailing     # trails the unrealized (intra-trade) equity peak
+  drawdown_lock: at_start_balance      # UNVERIFIED - threshold stops trailing once it reaches the starting balance
+  drawdown_lock_offset: 0              # UNVERIFIED
+  daily_loss_limit: null               # UNVERIFIED - none shown on the plan page
+  daily_loss_action: fail              # fail | pause (only used if daily_loss_limit is set)
+  consistency_pct: 0.30                # best day must be <= 30% of total profit
+  min_trading_days: 5
+  max_contracts: 2                     # plan page says 2; minis vs micros UNCONFIRMED
+  max_contracts_unit: unconfirmed      # minis | micros | unconfirmed
+  micros_per_mini: 10                  # UNVERIFIED - only used if max_contracts_unit is "minis"
+  max_trades_per_day: 200
+  time_limit_days: null                # UNVERIFIED
+  flatten_by: "15:50"                  # UNVERIFIED - America/Chicago; positions must be flat by this time
+fees:
+  eval_fee: 99                 # PLACEHOLDER - Connor decides / UNVERIFIED (USD)
+  eval_fee_period: monthly     # UNVERIFIED - monthly | one_time
+  trading_days_per_month: 21
+  reset_fee: 99                # UNVERIFIED
+  activation_fee: 139          # UNVERIFIED
+funded:                        # everything in this block is UNVERIFIED
+  max_drawdown: 1000
+  drawdown_type: intraday_trailing
+  drawdown_lock: at_start_balance
+  drawdown_lock_offset: 0
+  daily_loss_limit: null
+  consistency_pct: null
+  max_contracts: 2
+  profit_split: 0.90
+  payout_min_balance_buffer: 1000   # profit above start that must stay in the account
+  payout_min_amount: 250
+  payout_max_amount: null
+  payout_min_trading_days: 5
+  payout_every_n_days: 10

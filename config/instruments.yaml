@@ -1,0 +1,62 @@
+# Candidate instruments. Being listed here is NOT a decision to trade them.
+# Tick size / tick value are CME contract specs. Sessions and roll rules are PLACEHOLDERS.
+# All times are America/Chicago (CME time).
+defaults:
+  timezone: America/Chicago
+  globex_open: "17:00"      # previous calendar day
+  globex_close: "16:00"
+instruments:
+  MNQ:
+    name: Micro E-mini Nasdaq-100
+    exchange: CME
+    tick_size: 0.25
+    tick_value: 0.50
+    is_micro: true
+    roll_months: [H, M, U, Z]
+    rth_start: "08:30"   # PLACEHOLDER - Connor decides (session to trade)
+    rth_end: "15:00"     # PLACEHOLDER - Connor decides
+  MES:
+    name: Micro E-mini S&P 500
+    exchange: CME
+    tick_size: 0.25
+    tick_value: 1.25
+    is_micro: true
+    roll_months: [H, M, U, Z]
+    rth_start: "08:30"   # PLACEHOLDER - Connor decides
+    rth_end: "15:00"     # PLACEHOLDER - Connor decides
+  MYM:
+    name: Micro E-mini Dow
+    exchange: CBOT
+    tick_size: 1.0
+    tick_value: 0.50
+    is_micro: true
+    roll_months: [H, M, U, Z]
+    rth_start: "08:30"   # PLACEHOLDER - Connor decides
+    rth_end: "15:00"     # PLACEHOLDER - Connor decides
+  M2K:
+    name: Micro E-mini Russell 2000
+    exchange: CME
+    tick_size: 0.10
+    tick_value: 0.50
+    is_micro: true
+    roll_months: [H, M, U, Z]
+    rth_start: "08:30"   # PLACEHOLDER - Connor decides
+    rth_end: "15:00"     # PLACEHOLDER - Connor decides
+  MGC:
+    name: Micro Gold
+    exchange: COMEX
+    tick_size: 0.10
+    tick_value: 1.00
+    is_micro: true
+    roll_months: [G, J, M, Q, V, Z]
+    rth_start: "07:20"   # PLACEHOLDER - Connor decides
+    rth_end: "12:30"     # PLACEHOLDER - Connor decides
+  MCL:
+    name: Micro WTI Crude Oil
+    exchange: NYMEX
+    tick_size: 0.01
+    tick_value: 1.00
+    is_micro: true
+    roll_months: [F, G, H, J, K, M, N, Q, U, V, X, Z]
+    rth_start: "08:00"   # PLACEHOLDER - Connor decides
+    rth_end: "13:30"     # PLACEHOLDER - Connor decides
