@@ -500,6 +500,11 @@ namespace PropKilla.Tests
             Check(!k3.Restore("garbage") && !k3.Restore("") && !k3.Restore("v1|1|2|3"), "bad text rejected");
             Check(!k3.Restore("v1|24000|25000|25000|25000|0|0|0|2026-12-01|1|"), "floor above peak rejected");
             Check(k3.Floor == 24000, "state untouched after a rejected restore");
+            PropRulesKillSwitch k5 = new PropRulesKillSwitch(KCfg());
+            Check(k5.SeedFloor(24650) && k5.Floor == 24650 && k5.Peak == 25650, "floor seeded from the firm's dashboard");
+            Check(!k5.SeedFloor(24000) && k5.Floor == 24650, "seeding never lowers the floor");
+            k5.OnEquity(D1, 25200, 0);
+            Check(!k5.CheckEntry(D1, 1, 0, 400).IsOk && k5.CheckEntry(D1, 1, 0, 399).IsOk, "seeded floor limits entry risk (room 550 - buffer 150)");
             k.Disable("x|y");
             PropRulesKillSwitch k4 = new PropRulesKillSwitch(KCfg());
             Check(k4.Restore(k.Serialize()) && k4.Disabled, "disabled flag survives a restart");

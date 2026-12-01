@@ -136,7 +136,7 @@ namespace NinjaTrader.NinjaScript.Strategies
                 RequireTarget = false; CheckAccountPosition = true; EquitySource = PkEquitySource.AccountCashValue;
                 NewsCalendarPath = ""; NewsFailClosed = false; NewsFlatten = false;
                 DataStaleSeconds = 30; SlippageTicksForRisk = 2; CommissionPerContractRoundTurn = 1.5;
-                TradeHistorical = false; ResetHaltOnStart = false; EnableTelegram = true;
+                TradeHistorical = false; ResetHaltOnStart = false; EnableTelegram = true; KnownFloorOverride = 0;
             }
             else if (State == State.DataLoaded)
             {
@@ -150,6 +150,8 @@ namespace NinjaTrader.NinjaScript.Strategies
                 if (targetOrder != null) targetOrder = GetRealtimeOrder(targetOrder);
                 if (flattenOrder != null) flattenOrder = GetRealtimeOrder(flattenOrder);
                 LoadState();
+                if (KnownFloorOverride > 0 && kill.SeedFloor(KnownFloorOverride))
+                    Info(string.Format(CultureInfo.InvariantCulture, "drawdown floor seeded from KnownFloorOverride: {0:F2}", kill.Floor));
                 if (EnableTelegram)
                 {
                     TelegramAlertSink tg = new TelegramAlertSink(Name + " " + Instrument.MasterInstrument.Name + " " + Account.Name);
@@ -736,6 +738,8 @@ namespace NinjaTrader.NinjaScript.Strategies
         public double FirmDailyLossLimit { get; set; }
         [NinjaScriptProperty, Range(0, int.MaxValue), Display(Name = "Max contracts (0 = none)", GroupName = "PropKilla 1 - Firm rules", Order = 8)]
         public int MaxContracts { get; set; }
+        [NinjaScriptProperty, Range(0, double.MaxValue), Display(Name = "Current floor from firm dashboard ($, 0 = compute)", GroupName = "PropKilla 1 - Firm rules", Order = 10)]
+        public double KnownFloorOverride { get; set; }
         [NinjaScriptProperty, Display(Name = "Flatten time (HH:mm Central)", GroupName = "PropKilla 1 - Firm rules", Order = 9)]
         public string FlattenTime { get; set; }
 

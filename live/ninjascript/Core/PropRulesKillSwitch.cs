@@ -218,6 +218,20 @@ namespace PropKilla.Core
             return KillDecision.Ok;
         }
 
+        /// <summary>
+        /// Start from a floor the firm already reports (an account that is part-way through an evaluation).
+        /// Only ever raises the floor. Without this, a strategy attached mid-evaluation would compute the
+        /// floor from StartBalance and could believe it has more room than the firm allows.
+        /// </summary>
+        public bool SeedFloor(double knownFloor)
+        {
+            if (double.IsNaN(knownFloor) || knownFloor <= Floor) return false;
+            double max = cfg.LockAtStartBalance ? cfg.StartBalance + cfg.LockOffset : double.MaxValue;
+            Floor = Math.Min(knownFloor, max);
+            if (Floor + cfg.MaxDrawdown > Peak) Peak = Floor + cfg.MaxDrawdown;
+            return true;
+        }
+
         /// <summary>Count a trade (call when an entry order is submitted).</summary>
         public void OnEntrySubmitted() { TradesToday++; }
 
