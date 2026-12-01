@@ -44,7 +44,7 @@ $refs = @(
     (Join-Path $fw "System.Data.dll"), (Join-Path $fw "Microsoft.CSharp.dll"), (Join-Path $fw "netstandard.dll"),
     (Join-Path $wpf "WindowsBase.dll"), (Join-Path $wpf "PresentationCore.dll"), (Join-Path $wpf "PresentationFramework.dll"),
     (Join-Path $ntBin "NinjaTrader.Core.dll"), (Join-Path $ntBin "NinjaTrader.Gui.dll"),
-    (Join-Path $custom "NinjaTrader.Custom.dll"), (Join-Path $custom "NinjaTrader.Vendor.dll")
+    (Join-Path $custom "NinjaTrader.Custom.dll")
 ) | Where-Object { Test-Path $_ } | ForEach-Object { "/r:$_" }
 $extra = Get-ChildItem $ntBin -Filter "SharpDX*.dll" -ErrorAction SilentlyContinue | ForEach-Object { "/r:$($_.FullName)" }
 $strat = Get-ChildItem (Join-Path $here "Strategies") -Filter *.cs | ForEach-Object { $_.FullName }
