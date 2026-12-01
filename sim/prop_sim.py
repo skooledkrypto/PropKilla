@@ -1,0 +1,256 @@
+"""Prop-rules simulator: replays trade lists (with intra-trade excursions) against a firm profile.
+
+Inputs are the backtest engine's trades. Equity is checked INSIDE each trade (MAE / MFE / intra-trade
+drawdown), not just at the close, because trailing-drawdown accounts die on excursions.
+
+Monte Carlo resamples whole trading days (blocks of consecutive days if block_days > 1), including days
+with no trades, so intraday structure and trade frequency are preserved.
+
+Outputs per firm profile: pass %, blow %, timeout %, expected evaluation cost per attempt, expected cost
+per pass, expected funded payouts and EV per attempt.
+
+ZERO-EDGE BASELINES
+  * matched baseline (`flip_pool`): the same days with every trade's direction flipped, pooled with the
+    originals. Gross expectancy is exactly zero; size, frequency, volatility and costs are unchanged.
+  * random-entry baseline: sim/zero_edge.py runs the random-entry strategy through the same engine.
+A strategy's pass rate means nothing until it is compared with these.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+
+import numpy as np
+import pandas as pd
+
+from config.loader import AccountRules, FirmProfile
+from risk.rules import BREACH_DAILY_LOSS, BREACH_DRAWDOWN, OK, AccountTracker
+
+# columns of a day's trade array
+GROSS, COMM, MAE, MFE, DD, RU, QTY, HOLD = range(8)
+PASS, BLOW, TIMEOUT = "pass", "blow", "timeout"
+
+
+@dataclass(frozen=True)
+class Overlay:
+    """The bot's own risk rules, applied on top of the firm's (mirrors the live kill switch)."""
+    stop_when_target_reached: bool = True     # stop trading for the day once the pass conditions are met
+    daily_profit_cap_pct_of_target: float | None = None   # stop for the day after this much profit
+    daily_loss_stop: float | None = None      # stop for the day after losing this much (USD)
+    drawdown_buffer: float = 0.0              # stop for the day when room to the floor falls below this
+
+
+@dataclass
+class Attempt:
+    outcome: str
+    days: int
+    profit: float
+    fail_reason: str | None = None
+    trades: int = 0
+    clipped: int = 0
+    skipped: int = 0
+
+
+def build_day_pool(trades: pd.DataFrame, all_days) -> list[np.ndarray]:
+    """One float array per trading day (rows = trades in time order). Days with no trades get an empty array."""
+    all_days = [int(d) for d in all_days]
+    pool = {d: [] for d in all_days}
+    if len(trades):
+        t = trades.sort_values("entry_time")
+        arr = t[["gross_pnl", "commission", "mae_usd", "mfe_usd", "intra_dd_usd", "intra_ru_usd", "qty",
+                 "hold_seconds"]].to_numpy(dtype=float)
+        for d, row in zip(t["trading_day"].to_numpy(), arr):
+            if int(d) not in pool:
+                raise ValueError(f"trade on day {d} which is not in all_days")
+            pool[int(d)].append(row)
+    return [np.array(pool[d], dtype=float).reshape(-1, 8) for d in all_days]
+
+
+def flip_day(day: np.ndarray) -> np.ndarray:
+    """Same trades with the direction reversed: gross flips sign, MAE<->MFE, drawdown<->run-up. Costs stay."""
+    out = day.copy()
+    if len(day):
+        out[:, GROSS] = -day[:, GROSS]
+        out[:, MAE] = -day[:, MFE]
+        out[:, MFE] = -day[:, MAE]
+        out[:, DD] = day[:, RU]
+        out[:, RU] = day[:, DD]
+    return out
+
+
+def flip_pool(pool: list[np.ndarray]) -> list[np.ndarray]:
+    """Matched zero-edge pool: the original days plus their mirror images."""
+    return list(pool) + [flip_day(d) for d in pool]
+
+
+def simulate_account(day_seq, rules: AccountRules, start_balance: float, is_micro: bool,
+                     overlay: Overlay = Overlay(), stage: str = "evaluation",
+                     max_days: int | None = None) -> tuple[Attempt, AccountTracker, float]:
+    """Run one account through a sequence of days. Returns (attempt, tracker, payouts_to_trader)."""
+    acct = AccountTracker(rules, start_balance)
+    limit = rules.contract_limit(is_micro)
+    cap = None
+    if overlay.daily_profit_cap_pct_of_target is not None and rules.profit_target:
+        cap = overlay.daily_profit_cap_pct_of_target * rules.profit_target
+    horizon = max_days if max_days is not None else 10 ** 9
+    if rules.time_limit_days is not None:
+        horizon = min(horizon, rules.time_limit_days)
+    n_days = n_trades = clipped = skipped = 0
+    payouts = 0.0
+    last_payout_day = 0
+
+    for day in day_seq:
+        if n_days >= horizon:
+            break
+        n_days += 1
+        for row in day:
+            if not acct.can_trade():
+                skipped += 1
+                continue
+            # the bot's own stops (kill-switch overlay)
+            if cap is not None and acct.day_pnl >= cap:
+                skipped += 1
+                continue
+            if overlay.daily_loss_stop is not None and acct.day_pnl <= -overlay.daily_loss_stop:
+                skipped += 1
+                continue
+            if overlay.drawdown_buffer and acct.room <= overlay.drawdown_buffer:
+                skipped += 1
+                continue
+            if (stage == "evaluation" and overlay.stop_when_target_reached
+                    and acct.profit >= acct.required_profit() and acct.days_traded + 1 >= rules.min_trading_days):
+                skipped += 1
+                continue
+            scale = 1.0
+            if limit is not None and row[QTY] > limit:
+                scale = limit / row[QTY]
+                clipped += 1
+            n_trades += 1
+            status = acct.on_trade((row[GROSS] - row[COMM]) * scale, row[MAE] * scale, row[MFE] * scale,
+                                   row[DD] * scale)
+            if status in (BREACH_DRAWDOWN, BREACH_DAILY_LOSS):
+                break
+        acct.end_day()
+        if acct.failed:
+            return Attempt(BLOW, n_days, acct.profit, acct.fail_reason, n_trades, clipped, skipped), acct, payouts
+        if stage == "evaluation":
+            if acct.passed():
+                return Attempt(PASS, n_days, acct.profit, None, n_trades, clipped, skipped), acct, payouts
+        else:
+            if (acct.days_traded >= rules.payout_min_trading_days
+                    and acct.days_traded - last_payout_day >= rules.payout_every_n_days):
+                avail = acct.balance - acct.start - rules.payout_min_balance_buffer
+                if rules.payout_max_amount is not None:
+                    avail = min(avail, rules.payout_max_amount)
+                if avail >= max(rules.payout_min_amount, 0.01) and (
+                        rules.consistency_pct is None or acct.consistency_ok()):
+                    acct.withdraw(avail)
+                    payouts += avail * rules.profit_split
+                    last_payout_day = acct.days_traded
+    return Attempt(TIMEOUT, n_days, acct.profit, None, n_trades, clipped, skipped), acct, payouts
+
+
+def _sample_days(pool: list[np.ndarray], n: int, rng: np.random.Generator, block_days: int) -> list[np.ndarray]:
+    m = len(pool)
+    if block_days <= 1:
+        return [pool[k] for k in rng.integers(0, m, size=n)]
+    out: list[np.ndarray] = []
+    while len(out) < n:
+        s = int(rng.integers(0, m))
+        out.extend(pool[(s + k) % m] for k in range(block_days))
+    return out[:n]
+
+
+@dataclass
+class PropSimResult:
+    firm_id: str
+    n_sims: int
+    pass_rate: float
+    blow_rate: float
+    timeout_rate: float
+    pass_rate_ci95: tuple[float, float]
+    avg_days_to_pass: float
+    avg_days_per_attempt: float
+    exp_eval_cost: float            # fees per attempt
+    cost_per_pass: float            # fees spent per funded account obtained (inf if it never passes)
+    funded_payout_mean: float       # trader's share, per funded account, over the funded horizon
+    funded_blow_rate: float
+    ev_per_attempt: float           # pass_rate * (funded payouts - activation fee) - eval cost
+    blow_reasons: dict
+    trades_clipped: int
+    pool_days: int
+    pool_trades: int
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+def monte_carlo(pool: list[np.ndarray], firm: FirmProfile, is_micro: bool, n_sims: int = 2000,
+                horizon_days: int = 60, funded_horizon_days: int = 60, seed: int = 0,
+                overlay: Overlay = Overlay(), block_days: int = 1) -> PropSimResult:
+    if not pool:
+        raise ValueError("empty day pool")
+    rng = np.random.default_rng(seed)
+    outcomes = {PASS: 0, BLOW: 0, TIMEOUT: 0}
+    reasons: dict[str, int] = {}
+    days_pass, days_all, cost, clipped = [], [], 0.0, 0
+    for _ in range(n_sims):
+        att, _, _ = simulate_account(_sample_days(pool, horizon_days, rng, block_days), firm.evaluation,
+                                     firm.account_size, is_micro, overlay, "evaluation", horizon_days)
+        outcomes[att.outcome] += 1
+        days_all.append(att.days)
+        clipped += att.clipped
+        cost += firm.fees.eval_cost(att.days)
+        if att.outcome == PASS:
+            days_pass.append(att.days)
+        elif att.outcome == BLOW:
+            reasons[att.fail_reason] = reasons.get(att.fail_reason, 0) + 1
+
+    funded_mean = funded_blow = 0.0
+    if firm.funded is not None:
+        pay, blows = [], 0
+        for _ in range(n_sims):
+            att, _, p = simulate_account(_sample_days(pool, funded_horizon_days, rng, block_days), firm.funded,
+                                         firm.account_size, is_micro, overlay, "funded", funded_horizon_days)
+            pay.append(p)
+            blows += att.outcome == BLOW
+        funded_mean, funded_blow = float(np.mean(pay)), blows / n_sims
+
+    p = outcomes[PASS] / n_sims
+    se = np.sqrt(max(p * (1 - p), 1e-12) / n_sims)
+    exp_cost = cost / n_sims
+    return PropSimResult(
+        firm_id=firm.id, n_sims=n_sims, pass_rate=p, blow_rate=outcomes[BLOW] / n_sims,
+        timeout_rate=outcomes[TIMEOUT] / n_sims,
+        pass_rate_ci95=(max(0.0, p - 1.96 * se), min(1.0, p + 1.96 * se)),
+        avg_days_to_pass=float(np.mean(days_pass)) if days_pass else float("nan"),
+        avg_days_per_attempt=float(np.mean(days_all)),
+        exp_eval_cost=exp_cost,
+        cost_per_pass=(exp_cost / p + firm.fees.activation_fee) if p > 0 else float("inf"),
+        funded_payout_mean=funded_mean, funded_blow_rate=funded_blow,
+        ev_per_attempt=p * (funded_mean - firm.fees.activation_fee) - exp_cost,
+        blow_reasons=reasons, trades_clipped=clipped, pool_days=len(pool),
+        pool_trades=int(sum(len(d) for d in pool)),
+    )
+
+
+def replay_history(pool: list[np.ndarray], firm: FirmProfile, is_micro: bool,
+                   overlay: Overlay = Overlay()) -> list[Attempt]:
+    """Walk the days in their real order, starting a fresh evaluation after each pass or blow."""
+    out, i = [], 0
+    while i < len(pool):
+        att, _, _ = simulate_account(pool[i:], firm.evaluation, firm.account_size, is_micro, overlay, "evaluation")
+        out.append(att)
+        i += max(att.days, 1)
+    return out
+
+
+def hold_rule_check(trades: pd.DataFrame, rule: dict | None) -> dict | None:
+    """Tradeify-style payout rule: share of trades and of profit from trades held longer than N seconds."""
+    if not rule or not len(trades):
+        return None
+    long_held = trades["hold_seconds"] > rule["min_hold_seconds"]
+    profit = trades["net_pnl"].clip(lower=0)
+    frac_trades = float(long_held.mean())
+    frac_profit = float(profit[long_held].sum() / profit.sum()) if profit.sum() > 0 else 0.0
+    return {"frac_trades": frac_trades, "frac_profit": frac_profit,
+            "ok": frac_trades > rule["min_fraction_of_trades"] and frac_profit > rule["min_fraction_of_profit"]}
