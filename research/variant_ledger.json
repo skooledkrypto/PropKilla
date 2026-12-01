@@ -1,0 +1,200 @@
+{
+ "synthetic/orb/M2K": [
+  "1e7ca4139b7b3ade",
+  "45d6c943cf98edce",
+  "4f40e6116c102a29",
+  "5d3c0a69a32a67b3",
+  "7f25753020be42d8",
+  "b08446632f50af4c",
+  "cd529e2824cef993",
+  "e600ac439374d544",
+  "e970cff55b0dc1b2"
+ ],
+ "synthetic/orb/MCL": [
+  "1e7ca4139b7b3ade",
+  "45d6c943cf98edce",
+  "4f40e6116c102a29",
+  "5d3c0a69a32a67b3",
+  "7f25753020be42d8",
+  "b08446632f50af4c",
+  "cd529e2824cef993",
+  "e600ac439374d544",
+  "e970cff55b0dc1b2"
+ ],
+ "synthetic/orb/MES": [
+  "1e7ca4139b7b3ade",
+  "45d6c943cf98edce",
+  "4f40e6116c102a29",
+  "5d3c0a69a32a67b3",
+  "7f25753020be42d8",
+  "b08446632f50af4c",
+  "cd529e2824cef993",
+  "e600ac439374d544",
+  "e970cff55b0dc1b2"
+ ],
+ "synthetic/orb/MGC": [
+  "1e7ca4139b7b3ade",
+  "45d6c943cf98edce",
+  "4f40e6116c102a29",
+  "5d3c0a69a32a67b3",
+  "7f25753020be42d8",
+  "b08446632f50af4c",
+  "cd529e2824cef993",
+  "e600ac439374d544",
+  "e970cff55b0dc1b2"
+ ],
+ "synthetic/orb/MNQ": [
+  "1e7ca4139b7b3ade",
+  "45d6c943cf98edce",
+  "4f40e6116c102a29",
+  "5d3c0a69a32a67b3",
+  "7f25753020be42d8",
+  "b08446632f50af4c",
+  "cd529e2824cef993",
+  "e600ac439374d544",
+  "e970cff55b0dc1b2"
+ ],
+ "synthetic/orb/MYM": [
+  "1e7ca4139b7b3ade",
+  "45d6c943cf98edce",
+  "4f40e6116c102a29",
+  "5d3c0a69a32a67b3",
+  "7f25753020be42d8",
+  "b08446632f50af4c",
+  "cd529e2824cef993",
+  "e600ac439374d544",
+  "e970cff55b0dc1b2"
+ ],
+ "synthetic/trend_regime/M2K": [
+  "02b4bc70eb8f02a0",
+  "05119184df61a337",
+  "11bb5a873bda39b4",
+  "2f621ad23de12239",
+  "52141e3657f01447",
+  "5278174006732d36",
+  "59bc8b4a0411797e",
+  "92063000ebb286c0",
+  "fa8b0e5a090e8d35"
+ ],
+ "synthetic/trend_regime/MCL": [
+  "02b4bc70eb8f02a0",
+  "05119184df61a337",
+  "11bb5a873bda39b4",
+  "2f621ad23de12239",
+  "52141e3657f01447",
+  "5278174006732d36",
+  "59bc8b4a0411797e",
+  "92063000ebb286c0",
+  "fa8b0e5a090e8d35"
+ ],
+ "synthetic/trend_regime/MES": [
+  "02b4bc70eb8f02a0",
+  "05119184df61a337",
+  "11bb5a873bda39b4",
+  "2f621ad23de12239",
+  "52141e3657f01447",
+  "5278174006732d36",
+  "59bc8b4a0411797e",
+  "92063000ebb286c0",
+  "fa8b0e5a090e8d35"
+ ],
+ "synthetic/trend_regime/MGC": [
+  "02b4bc70eb8f02a0",
+  "05119184df61a337",
+  "11bb5a873bda39b4",
+  "2f621ad23de12239",
+  "52141e3657f01447",
+  "5278174006732d36",
+  "59bc8b4a0411797e",
+  "92063000ebb286c0",
+  "fa8b0e5a090e8d35"
+ ],
+ "synthetic/trend_regime/MNQ": [
+  "02b4bc70eb8f02a0",
+  "05119184df61a337",
+  "11bb5a873bda39b4",
+  "2f621ad23de12239",
+  "52141e3657f01447",
+  "5278174006732d36",
+  "59bc8b4a0411797e",
+  "92063000ebb286c0",
+  "fa8b0e5a090e8d35"
+ ],
+ "synthetic/trend_regime/MYM": [
+  "02b4bc70eb8f02a0",
+  "05119184df61a337",
+  "11bb5a873bda39b4",
+  "2f621ad23de12239",
+  "52141e3657f01447",
+  "5278174006732d36",
+  "59bc8b4a0411797e",
+  "92063000ebb286c0",
+  "fa8b0e5a090e8d35"
+ ],
+ "synthetic/vwap_reversion/M2K": [
+  "2c63c42d82934145",
+  "333860610d8e5c5e",
+  "44bce9c751dc9c87",
+  "855445fe02c84604",
+  "893f74c3c5d4813a",
+  "8bf9d90f4cbd7c0b",
+  "b726609421ed2695",
+  "ccd98ef2675e1951",
+  "cce0fd8616d8e2a3"
+ ],
+ "synthetic/vwap_reversion/MCL": [
+  "2c63c42d82934145",
+  "333860610d8e5c5e",
+  "44bce9c751dc9c87",
+  "855445fe02c84604",
+  "893f74c3c5d4813a",
+  "8bf9d90f4cbd7c0b",
+  "b726609421ed2695",
+  "ccd98ef2675e1951",
+  "cce0fd8616d8e2a3"
+ ],
+ "synthetic/vwap_reversion/MES": [
+  "2c63c42d82934145",
+  "333860610d8e5c5e",
+  "44bce9c751dc9c87",
+  "855445fe02c84604",
+  "893f74c3c5d4813a",
+  "8bf9d90f4cbd7c0b",
+  "b726609421ed2695",
+  "ccd98ef2675e1951",
+  "cce0fd8616d8e2a3"
+ ],
+ "synthetic/vwap_reversion/MGC": [
+  "2c63c42d82934145",
+  "333860610d8e5c5e",
+  "44bce9c751dc9c87",
+  "855445fe02c84604",
+  "893f74c3c5d4813a",
+  "8bf9d90f4cbd7c0b",
+  "b726609421ed2695",
+  "ccd98ef2675e1951",
+  "cce0fd8616d8e2a3"
+ ],
+ "synthetic/vwap_reversion/MNQ": [
+  "2c63c42d82934145",
+  "333860610d8e5c5e",
+  "44bce9c751dc9c87",
+  "855445fe02c84604",
+  "893f74c3c5d4813a",
+  "8bf9d90f4cbd7c0b",
+  "b726609421ed2695",
+  "ccd98ef2675e1951",
+  "cce0fd8616d8e2a3"
+ ],
+ "synthetic/vwap_reversion/MYM": [
+  "2c63c42d82934145",
+  "333860610d8e5c5e",
+  "44bce9c751dc9c87",
+  "855445fe02c84604",
+  "893f74c3c5d4813a",
+  "8bf9d90f4cbd7c0b",
+  "b726609421ed2695",
+  "ccd98ef2675e1951",
+  "cce0fd8616d8e2a3"
+ ]
+}

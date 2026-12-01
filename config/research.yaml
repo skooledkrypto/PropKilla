@@ -1,0 +1,51 @@
+# Research run config. Every value is a PLACEHOLDER - Connor decides.
+#   uv run python -m research.runner --config config/research.yaml
+data:
+  source: synthetic            # PLACEHOLDER - Connor decides: synthetic | databento (databento needs data pulled first)
+  bar_minutes: 1               # PLACEHOLDER - Connor decides (1 = most accurate fills; coarser bars bias results DOWN)
+  start: null                  # optional "YYYY-MM-DD" filter for stored data
+  end: null
+  synthetic:
+    start: "2024-01-02"
+    days: 250
+    seed: 7
+  roll:
+    rule: volume               # PLACEHOLDER - Connor decides: volume | calendar
+    adjust: difference         # PLACEHOLDER - Connor decides: difference | ratio | none
+
+markets: [MNQ, MES, MYM, M2K, MGC, MCL]   # PLACEHOLDER - Connor decides (candidates, not a choice)
+strategies: all                # "all" = every enabled strategy in config/strategies.yaml, or a list of names
+firms: all                     # "all" = every profile in config/firms/, or a list of ids
+
+engine:
+  flatten_time: "15:00"        # PLACEHOLDER - Connor decides (CT). Must be at or before every firm's flatten_by
+  hold_overnight: false
+  require_stop: true
+
+validation:
+  holdout_frac: 0.20           # PLACEHOLDER - Connor decides. Last 20% of days is locked away
+  walk_forward:
+    train_days: 60             # PLACEHOLDER - Connor decides
+    test_days: 20              # PLACEHOLDER - Connor decides
+    step_days: null            # null = test_days
+    anchored: false
+    selection_metric: sharpe   # PLACEHOLDER - Connor decides: sharpe | net_pnl
+    min_train_trades: 10
+  pbo_blocks: 10
+  mc_reshuffle_sims: 2000
+
+prop_sim:
+  n_sims: 1000                 # PLACEHOLDER - Connor decides (more = tighter confidence intervals)
+  horizon_days: 60             # PLACEHOLDER - Connor decides: trading days allowed per evaluation attempt
+  funded_horizon_days: 60      # PLACEHOLDER - Connor decides: how long a funded account is simulated
+  block_days: 1                # >1 resamples blocks of consecutive days (keeps streaks)
+  seed: 2026
+  overlay:                     # the bot's own stops, mirrored by the live kill switch
+    stop_when_target_reached: true
+    daily_profit_cap_pct_of_target: null   # PLACEHOLDER - Connor decides (proposal in CLAUDE.md: 0.25)
+    daily_loss_stop: null                  # PLACEHOLDER - Connor decides (USD)
+    drawdown_buffer: 0                     # PLACEHOLDER - Connor decides (USD kept clear of the floor)
+
+report:
+  out_dir: reports
+ledger: research/variant_ledger.json
