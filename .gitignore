@@ -1,0 +1,20 @@
+# secrets
+.env
+.env.*
+!.env.example
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# third-party reference clones (read-only study material)
+reference/*
+!reference/README.md
+# local market data + generated output
+data/store/
+reports/
+journal/*.sqlite
+# C# build output
+live/ninjascript/Tests/bin/
+*.exe
+*.pdb

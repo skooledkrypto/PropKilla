@@ -1,0 +1,120 @@
+# Project: PropKilla
+
+Read this whole file before doing anything.
+
+## Rule #1 for Claude: Connor makes the decisions
+- Nothing in the "Open decisions" section is decided. Do not pick for Connor, and do not write code that quietly assumes an answer.
+- When a decision is needed, present the options, the evidence (data, backtest results, firm rules) and the trade-offs, then **ask**. Recommending is fine; deciding is not.
+- Research should produce evidence for decisions, not start from them. Example: test strategies across many markets instead of choosing a market first.
+- When Connor makes a decision, record it in the "Decisions log" with the date and the reason.
+
+## Goal (stated by Connor)
+**Make money.** PropKilla is a fully automated futures trading bot built to pass prop firm evaluations, trade funded accounts and earn payouts. **No manual trading at any stage.**
+
+Because real money is on the line, every component is judged by one question: does it raise the odds of profitable payouts after all costs (evaluation fees, data, platform, commissions, slippage)? Anything that only looks good in a backtest doesn't count.
+
+## Open decisions (NOT decided)
+| Decision | Options on the table | What would settle it |
+|---|---|---|
+| Markets/instruments | Any futures the firm permits (e.g. micros: MNQ, MES, MYM, M2K, MGC, MCL, others) | Strategy research across all candidates |
+| Strategy type | Open: breakouts, mean reversion, trend, regime-filtered, others | Out-of-sample testing |
+| Timeframe / session | Open | Research |
+| Prop firm | TradeDay (Connor showed its plan page), MFFU, FundedNext Futures, others. Connor has previously used MFFU and TradeDay | Written support confirmation; reasons previous accounts ended |
+| Plan / account size / drawdown type | e.g. TradeDay 25K Intraday vs End of Day, other sizes | Strategy's drawdown profile from research |
+| Live platform | NinjaScript in NinjaTrader (Tradovate or Rithmic connection), other firm-supported platforms | Firm rules + strategy needs |
+| Research tools | Python + Databento (proposed), NautilusTrader or a simpler backtester, others | Connor's choice |
+| Budget cap | Connor to set | Connor |
+| Pass/fail thresholds for a strategy | Connor to set (proposals below) | Connor |
+
+## Hard constraints (from official firm pages, checked Dec 1, 2026; re-verify before relying on them)
+These apply only if that firm is chosen.
+- **TradeDay:** own automated systems only, on a supported platform (NinjaTrader, Tradovate, TradingView, Jigsaw, Quantower). No bots purchased from third parties. No platform API access is given to traders. Max 200 trades per day. No trading from an external or slow data feed. No queue-gaming of the simulated matching engine. No coordinated or opposing trades across accounts. Shared bots across multiple users → all accounts shut down.
+- **TradeDay 25K plan page (screenshot):** $1,500 profit target, $1,000 trailing max drawdown, 2-contract position limit (minis vs micros unconfirmed), 30% consistency, 5 minimum trading days. Intraday or End of Day drawdown offered.
+- **MFFU:** own automated strategies allowed if they don't exploit simulated fills; no HFT; live automation must follow CME guidelines; no tight-bracket or no-slippage exploitation; no copying between traders or shared devices.
+- **FundedNext Futures:** EAs/bots allowed in Challenge and funded accounts; no latency abuse or order flooding; no setup support.
+- **Tradeify:** bots allowed with proof of sole ownership and a live video; cannot use the same bot at other firms; no HFT; payouts require >50% of trades and >50% of profit from trades held over 10 seconds.
+- **Topstep:** API bots are not allowed in the Live Funded Account. Connor ruled Topstep out.
+
+## Reference repos and tools (options, not decisions)
+Clone references into `reference/` (shallow, `--depth 1`). Read them for patterns; check each license before copying code (no license = read only). Never copy a strategy from them as-is.
+
+**Futures / prop execution**
+- https://github.com/TexasCoding/project-x-py: async Python SDK for ProjectX/TopstepX. Reference for order and position tracking (Topstep itself is ruled out).
+- https://github.com/rundef/projectx-api: lighter ProjectX SDK, same use.
+- https://github.com/MadeByDiesel/ProjectX-Trading-Bot: full MNQ bot on ProjectX. Reference for bot structure: config, reconnects, end-of-day flatten.
+- https://github.com/liteoj/async_rithmic: Python client for Rithmic. Only relevant if a chosen firm allows Rithmic API access (TradeDay does not give API access; Bulenox charges $100/mo for third-party Rithmic tools).
+- https://github.com/tradovate/example-api-trading-strategy: Tradovate's official API example (JS). Prop accounts usually have the API disabled.
+
+**Backtesting / data**
+- https://github.com/nautechsystems/nautilus_trader: event-driven backtester with a Databento adapter; same code for backtest and live.
+- Databento (https://databento.com): CME historical data; $125 free credits for new accounts. Research only; may not be a live signal source at TradeDay.
+
+**Prop rules / risk**
+- https://github.com/wteja/propfirm-calculator: drawdown, profit target and consistency math. Reference for the prop-rules simulator and kill switch.
+- https://github.com/LuxAlgo/prop-firm-sim (MIT): Monte Carlo pass-rate simulator with custom rule specs, trade-list CSV input and an MCP server. Limitation: equity is only checked at trade close, so it understates trailing-drawdown risk. Our own simulator must model intraday excursions.
+- https://github.com/benediktille-design/prop-firm-zero-edge (no license, read only): research showing a **zero-edge** strategy passes futures evals about 17–26% of the time. **Passing one evaluation is NOT proof of edge.** Use it as the baseline: a strategy must beat the zero-edge pass rate by a wide margin in simulation.
+- https://github.com/gabrielee5/prop-firm-simulator: challenge + funded expected-value analysis (pass rate × payout value − fees). Reference for judging whether an evaluation is worth buying.
+- Risk Guardian (free NinjaTrader 8 AddOn, eltraderfinanciado.com): account-level guard for EOD/intraday trailing drawdown, consistency, trades per day, mandatory close time and news blocks; stops automated strategies and locks the account when a limit is hit. Option for a second, independent safety layer beside the bot's own kill switch. No public repo found; verify license and TradeDay rules support before using.
+
+**NinjaTrader 8 execution frameworks (if NinjaScript is chosen)**
+- https://github.com/MicroTrendsLtd/NinjaTrader8 (MIT, ATSQuadroStrategyBase): unmanaged-mode trade engine base with overfill prevention and multi-bracket exits. Slow development; study it, don't depend on it blindly.
+- https://github.com/gjh33/SmartStrategies (MIT): NT8 strategy framework with trade tracking and automatic order management. Not fully reviewed; check commit activity first.
+- NinjaTrader docs, Unmanaged Approach and SampleOnOrderUpdate: official reference for order-event handling. Known gotcha: on Rithmic, execution and position events arrive on separate feeds and can come out of order. The reconciler must handle that.
+
+**Validation / overfitting detection**
+- https://pypi.org/project/deflated-sharpe/: Deflated Sharpe Ratio. Corrects for how many variants were tested.
+- https://github.com/esvhd/pypbo: Probability of Backtest Overfitting (CSCV), probabilistic Sharpe, minimum track record length.
+- https://github.com/polakowo/vectorbt: fast vectorized backtests and walk-forward optimization for screening many ideas and markets quickly (alternative to NautilusTrader for the screening stage).
+- Rule: record the number of variants tried for every strategy (needed for the Deflated Sharpe).
+
+**Journal**
+- https://github.com/Eleven-Trading/TradeNote (GPL-3.0, self-hosted, ~900 stars) or https://github.com/LuxAlgo/trade-journal (MIT, SQLite): trade journals for reviewing live results against the backtest.
+
+**Rejected (do not use)**
+- Paid or marketplace "bots", "90% accurate" signal sellers, Fiverr/freelancer bridges: banned at most firms (third-party bots) and unverifiable.
+- TradingView-webhook middlemen (TradersPost, PickMyTrade, CrossTrade) as the bot itself: third-party ATS, which TradeDay forbids.
+- CSV/file-bridge bots (e.g. Python writing signals for NinjaTrader to read): the bridge pattern that broke the previous bot.
+
+**AI trading stack (from Miles Deutscher's setup guide)**
+- https://github.com/HKUDS/Vibe-Trading: strategy idea screening with a 450+ alpha library (stocks/crypto data; use as an idea source, then retest on futures).
+- https://github.com/shiyu-coder/Kronos: candlestick forecasting model; test as an optional entry filter on held-out data.
+- https://github.com/Jakeschincariol/day-trader-skill: the Time Machine method (replay a setup on every past day; how often did the target hit before the stop).
+- https://github.com/tradermonty/claude-trading-skills: market-regime detection, drawdown circuit breaker, pre-trade gate, trade journal and post-mortem patterns.
+- https://github.com/mvanhorn/last30days-skill: sentiment research (low relevance to the bot).
+- https://github.com/ZhuLinsen/daily_stock_analysis: reusable Telegram alert pattern for bot notifications.
+- https://github.com/TauricResearch/TradingAgents (0.7.x branch): multi-agent stock rating (low relevance; token-heavy).
+
+## Things that are true regardless of firm (engineering requirements, not strategy choices)
+- Backtests must include commissions and slippage (values configurable).
+- The live bot must enforce the chosen firm's drawdown, daily loss, consistency and contract limits in code, with a kill switch that acts before a limit is hit.
+- Order-state reconciler: after every order event, verify the actual position and working orders match the expected state; if not, flatten, cancel, disable, alert. Unit-test wrong direction, missing or corrupted stop, inverted take-profit, orphaned brackets and partial fills. (Lesson from the previous bot.)
+- Avoid a two-language bridge in the live bot if possible. The previous bot's worst bugs came from Python and C# disagreeing about state. Raise it with Connor if a design needs one.
+- Validation must use data the strategy never saw (walk-forward or holdout), not one in-sample window.
+
+## Proposals awaiting Connor's approval (defaults only if he approves)
+- Commission $1.50 per micro round turn and 1 tick of slippage per side as starting assumptions.
+- A strategy advances only if: profitable after costs out-of-sample, ≥ 200 out-of-sample trades, passes ≥ 60% of Monte Carlo simulated evaluations under the chosen firm's rules.
+- Daily profit cap at 25% of the profit target (buffer under a 30% consistency rule).
+- Sim-account run with zero reconciler incidents before buying an evaluation.
+
+## Suggested build order (Connor can reorder)
+1. Data access for many candidate markets
+2. Backtest harness with costs
+3. Validation tools (walk-forward, Monte Carlo, prop-rules simulator)
+4. Strategy research across markets → present results to Connor for decisions
+5. Live platform implementation (after Connor picks firm and platform)
+6. Reconciler, kill switch, sim run
+7. Evaluation purchase (Connor's call)
+
+## Decisions log
+| Date | Decision | Reason |
+|---|---|---|
+| 2026-12-01 | Fully automated, no manual trading at any stage | Connor's requirement |
+| 2026-12-01 | Topstep ruled out | API bots not allowed on Live Funded Account |
+| 2026-12-01 | Project name: PropKilla | Connor |
+| 2026-12-01 | Purpose: making money (payouts), not research | Connor |
+
+## Safety rules for Claude
+- Never place orders. Connor enables strategies himself.
+- Never ask for, print, or store credentials in the repo. Use a gitignored `.env`.
+- Real money is at risk. Report results honestly, including bad ones: flag overfitting, too few trades, or results that rely on unrealistic fills, even when they look profitable.

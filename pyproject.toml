@@ -1,0 +1,27 @@
+[project]
+name = "propkilla"
+version = "0.1.0"
+description = "Research, validation and prop-rules simulation for an automated futures bot"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "pyyaml>=6",
+    "scipy>=1.14",
+    "python-dotenv>=1.0",
+    "tzdata>=2024.1",
+    "requests>=2.32",
+    "databento>=0.40",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
