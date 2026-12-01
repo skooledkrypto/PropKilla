@@ -3,6 +3,33 @@
 If a session restarts: read this file, then `docs/CONNOR_TODO.md`. All 13 build items are done; what remains
 needs Connor (keys, firm rules, NinjaTrader sim testing, decisions).
 
+## Recap for the next session (written 2026-12-01, end of session 1)
+
+**Where things stand:** all 13 build items are built, tested and committed (11 commits + this one). Everything
+ran on synthetic data only. Nothing has touched real market data, a real account or a running NinjaTrader.
+
+**What Connor has not done yet (as of the end of session 1):** none of `docs/CONNOR_TODO.md`. No `.env`, no
+Databento key, no Telegram bot, no firm rules verified, NinjaTrader install script not run, none of the 21
+decisions made.
+
+**Start the next session by asking Connor which of these he has done**, then pick up at the first one that is
+not:
+1. Section 0 self-check (`uv run pytest`, C# build script, `research.runner --quick`).
+2. Databento key in `.env`, one-symbol one-month test download (first real API call; loader is mock-tested only).
+3. First research run on real data (`data.source: databento`), without `--unlock-holdout`.
+4. Firm rules verified in `config/firms/*.yaml` from written support answers.
+5. Telegram bot.
+6. NinjaTrader install + 14-step sim checklist (the strategy base has never run inside NinjaTrader).
+
+**Likely first problems on real data:** Databento parent-symbol downloads cost more than expected and hit the
+$10 cap; NinjaTrader export headers differ from the assumed ones (`journal/nt_import.py` `ALIASES`); NinjaScript
+runtime event ordering differs from what the reconciler assumes.
+
+**Session log**
+| Session | Date | What happened |
+|---|---|---|
+| 1 | 2026-12-01 | Autonomous build of all 13 items; docs written; Connor asked for an end-of-session summary and a start-of-session recap every session. |
+
 ## Final summary (autonomous build session, 2026-12-01)
 
 ### Built
