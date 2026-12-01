@@ -71,6 +71,23 @@ class TelegramNotifier:
                 self._sleep(1.5 * (attempt + 1))
         return SendResult(False, last)
 
+    def find_chat_ids(self) -> list[tuple[str, str]]:
+        """Chats that recently messaged the bot, as (chat_id, name). Send the bot any message first."""
+        if not self._token:
+            return []
+        try:
+            r = self.session.get(f"https://api.telegram.org/bot{self._token}/getUpdates", timeout=self.timeout)
+            if r.status_code != 200:
+                return []
+            out = {}
+            for u in r.json().get("result", []):
+                chat = (u.get("message") or u.get("channel_post") or {}).get("chat") or {}
+                if "id" in chat:
+                    out[str(chat["id"])] = chat.get("title") or chat.get("username") or chat.get("first_name") or ""
+            return sorted(out.items())
+        except Exception:
+            return []
+
     # ---- message helpers
     def fill(self, instrument: str, side: str, qty: int, price: float, position: int) -> SendResult:
         return self.send(f"FILL {instrument} {side} {qty} @ {price} | position {position:+d}")
@@ -103,8 +120,21 @@ def format_daily_summary(trades: pd.DataFrame, day=None) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Telegram notifier")
     ap.add_argument("--test", action="store_true", help="send a test message (never prints the token)")
+    ap.add_argument("--find-chat-id", action="store_true",
+                    help="list chat ids that messaged the bot (needs only TELEGRAM_BOT_TOKEN)")
     args = ap.parse_args(argv)
     n = TelegramNotifier()
+    if args.find_chat_id:
+        if not n._token:
+            print(f"BLOCKED: {TOKEN_VAR} is not set in .env")
+            return 2
+        chats = n.find_chat_ids()
+        if not chats:
+            print("No chats found. Open your bot in Telegram, press Start, send it any message, then run this again.")
+            return 1
+        for cid, name in chats:
+            print(f"chat id {cid}  ({name})")
+        return 0
     if not n.configured:
         print(f"BLOCKED: {TOKEN_VAR} / {CHAT_VAR} are not set in .env (see docs/CONNOR_TODO.md)")
         return 2

@@ -1,0 +1,84 @@
+# KNOWN ISSUES
+
+Nothing here failed a test. These are limits, assumptions and unverified parts that could cost money if ignored.
+Ordered by how much they matter.
+
+## Not yet verified against the real thing
+
+1. **The NinjaScript strategy base has never run inside NinjaTrader.** The three files in
+   `live/ninjascript/Strategies/` compile against the installed NinjaTrader 8.1 assemblies, and the logic they
+   call is unit-tested, but no order has been placed in sim or live. Event ordering, order-state transitions and
+   `Account` values are assumptions until the sim checklist in `live/ninjascript/README.md` is done.
+2. **Databento loader has only run against a mock.** The client calls match the installed `databento` 0.91
+   package's signatures, but no request has been sent. Downloading by parent symbol (`MNQ.FUT`) returns every
+   contract month, so the cost estimate may be several times a single continuous series. The $10 cap will
+   refuse it and say so.
+3. **NinjaTrader export column names are taken from documentation, not a real file.** If
+   `journal/nt_import.py` cannot find a column it stops and lists the headers it saw; add the name to `ALIASES`.
+4. **Firm rules and fees are mostly unverified.** TradeDay target, drawdown, contract limit, consistency and
+   minimum days come from the plan page. Every fee, every funded-stage rule and every number in the MFFU,
+   FundedNext and Tradeify templates is a placeholder. EV and cost-per-pass figures mean nothing until these
+   are replaced (see `DECISIONS_NEEDED.md` D8).
+5. **Kill-switch equity source.** Live, the kill switch reads account cash value plus account unrealized P&L.
+   Whether those match the firm's own drawdown calculation (commissions, timing, tick-level peaks) has to be
+   checked on the firm's connection. A firm that marks the peak on every tick can see a higher peak than
+   NinjaTrader reports. The drawdown buffer is the protection against that gap.
+6. **Attaching to an account that is already in progress.** The floor is computed from the start balance unless
+   a saved state file exists. For an evaluation already under way, enter the firm's current floor in
+   "Current floor from firm dashboard" or the bot will think it has more room than it does.
+
+## Modelling limits (research side)
+
+7. **Intra-trade risk uses three summary numbers per trade** (MAE, MFE, worst peak-to-trough swing), not the
+   tick path. Inside a bar the favorable extreme is assumed to come first. This overstates trailing-drawdown
+   breaches, more so on coarse bars.
+8. **The fill model is conservative by design** and biased against the strategy: stop wins ties, limits need a
+   trade-through, gaps fill at the open, targets never fill better than the limit. On synthetic data a
+   zero-edge random strategy shows a small negative gross expectancy on 5-minute bars (about -$3.8 per trade on
+   MNQ) and about -$1.5 on 1-minute bars (not statistically different from zero). Use 1-minute bars for decisions.
+9. **Fills are still not real fills.** No queue position, no partial fills, no order-book depth. One tick of
+   slippage is a placeholder. Strategies with tight brackets are the most exposed (and are what firms flag as
+   exploiting simulated fills).
+10. **Monte Carlo resamples days as if independent.** Losing streaks and volatility regimes are broken up, so
+    blow rates can be understated. `prop_sim.block_days` > 1 keeps runs of days together.
+11. **Funded-stage simulation is generic.** One payout policy shape (buffer, minimum, frequency, split). The
+    floor does not move after a payout. Real firms differ, and all funded values are unverified.
+12. **Consistency rule is modelled as "best day ≤ X% of total profit".** Firms word it differently. Live, only
+    the daily profit cap protects it; minimum trading days and consistency are not tracked by the live bot.
+13. **The random-entry baseline depends on its own sizing.** With 1 micro and a 60-tick bracket it almost never
+    reaches a target in 60 days (mostly timeouts), so its pass rate reads near 0%. The published 17 to 26%
+    zero-edge figures use much larger risk per trade. The MATCHED baseline (the strategy's own trades with
+    direction flipped) is the fair comparison and is what the gates use.
+14. **Walk-forward uses a shortcut** (each variant is backtested once and sliced by day). It is exact only
+    because positions are never held overnight; `hold_overnight: true` is refused by the walk-forward.
+15. **One position at a time, one market per strategy instance.** No portfolio simulation across markets on one
+    account (shared drawdown, shared contract limit).
+16. **Deflated Sharpe trial count** is every distinct variant ever run on that data source. It cannot count
+    ideas tried and discarded outside this code.
+17. **CME calendar is rule-based.** Holiday full and early closes are computed, not downloaded. Irregular
+    sessions (for example a Good Friday that trades part of the day) are not modelled. Real data wins: the
+    backtest uses whatever bars exist.
+18. **Roll handling:** ratio back-adjustment moves prices off the tick grid; difference adjustment can make old
+    prices negative for some markets. Rolls were tested on synthetic two-contract data only.
+19. **Parity timestamps.** Python stamps fills at the bar open, NinjaTrader's Strategy Analyzer at the bar close.
+    The parity checker tolerates and reports the constant offset; a real mismatch inside one bar can hide in it.
+
+## Live-side limits
+
+20. **A rejected or missing entry still counts toward max trades per day** (counted at submit).
+21. **Telegram from NinjaTrader** reads Windows environment variables, sends on a background thread and drops
+    messages silently if Telegram is unreachable (they are still in the log file).
+22. **No automatic news calendar.** The CSV is maintained by hand. The sample file contains example rows only.
+23. **Time zones.** Exchange time is derived from NinjaTrader's configured time zone and Windows' "Central
+    Standard Time" zone. A wrong NinjaTrader time-zone setting shifts the flatten time.
+24. **`IsExitOnSessionCloseStrategy` is off** so NinjaTrader does not create orders the reconciler does not know.
+    The bot's own flatten time is the only end-of-day exit.
+25. **No .NET SDK on this PC.** C# tests are compiled with the .NET Framework compiler that ships with Windows;
+    the NinjaScript compile check uses the Roslyn compiler from Visual Studio Build Tools, which happens to be
+    installed. On a PC without it, that check is skipped and compiling happens inside NinjaTrader.
+
+## Housekeeping
+
+26. Git prints "LF will be replaced by CRLF" warnings on Windows. Harmless.
+27. `research/variant_ledger.json` currently holds 162 synthetic variants from the plumbing runs. They are keyed
+    under `synthetic/` and do not count against real-data research.
