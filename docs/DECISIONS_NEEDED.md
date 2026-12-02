@@ -207,6 +207,15 @@ Everything else marked `UNVERIFIED` in the firm YAMLs is **deferred until a stra
   funded half of EV (payout rules) is still a guess, so a hard gate can pass or fail a strategy on made-up numbers.
 - **Settles it:** Connor. Also which fee EV should use (the code uses the regular $99).
 
+### D24. Overnight run blanks (2026-12-02)
+- **Where:** `config/overnight.yaml` (`split`), `config/research.yaml` (the lock), and the data purchase.
+- **Needed:** data budget in dollars, years of 1-minute history, screening/validation split, and the lock.
+- **Evidence and Claude's recommendation:** `docs/RESEARCH_REPORT_2026-12-02.md`, section 7 (5 years of MES, MYM,
+  M2K and MCL for $41.70; 45% screening / 35% validation / 20% holdout).
+- **Also to confirm:** simulator horizons (120 / 120 trading days) and whether MNQ stays excluded by the
+  feasibility screen.
+- **Settles it:** Connor.
+
 ## Previously failed (from the old bot; full evidence in `docs/PRIOR_BOT_REVIEW.md`)
 
 These are kept out of the first research run. `config/strategies.yaml` lists them under `previously_failed` and the

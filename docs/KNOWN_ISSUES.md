@@ -91,3 +91,23 @@ Ordered by how much they matter.
 26. Git prints "LF will be replaced by CRLF" warnings on Windows. Harmless.
 27. `research/variant_ledger.json` currently holds 162 synthetic variants from the plumbing runs. They are keyed
     under `synthetic/` and do not count against real-data research.
+
+## Added in the overnight run (2026-12-02)
+
+- **TradeDay's official pages contradict each other** for FastPass 50K: minimum trading days (3, none, or 7),
+  funded drawdown ($2,000 on the plan card, $1,500 in one worked example), one-time fee versus "next subscription
+  payment". `config/firms/tradeday_fastpass_50k_eod.yaml` uses the stricter value and simulates three rules under
+  both readings (drawdown lock, minimum days, payout consistency basis).
+- **Tier-1 news liquidation is not modelled.** TradeDay closes positions 2 minutes before tier-1 releases and
+  allows re-entry 2 minutes after. The backtest holds through them.
+- **Not found on official pages:** commissions, payout frequency, what the drawdown does after a payout (modelled
+  strictly: the floor does not move down), any daily loss limit. The funded scaling rule (+1 contract per $2,000
+  of profit) is not modelled.
+- **The Deflated Sharpe gate is applied to out-of-sample returns with the full trial count.** That is strict. On
+  the planted-edge synthetic run it rejected strategies with very high out-of-sample Sharpe. The gate is unchanged.
+- **Simulator horizons (120 trading days each for the evaluation and the funded stage) are Claude's settings** in
+  `config/overnight.yaml`, not Connor's. Expected payout only counts payouts inside the funded horizon.
+- **Partial exits are not testable** (one position, one exit per trade).
+- **Feasibility screen:** days are 24-hour UTC windows, commissions are placeholders, and QG was not screened
+  (its download hung twice; the hung request may have cost about $0.015 without being recorded in the ledger).
+- **The old runner (`research/runner.py`) with `firms: all` now also loads the FastPass profile.**

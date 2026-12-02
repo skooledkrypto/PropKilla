@@ -1,39 +1,42 @@
 # PROGRESS
 
-If a session restarts: read this file, then `docs/CONNOR_TODO.md`. All 13 build items are done; what remains
-needs Connor (keys, firm rules, NinjaTrader sim testing, decisions).
+If a session restarts: read this file, then `docs/RESEARCH_REPORT_2026-12-02.md`.
 
-## Recap for the next session (written 2026-12-01, session 3)
+## Recap for the next session (written 2026-12-02, session 4: overnight run)
 
-**Where things stand:** build complete; 118 Python tests and 153 C# checks. The Databento key works. One real
-download has been made (M2K, November 2026, $0.12) and it exposed and fixed a roll bug. No research has run on
-real data: the lock `real_data_research_confirmed` is still false and only Connor sets it.
+**Where things stand:** Connor ordered an overnight autonomous research run on TradeDay FastPass 50K End of Day.
+Phases 1 and 2 are done. **Phase 3 (strategy research on real data) has not started**: the instruction left the
+data budget, the years of history and the screening/validation split blank, and the real-data lock
+(`real_data_research_confirmed`) is still false and only Connor sets it. No 1-minute data was bought. No strategy
+has been tested on real data. 147 Python tests pass.
 
-**Done in session 3:** spend guard (`data/spend.py`, `config/data_spend.yaml`, `docs/DATA_SPEND.md`); cost table
-for 1/3/5 years (in `DECISIONS_NEEDED.md` D22); TradeDay fees from the plan page; review of the old bot
-(`docs/PRIOR_BOT_REVIEW.md`); previously failed approaches listed and blocked from the runner.
+**Overnight checkpoints (resume from the first one not done):**
+| Phase | Status | Where |
+|---|---|---|
+| Decisions logged | Done | `CLAUDE.md` decisions log |
+| FastPass 50K profile from official pages; payout rules in the simulator | Done | `config/firms/tradeday_fastpass_50k_eod.yaml`, `sim/prop_sim.py` |
+| 1. Feasibility screen (daily bars, $0.60) | Done: MES, M2K, MYM, MCL pass | `docs/FEASIBILITY.md` |
+| 1b. Buy 1-minute data for the passers | **Blocked: needs Connor's budget and years** | estimates in the research report, section 7 |
+| 2. Idea bank and 1,000-trial budget, pre-registered | Done | `research/IDEA_BANK.md` |
+| 3. Funnel code (stages A to D, validation, stress, prop fit, stats) | Built; proven on synthetic data | `research/funnel.py`, `config/overnight.yaml` |
+| 3. Funnel run on real data | **Blocked: needs data, the split and the lock** | `uv run python -m research.funnel --stage all` |
+| Morning report | Written (reports the block); regenerate after the run | `docs/RESEARCH_REPORT_2026-12-02.md` |
 
-**Waiting on Connor (he left these blank in his last message):**
-1. Gates: confirm as listed, or list changes (at least 200 out-of-sample trades, profit after costs, 60% simulated
-   pass rate, 20 points over the matched zero-edge baseline, Deflated Sharpe 0.95, PBO 0.50 or lower, EV above 0).
-2. Expected-value gate: hard gate or report-only (D23), and which fee it uses ($99 regular or $39.60 sale).
-3. Flat-by times for the two readings (placeholders 15:10 and 15:50 CT). Evidence: the old bot's code cites a
-   TradeDay liquidation at 16:50 ET (15:50 CT) and flattened itself at 16:30 ET (15:30 CT).
-4. Project data-spend cap (`project_cap_usd`, not set; the code ceiling is the $61.99 of credits).
-5. Which history to buy (D22). Claude's recommendation: all six markets, 3 years, about $43.05.
-6. Whether the opening-range breakout and VWAP reversion stay in the first run (the old bot screened both on MNQ
-   and neither cleared its bar).
-7. Whether to import the old bot's already-paid full-size data (ES, NQ, RTY, YM, GC, CL, 2024-01 to 2026-08) as
-   a cross-check.
+**Waiting on Connor (the four blanks):**
+1. Data budget in dollars for the 1-minute purchase. Claude's recommendation: $42.
+2. Years of history. Claude's recommendation: 5 years of MES, MYM, M2K, MCL ($41.70; $61.28 of credits remain).
+3. Screening/validation split. Claude's recommendation: 45% / 35%, with the 20% holdout.
+4. Set `real_data_research_confirmed: true` in `config/research.yaml` himself.
 
-Also on Connor: rotate the Tradovate API secret found in the old repo's git history; compare the $0.12 ledger
-entry with the Databento portal balance; fix line 1 of `.env` (python-dotenv warns it cannot parse it, though the
-key loads); and set `real_data_research_confirmed: true` himself once he has confirmed the search budget, gates
-and cost assumptions.
+Also for Connor to confirm: the simulator horizons (120 trading days for the evaluation and for the funded stage),
+and whether MNQ stays out (it fails the feasibility size rule at 1 contract). Still open from session 3: rotate
+the Tradovate API secret found in the old repo's history; fix line 1 of `.env`; compare the ledger with the
+Databento portal (one hung request may have cost about $0.015 without being recorded).
 
-**Next steps for Claude after his decisions:** log them in `CLAUDE.md`; buy the approved data through the loader
-(it asks for approval above $5 and never passes the ceiling); check the roll list on the multi-year data; then,
-only after the lock is set, run the first real research.
+**Next steps for Claude after his answers:** log them in `CLAUDE.md`; put the split in `config/overnight.yaml`; buy
+the data cheapest first through `data.databento_loader` (free estimate first, stop at the budget); check the roll
+list on the multi-year data; run the funnel stage by stage, committing after each; cross-check any finalist with
+LuxAlgo prop-firm-sim; regenerate the report.
 
 ## Benchmark (2026-12-01, end of session 3, commit `f2f1f4f`)
 
@@ -64,6 +67,7 @@ and no `.env` are out of date: see the recap and benchmark above.
 | 1 | 2026-12-01 | Autonomous build of all 13 items; docs written; Connor asked for an end-of-session summary and a start-of-session recap every session. |
 | 2 | 2026-12-01 | Connor: strategy first, TradeDay automation confirmed, firm questions deferred. Built strict/generous readings of four unknown TradeDay rules (config, simulator, report, flag). Fixed a simulator bug: an account that reached the target before the minimum trading days stopped one day short and timed out, which understated pass rates on any plan with a minimum-days rule. Added a real-data research lock and a 1/3/5-year Databento cost estimate. 114 Python tests pass. Full synthetic run: 92 s, 0 of 90 rows meet the gates under either reading. |
 | 3 | 2026-12-01 | Committed session 2. Databento key verified; spend guard built; M2K one-month test download ($0.12) found and fixed a roll bug (tail of every download switched to the thin back month; thin serial months now skipped). Cost estimates for 1/3/5 years. Old bot NinjaKing reviewed: no evaluation passed, backtests had look-ahead and no costs, execution bridge failed repeatedly; one secret found in its git history (names only in the review). Connor's message left gates, EV gate, flat-by times and the spend cap blank, so those were not logged as decided. |
+| 4 | 2026-12-02 | Overnight run instruction (FastPass 50K EOD only). Official FastPass rules fetched and profiled; simulator now models the 5 x $150 payout rule, cycle consistency, payout cap and reserve. Feasibility screen on real daily bars ($0.60): 4 of 40 products pass at 1 contract. Idea bank pre-registered (19 setups, 17 filter states, 16 exits, 1,000-trial budget). Staged-composition funnel built and run end to end on synthetic data (no-edge: 0 of 68 setups advance; planted edge: found, and still refused as a winner on fewer than 200 out-of-sample trades). Real-data research did not start: budget, years and split were blank and the lock is Connor's. |
 
 ## Final summary (autonomous build session, 2026-12-01)
 
