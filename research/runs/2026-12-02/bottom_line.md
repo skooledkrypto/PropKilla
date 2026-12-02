@@ -8,3 +8,5 @@
 | The real-data research lock | not mentioned | `real_data_research_confirmed` in `config/research.yaml` is false, and the logged decision is that only Connor sets it |
 
 What did get done: Phase 1 (feasibility screen on real daily bars, $0.60), Phase 2 (pre-registered idea bank and trial budget), the FastPass 50K profile from TradeDay's official pages, and the whole Phase 3 funnel, built and proven end to end on synthetic data. Once the four items are set, the run starts with the commands in section 7.
+
+**Update, 2026-12-02:** Connor cancelled the run ("no more research, halt now"). Nothing further was bought or run. Section 7 describes what a restart would need.

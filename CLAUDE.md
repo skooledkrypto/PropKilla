@@ -127,6 +127,7 @@ Clone references into `reference/` (shallow, `--depth 1`). Read them for pattern
 | 2026-12-01 | Strategies are built by staged composition: entry setup + up to 2 context filters + exit template + daily risk rules, in stages A to D on screening data, with the whole menu and the total trial budget pre-registered in `research/IDEA_BANK.md` before Stage A. Every combination tested counts toward the Deflated Sharpe. Never search all combinations | Connor (overnight instruction) |
 | 2026-12-01 | Overnight run rules: the last 20% of each instrument's data is a holdout and stays locked; gates and trial budget never change mid-run; a near-miss is never reported as a winner; code and reports are committed, never data or `.env` | Connor (overnight instruction) |
 | 2026-12-01 | NOT decided (left blank in the overnight instruction, so not logged as decisions): the dollar pre-approval for 1-minute data, the number of years to buy, the screening/validation split, and whether the instruction counts as Connor's confirmation for `real_data_research_confirmed` | Claude's note; Connor to fill in |
+| 2026-12-02 | Overnight research run cancelled: halt, no more research for now. No 1-minute data bought, the split not chosen, the real-data lock stays false, simulator horizons to be revisited later | Connor (the night had already passed) |
 
 ## Safety rules for Claude
 - Never place orders. Connor enables strategies himself.

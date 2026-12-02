@@ -4,6 +4,9 @@ If a session restarts: read this file, then `docs/RESEARCH_REPORT_2026-12-02.md`
 
 ## Recap for the next session (written 2026-12-02, session 4: overnight run)
 
+**HALTED by Connor on 2026-12-02: "no more research, halt now". The overnight run is cancelled. Do not buy data or
+start the funnel until Connor asks. The items below are what a restart would need, not a to-do list.**
+
 **Where things stand:** Connor ordered an overnight autonomous research run on TradeDay FastPass 50K End of Day.
 Phases 1 and 2 are done. **Phase 3 (strategy research on real data) has not started**: the instruction left the
 data budget, the years of history and the screening/validation split blank, and the real-data lock
@@ -22,7 +25,7 @@ has been tested on real data. 147 Python tests pass.
 | 3. Funnel run on real data | **Blocked: needs data, the split and the lock** | `uv run python -m research.funnel --stage all` |
 | Morning report | Written (reports the block); regenerate after the run | `docs/RESEARCH_REPORT_2026-12-02.md` |
 
-**Waiting on Connor (the four blanks):**
+**What a restart would need from Connor (he answered none of these; horizons: "revisit later"):**
 1. Data budget in dollars for the 1-minute purchase. Claude's recommendation: $42.
 2. Years of history. Claude's recommendation: 5 years of MES, MYM, M2K, MCL ($41.70; $61.28 of credits remain).
 3. Screening/validation split. Claude's recommendation: 45% / 35%, with the 20% holdout.
@@ -33,7 +36,7 @@ and whether MNQ stays out (it fails the feasibility size rule at 1 contract). St
 the Tradovate API secret found in the old repo's history; fix line 1 of `.env`; compare the ledger with the
 Databento portal (one hung request may have cost about $0.015 without being recorded).
 
-**Next steps for Claude after his answers:** log them in `CLAUDE.md`; put the split in `config/overnight.yaml`; buy
+**Steps for Claude only if Connor restarts the run:** log them in `CLAUDE.md`; put the split in `config/overnight.yaml`; buy
 the data cheapest first through `data.databento_loader` (free estimate first, stop at the budget); check the roll
 list on the multi-year data; run the funnel stage by stage, committing after each; cross-check any finalist with
 LuxAlgo prop-firm-sim; regenerate the report.
