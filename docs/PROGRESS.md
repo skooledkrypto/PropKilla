@@ -14,17 +14,49 @@ for 1/3/5 years (in `DECISIONS_NEEDED.md` D22); TradeDay fees from the plan page
 (`docs/PRIOR_BOT_REVIEW.md`); previously failed approaches listed and blocked from the runner.
 
 **Waiting on Connor (he left these blank in his last message):**
-1. Gates: confirm as listed, or list changes.
-2. Expected-value gate: hard gate or report-only (D23).
-3. Flat-by times for the two readings. Evidence: the old bot's code cites a TradeDay liquidation at 16:50 ET
-   (15:50 CT) and flattened itself at 16:30 ET (15:30 CT).
-4. Project data-spend cap (`project_cap_usd`) and which history to buy (D22).
-5. Whether to rotate the Tradovate API secret found in the old repo's git history.
-6. Then he sets `real_data_research_confirmed: true` himself.
+1. Gates: confirm as listed, or list changes (at least 200 out-of-sample trades, profit after costs, 60% simulated
+   pass rate, 20 points over the matched zero-edge baseline, Deflated Sharpe 0.95, PBO 0.50 or lower, EV above 0).
+2. Expected-value gate: hard gate or report-only (D23), and which fee it uses ($99 regular or $39.60 sale).
+3. Flat-by times for the two readings (placeholders 15:10 and 15:50 CT). Evidence: the old bot's code cites a
+   TradeDay liquidation at 16:50 ET (15:50 CT) and flattened itself at 16:30 ET (15:30 CT).
+4. Project data-spend cap (`project_cap_usd`, not set; the code ceiling is the $61.99 of credits).
+5. Which history to buy (D22). Claude's recommendation: all six markets, 3 years, about $43.05.
+6. Whether the opening-range breakout and VWAP reversion stay in the first run (the old bot screened both on MNQ
+   and neither cleared its bar).
+7. Whether to import the old bot's already-paid full-size data (ES, NQ, RTY, YM, GC, CL, 2024-01 to 2026-08) as
+   a cross-check.
+
+Also on Connor: rotate the Tradovate API secret found in the old repo's git history; compare the $0.12 ledger
+entry with the Databento portal balance; fix line 1 of `.env` (python-dotenv warns it cannot parse it, though the
+key loads); and set `real_data_research_confirmed: true` himself once he has confirmed the search budget, gates
+and cost assumptions.
 
 **Next steps for Claude after his decisions:** log them in `CLAUDE.md`; buy the approved data through the loader
 (it asks for approval above $5 and never passes the ceiling); check the roll list on the multi-year data; then,
 only after the lock is set, run the first real research.
+
+## Benchmark (2026-12-01, end of session 3, commit `f2f1f4f`)
+
+| Build-order step | Status |
+|---|---|
+| 1. Data access for many markets | Built and proven on one real download (M2K, one month). Multi-year data not bought yet |
+| 2. Backtest harness with costs | Built, tested on synthetic data only |
+| 3. Validation tools and prop-rules simulator | Built; both readings of four unconfirmed TradeDay rules reported side by side |
+| 4. Strategy research across markets | **Not started on real data.** Locked until Connor confirms gates, budget, costs and data spend |
+| 5. Live platform (NinjaScript) | Code compiles and passes 153 offline checks; has never run inside NinjaTrader or placed an order |
+| 6. Reconciler, kill switch, sim run | Code and tests exist; the 14-step sim checklist has not been run |
+| 7. Evaluation purchase | Not started, by decision (strategy first) |
+
+- **Tests:** 118 Python tests pass (rerun at the end of session 3); 153 C# checks (last run in session 1, C# not
+  touched since).
+- **Money spent:** $0.12 of Databento credits; $61.87 left. No evaluation or firm spending.
+- **Strategies with evidence of an edge:** none. The only full run so far is on synthetic no-edge data (0 of 90
+  rows meet the gates, as expected). The old bot's five approaches failed and are blocked from the first run.
+- **Biggest remaining risks:** no strategy found yet; firm payout rules unknown, so EV is partly a guess; the
+  live code is untested in NinjaTrader.
+
+The "Final summary" below is the session 1 snapshot. Its lines about no Databento request, synthetic-only data
+and no `.env` are out of date: see the recap and benchmark above.
 
 **Session log**
 | Session | Date | What happened |
