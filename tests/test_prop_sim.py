@@ -156,6 +156,42 @@ def test_simulate_pass_blow_timeout():
     assert att.outcome == ps.TIMEOUT and att.days == 3
 
 
+def test_target_reached_before_min_days_still_trades_the_required_days():
+    # Regression: the account used to stop one trading day short of the minimum and time out.
+    for min_days, want_days in ((4, 4), (5, 5), (8, 8)):
+        f = firm(min_trading_days=min_days, drawdown_type="static")
+        att, acct, _ = ps.simulate_account([day(t(400))] * 30, f.evaluation, 25000, True)
+        assert att.outcome == ps.PASS and att.days == want_days and acct.days_traded == want_days
+    # once today is a counted trading day and the target is met, later trades that day are skipped
+    f = firm(min_trading_days=2, drawdown_type="static")
+    att, _, _ = ps.simulate_account([day(t(800), t(800)), day(t(100), t(-900))], f.evaluation, 25000, True)
+    assert att.outcome == ps.PASS and att.trades == 3 and att.skipped == 1
+
+
+def test_unknown_rule_readings_change_the_result():
+    # A trade that dips 1,100 intraday and closes +400: fails an EOD account only if intraday dips count.
+    f = FirmProfile(id="t", firm="T", plan="t", verified=False, account_size=25000,
+                    evaluation=rules(drawdown_type="eod_trailing", min_trading_days=1),
+                    fees=Fees(eval_fee=100), funded=None,
+                    unknown_rules={"eod_breach_check": {"strict": "intraday", "generous": "eod"}})
+    pool = [day(t(400, mae=-1100, mfe=400))]
+    strict = ps.monte_carlo(pool, f.reading("strict"), True, n_sims=50, horizon_days=20, seed=1)
+    generous = ps.monte_carlo(pool, f.reading("generous"), True, n_sims=50, horizon_days=20, seed=1)
+    assert strict.pass_rate == 0.0 and strict.blow_rate == 1.0
+    assert generous.pass_rate == 1.0
+    # no lock (strict): the floor keeps trailing above the start balance; lock (generous): it stops there
+    f2 = FirmProfile(id="t", firm="T", plan="t", verified=False, account_size=25000,
+                     evaluation=rules(drawdown_type="eod_trailing", profit_target=5000), fees=Fees(), funded=None,
+                     unknown_rules={"drawdown_lock": {"strict": "none", "generous": "at_start_balance"}})
+    seq = [day(t(1000)), day(t(1000)), day(t(-900))]         # peak 27,000, then a 900 loss
+    a = AccountTracker(f2.reading("strict").evaluation, 25000)
+    b = AccountTracker(f2.reading("generous").evaluation, 25000)
+    for acct in (a, b):
+        for d in seq[:2]:
+            acct.on_trade(d[0][0]); acct.end_day()
+    assert a.floor == 26000 and b.floor == 25000
+
+
 def test_contract_limit_scales_trades():
     f = firm(max_contracts=2, max_contracts_unit="micros", drawdown_type="static", min_trading_days=1)
     big = day(t(-4000, qty=10))             # 10 lots losing 4000; clipped to 2 lots = -800

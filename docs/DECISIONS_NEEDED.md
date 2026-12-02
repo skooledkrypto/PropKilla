@@ -55,8 +55,10 @@ used synthetic data, which has no edge by construction and says nothing about an
   Tradeify (templates with UNVERIFIED numbers). Topstep is ruled out.
 - **Trade-offs:** see hard constraints in `CLAUDE.md`. Tradeify needs a sole-ownership proof and forbids using
   the bot elsewhere. TradeDay gives no API access and bans third-party bots (ours is self-built).
-- **Settles it:** written support confirmation that a self-built NinjaScript strategy is allowed; the reasons
-  Connor's earlier MFFU and TradeDay accounts ended; the simulator's EV per firm once fees are verified.
+- **Already settled (2026-12-01):** TradeDay has confirmed local automation (Connor's previous account).
+- **Deferred (Connor, 2026-12-01):** fees, payouts and why the earlier MFFU and TradeDay accounts ended. These
+  wait until a strategy passes the research gates. No firm spending before then.
+- **Settles it:** research results; then the simulator's EV per firm once fees are verified.
 
 ### D7. Plan, account size, drawdown type
 - **Where:** one YAML per plan in `config/firms/`.
@@ -66,8 +68,24 @@ used synthetic data, which has no edge by construction and says nothing about an
 - **Settles it:** the strategy's intra-trade excursions (MAE, intra-trade swing) from research, run through both
   profiles side by side. The report already does this.
 
-### D8. Unverified firm values (need Connor or firm support)
-Every value marked `UNVERIFIED` in the firm YAMLs. The ones that move results most:
+### D8. Unverified firm values
+**Four TradeDay rules are no longer blocking (Connor, 2026-12-01).** They are config options under
+`unknown_rules` in `config/firms/tradeday_25k_*.yaml`, each with a strict and a generous value. The simulator
+runs both, the report shows them side by side, gates are judged on the strict reading, and a strategy that
+only passes under the generous reading is flagged.
+| Rule | Strict | Generous |
+|---|---|---|
+| Contract limit unit | 2 micros | 2 minis (20 micros) |
+| Drawdown lock at starting balance | floor keeps trailing | floor stops at the starting balance |
+| Intraday dip below the EOD floor (EOD plan) | fails the account | only the close counts |
+| Flat-by time | 15:10 CT (placeholder) | 15:50 CT (placeholder) |
+
+The two flat-by times are placeholders for Connor to set. Flat-by changes the backtest's trades, so it is not
+re-simulated: with the engine flattening at 15:00 both readings give the same result. If
+`engine.flatten_time` is ever set later than the strict time, those rows fail a flat-by gate under the strict
+reading and are flagged.
+
+Everything else marked `UNVERIFIED` in the firm YAMLs is **deferred until a strategy passes the gates**:
 | Value | Why it matters |
 |---|---|
 | TradeDay contract limit unit (2 minis or 2 micros) | A factor of 10 in allowed size. Code reads `unconfirmed` the strict way (2 micros). |

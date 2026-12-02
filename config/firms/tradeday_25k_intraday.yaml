@@ -22,6 +22,13 @@ evaluation:
   max_trades_per_day: 200
   time_limit_days: null                # UNVERIFIED
   flatten_by: "15:50"                  # UNVERIFIED - America/Chicago; positions must be flat by this time
+# Rules TradeDay has not confirmed. The prop simulator runs BOTH readings and the report shows them side by
+# side. These override the same keys in the evaluation and funded blocks. When a rule is confirmed, delete
+# its line here and set the confirmed value in the blocks above/below.
+unknown_rules:
+  max_contracts_unit: {strict: micros, generous: minis}          # 2 micros vs 2 minis (= 20 micros)
+  drawdown_lock: {strict: none, generous: at_start_balance}      # does the floor stop trailing at the start balance?
+  flatten_by: {strict: "15:10", generous: "15:50"}               # PLACEHOLDER times (CT) - Connor decides; flat-by time
 fees:
   eval_fee: 99                 # PLACEHOLDER - Connor decides / UNVERIFIED (USD)
   eval_fee_period: monthly     # UNVERIFIED - monthly | one_time

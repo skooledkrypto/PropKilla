@@ -19,6 +19,12 @@ Ordered by how much they matter.
    minimum days come from the plan page. Every fee, every funded-stage rule and every number in the MFFU,
    FundedNext and Tradeify templates is a placeholder. EV and cost-per-pass figures mean nothing until these
    are replaced (see `DECISIONS_NEEDED.md` D8).
+4a. **Unconfirmed TradeDay rules are simulated under two readings, not resolved.** Headline numbers use the
+    strict reading. The flat-by time is the exception: it is not re-simulated, only checked against the
+    engine's flatten time, and its two candidate times are placeholders. The live kill switch does not read
+    `unknown_rules`; its NinjaTrader properties must be set by hand (use the strict values until confirmed).
+4b. **After the target is reached, the simulated bot keeps trading at full size** on the remaining required
+    trading days (TradeDay needs 5). A real bot could trade smaller on those days; that choice is not modelled.
 5. **Kill-switch equity source.** Live, the kill switch reads account cash value plus account unrealized P&L.
    Whether those match the firm's own drawdown calculation (commissions, timing, tick-level peaks) has to be
    checked on the firm's connection. A firm that marks the peak on every tick can see a higher peak than

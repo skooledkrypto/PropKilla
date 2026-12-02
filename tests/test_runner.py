@@ -59,6 +59,64 @@ def test_rows_ranked_by_ev_and_gated(result):
     assert all(r["holdout"] is None for r in out["results"])
 
 
+def test_unconfirmed_rules_reported_under_both_readings(result):
+    out, tmp = result
+    for r in out["results"]:
+        for f in r["firms"]:
+            g = f["generous"]
+            assert g is not None and set(g["gates"]) == set(f["gates"])
+            # at 1 contract the drawdown rules are the only ones in play, and their generous reading is never
+            # harder on the account (same random days in both runs)
+            assert g["pass_rate"] >= f["pass_rate"] and g["blow_rate"] <= f["blow_rate"]
+            eff = f["rule_effects"]
+            assert eff["max_contracts_unit"]["pass_rate_change"] == 0      # 1 contract is under both limits
+            assert "no effect" in eff["flatten_by"]["note"]                # engine flattens at 15:00
+            assert ("eod_breach_check" in eff) == (f["firm"] == "tradeday_25k_eod")
+            assert f["gates"]["flat_by"] is True
+            assert f["reading_flag"] is None                               # nothing passes under either reading
+    md = (tmp / "reports" / "latest" / "report.md").read_text(encoding="utf-8")
+    assert "Unconfirmed firm rules: both readings side by side" in md
+    assert "Pass % (strict rules)" in md and "Pass % (generous rules)" in md
+    assert "ONLY under the generous reading" in md
+    html = (tmp / "reports" / "latest" / "report.html").read_text(encoding="utf-8")
+    assert "Unconfirmed firm rules: both readings side by side" in html
+
+
+def test_generous_only_pass_is_flagged():
+    from config.loader import load_firms, load_yaml
+    from research.backtest.engine import EngineConfig
+    from sim import prop_sim as ps
+    import numpy as np
+
+    firm = load_firms()["tradeday_25k_eod"]
+    th = load_yaml("config/thresholds.yaml")
+    # every day: dips 1,100 intraday, closes +400. Dies at once if intraday dips count on an EOD account.
+    pool = [np.array([[400.0, 0.0, -1100.0, 400.0, 1100.0, 1500.0, 1, 600.0]])]
+    pcfg = {"n_sims": 40, "horizon_days": 30, "funded_horizon_days": 30}
+    engine = EngineConfig(flatten_time="15:00")
+    good = ({"trades": 999, "net_pnl": 1.0}, {"dsr": 0.99}, {"pbo": 0.1})
+    strict = firm.reading("strict")
+    r = runner._firm_sim(pool, strict, True, pcfg, ps.Overlay(), 5)
+    m = runner._firm_sim(ps.flip_pool(pool), strict, True, pcfg, ps.Overlay(), 6)
+    row = {**r.to_dict(), "edge_over_matched": r.pass_rate - m.pass_rate}
+    row["gates"] = runner._gates(*good, row, th, runner._flat_by_ok(engine, strict))
+    extra = runner._rule_readings(pool, firm, True, pcfg, ps.Overlay(), 5, engine, row, *good, th)
+    assert row["pass_rate"] == 0.0 and row["gates"]["all"] is False
+    assert extra["generous"]["pass_rate"] == 1.0 and extra["generous"]["gates"]["all"] is True
+    assert extra["reading_flag"] == "generous_only" and "pass_rate" in extra["reading_flips"]
+    assert extra["rule_effects"]["eod_breach_check"]["pass_rate_change"] == 1.0
+    assert extra["rule_effects"]["drawdown_lock"]["pass_rate_change"] == 0.0
+    # an engine that flattens after the strict flat-by time fails the strict flat-by gate
+    late = EngineConfig(flatten_time="15:30")
+    assert runner._flat_by_ok(late, strict) is False and runner._flat_by_ok(late, firm.reading("generous")) is True
+
+
+def test_real_data_research_is_locked_until_connor_confirms(tmp_path):
+    ov = {**OVERRIDES, "data": {**OVERRIDES["data"], "source": "databento"}}
+    with pytest.raises(RuntimeError, match="locked"):
+        runner.run(overrides=ov, out_dir=tmp_path / "r", ledger_path=tmp_path / "l.json", log=lambda *_: None)
+
+
 def test_holdout_only_scored_when_unlocked(tmp_path):
     ov = {**OVERRIDES, "markets": ["MNQ"], "strategies": ["orb"], "firms": ["tradeday_25k_eod"]}
     out = runner.run(overrides=ov, out_dir=tmp_path / "r", ledger_path=tmp_path / "l.json", unlock_holdout=True,

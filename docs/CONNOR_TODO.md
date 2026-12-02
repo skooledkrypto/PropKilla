@@ -23,9 +23,9 @@ Why: every decision about markets and strategies needs real CME data. New accoun
    uv run python -m data.databento_loader --check-key
    ```
    Expected: `DATABENTO_API_KEY: OK`.
-5. Get a cost estimate (free, downloads nothing):
+5. Get a cost estimate (free, downloads nothing). Claude runs this once the key is in `.env`:
    ```
-   uv run python -m data.databento_loader --symbols MNQ MES MYM M2K MGC MCL --start 2024-01-01 --end 2026-12-01
+   uv run python -m data.databento_loader --symbols MNQ MES MYM M2K MGC MCL --end 2026-12-01 --estimate-years 1 3 5
    ```
 6. Download. Anything estimated above $10 is refused unless you raise the cap for that run:
    ```
@@ -36,6 +36,8 @@ Why: every decision about markets and strategies needs real CME data. New accoun
    against a mock so far: `KNOWN_ISSUES.md` item 2). Decide the date range and spend first (decision D11).
 
 ## 2. First real research run
+0. The runner refuses real data until you have confirmed the search budget, gates and costs. When you have,
+   set `real_data_research_confirmed: true` in `config/research.yaml` yourself.
 1. In `config/research.yaml` set `data.source: databento`.
 2. Run:
    ```
@@ -45,15 +47,18 @@ Why: every decision about markets and strategies needs real CME data. New accoun
    two zero-edge columns. Do NOT run with `--unlock-holdout` until every choice is final: each use is logged
    and weakens the holdout.
 
-## 3. Verify firm rules (unblocks trustworthy pass rates and EV)
+## 3. Verify firm rules (DEFERRED until a strategy passes the research gates: Connor, 2026-12-01)
+Not needed now. TradeDay automation is already confirmed. The four rules that change simulation results
+(contract limit unit, drawdown lock, intraday dip on the EOD plan, flat-by time) are simulated under both
+readings instead of waiting on support (`DECISIONS_NEEDED.md` D8). The rest of this section is for later.
+
 Edit the YAML files in `config/firms/`. Replace each value marked `UNVERIFIED` from the firm's official rules
 page, and set `verified: true` and `checked: "<date>"` only when every value in the file is confirmed.
 Ask support in writing and keep the replies:
 - TradeDay: is the 25K limit 2 minis or 2 micros? Does the trailing drawdown lock at the starting balance?
   On the EOD plan, does an intraday dip below the floor fail the account? Is there a daily loss limit?
   Evaluation fee and billing period, reset fee, activation fee? Funded rules: drawdown, payout buffer, minimum
-  days, split, payout frequency and caps? Required flat-by time? Is a self-built NinjaScript strategy allowed
-  in the evaluation and when funded? Any news-trading rule?
+  days, split, payout frequency and caps? Required flat-by time? Any news-trading rule?
 - MFFU, FundedNext Futures, Tradeify: the same list. Their files are templates with made-up numbers.
 - Also write down why the earlier MFFU and TradeDay accounts ended (`CLAUDE.md` asks for this).
 
@@ -134,7 +139,7 @@ uv run python -m journal.compare --live-source nt_sim --strategy orb --market MN
 | D5 | Contracts per trade | 1 |
 | D6 | Prop firm | none chosen |
 | D7 | Plan, size, drawdown type | TradeDay 25K intraday and EOD both simulated |
-| D8 | Unverified firm values | many (section 3 above) |
+| D8 | Unverified firm values | four rules simulated both ways; the rest deferred |
 | D9 | Commission and slippage | $1.50 round turn, 1 tick per side |
 | D10 | Pass/fail thresholds | 200 OOS trades, 60% pass, +20 pts over zero-edge, DSR 0.95, PBO 0.50 |
 | D11 | Budget cap | not set |

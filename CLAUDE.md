@@ -19,7 +19,7 @@ Because real money is on the line, every component is judged by one question: do
 | Markets/instruments | Any futures the firm permits (e.g. micros: MNQ, MES, MYM, M2K, MGC, MCL, others) | Strategy research across all candidates |
 | Strategy type | Open: breakouts, mean reversion, trend, regime-filtered, others | Out-of-sample testing |
 | Timeframe / session | Open | Research |
-| Prop firm | TradeDay (Connor showed its plan page), MFFU, FundedNext Futures, others. Connor has previously used MFFU and TradeDay | Written support confirmation; reasons previous accounts ended |
+| Prop firm | TradeDay (Connor showed its plan page), MFFU, FundedNext Futures, others. Connor has previously used MFFU and TradeDay | Research results first. TradeDay automation is already confirmed. Fees, payouts and why past accounts ended are deferred until a strategy passes the research gates |
 | Plan / account size / drawdown type | e.g. TradeDay 25K Intraday vs End of Day, other sizes | Strategy's drawdown profile from research |
 | Live platform | NinjaScript in NinjaTrader (Tradovate or Rithmic connection), other firm-supported platforms | Firm rules + strategy needs |
 | Research tools | Python + Databento (proposed), NautilusTrader or a simpler backtester, others | Connor's choice |
@@ -29,7 +29,7 @@ Because real money is on the line, every component is judged by one question: do
 ## Hard constraints (from official firm pages, checked Dec 1, 2026; re-verify before relying on them)
 These apply only if that firm is chosen.
 - **TradeDay:** own automated systems only, on a supported platform (NinjaTrader, Tradovate, TradingView, Jigsaw, Quantower). No bots purchased from third parties. No platform API access is given to traders. Max 200 trades per day. No trading from an external or slow data feed. No queue-gaming of the simulated matching engine. No coordinated or opposing trades across accounts. Shared bots across multiple users → all accounts shut down.
-- **TradeDay 25K plan page (screenshot):** $1,500 profit target, $1,000 trailing max drawdown, 2-contract position limit (minis vs micros unconfirmed), 30% consistency, 5 minimum trading days. Intraday or End of Day drawdown offered.
+- **TradeDay 25K plan page (screenshot):** $1,500 profit target, $1,000 trailing max drawdown, 2-contract position limit (minis vs micros unconfirmed; simulated under both readings), 30% consistency, 5 minimum trading days. Intraday or End of Day drawdown offered.
 - **MFFU:** own automated strategies allowed if they don't exploit simulated fills; no HFT; live automation must follow CME guidelines; no tight-bracket or no-slippage exploitation; no copying between traders or shared devices.
 - **FundedNext Futures:** EAs/bots allowed in Challenge and funded accounts; no latency abuse or order flooding; no setup support.
 - **Tradeify:** bots allowed with proof of sole ownership and a live video; cannot use the same bot at other firms; no HFT; payouts require >50% of trades and >50% of profit from trades held over 10 seconds.
@@ -113,6 +113,10 @@ Clone references into `reference/` (shallow, `--depth 1`). Read them for pattern
 | 2026-12-01 | Topstep ruled out | API bots not allowed on Live Funded Account |
 | 2026-12-01 | Project name: PropKilla | Connor |
 | 2026-12-01 | Purpose: making money (payouts), not research | Connor |
+| 2026-12-01 | TradeDay: local automation already confirmed by TradeDay (from Connor's previous account). The question is closed; the firm choice itself is still open | Connor |
+| 2026-12-01 | Strategy first: no evaluation purchases or firm spending until a strategy passes the research gates. Firm questions about fees, payouts and why past accounts ended are deferred until then | Connor |
+| 2026-12-01 | Unknown firm rules that affect simulation (25K contract limit minis vs micros, intraday dip below the EOD floor, flat-by time, drawdown lock at starting balance) are config options (`unknown_rules` in the firm YAML). The simulator reports both readings side by side and flags any strategy that only passes under the generous one. Do not wait on TradeDay for these | Connor |
+| 2026-12-01 | No research on real data until Connor has confirmed the search budget, pass/fail gates and cost assumptions. Enforced in code: `real_data_research_confirmed` in `config/research.yaml`, which only Connor sets | Connor |
 
 ## Safety rules for Claude
 - Never place orders. Connor enables strategies himself.

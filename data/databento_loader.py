@@ -70,6 +70,19 @@ def estimate_cost(symbols: list[str], start: str, end: str, client=None) -> list
     return out
 
 
+def estimate_years(symbols: list[str], years: list[int], end: str, client=None) -> dict[str, dict[int, float]]:
+    """Cost estimate (free, downloads nothing) for the last N years of 1-minute data ending at `end`, per symbol."""
+    client = get_client(client)
+    end_ts = pd.Timestamp(end)
+    out: dict[str, dict[int, float]] = {}
+    for s in symbols:
+        out[s] = {}
+        for n in years:
+            start = (end_ts - pd.DateOffset(years=int(n))).strftime("%Y-%m-%d")
+            out[s][int(n)] = estimate_cost([s], start, end_ts.strftime("%Y-%m-%d"), client)[0].cost_usd
+    return out
+
+
 def download(
     symbols: list[str],
     start: str,
@@ -127,6 +140,8 @@ def main(argv=None) -> int:
     ap.add_argument("--start")
     ap.add_argument("--end")
     ap.add_argument("--download", action="store_true", help="download after estimating (default: estimate only)")
+    ap.add_argument("--estimate-years", nargs="+", type=int, metavar="N",
+                    help="estimate only: cost of the last N years ending at --end, per symbol (e.g. 1 3 5)")
     ap.add_argument("--allow-cost-over", type=float, default=None, metavar="USD",
                     help=f"raise the ${DEFAULT_COST_CAP_USD:.0f} cost cap to this amount for this run")
     args = ap.parse_args(argv)
@@ -138,6 +153,16 @@ def main(argv=None) -> int:
     if args.check_key:
         client.metadata.list_datasets()
         print(f"{ENV_KEY}: OK (key accepted by Databento)")
+        return 0
+    if args.estimate_years:
+        if not (args.symbols and args.end):
+            ap.error("--estimate-years needs --symbols and --end")
+        table = estimate_years(args.symbols, args.estimate_years, args.end, client)
+        print("  estimated cost (USD) of 1-minute data ending " + args.end + "; nothing downloaded")
+        print("  market  " + "".join(f"{str(n) + ' yr':>10}" for n in args.estimate_years))
+        for s, row in table.items():
+            print(f"  {s:<8}" + "".join(f"{row[n]:>10.2f}" for n in args.estimate_years))
+        print("  total   " + "".join(f"{sum(r[n] for r in table.values()):>10.2f}" for n in args.estimate_years))
         return 0
     if not (args.symbols and args.start and args.end):
         ap.error("--symbols, --start and --end are required")

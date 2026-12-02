@@ -116,8 +116,12 @@ def simulate_account(day_seq, rules: AccountRules, start_balance: float, is_micr
             if overlay.drawdown_buffer and acct.room <= overlay.drawdown_buffer:
                 skipped += 1
                 continue
+            # Stop for the day once the pass conditions will be met at today's close. Today only counts as a
+            # trading day if a trade was already taken today; otherwise an account that reached the target
+            # early would never trade its last required day and would time out.
             if (stage == "evaluation" and overlay.stop_when_target_reached
-                    and acct.profit >= acct.required_profit() and acct.days_traded + 1 >= rules.min_trading_days):
+                    and acct.profit >= acct.required_profit()
+                    and acct.days_traded + (1 if acct._traded_today else 0) >= rules.min_trading_days):
                 skipped += 1
                 continue
             scale = 1.0

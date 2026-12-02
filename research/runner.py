@@ -79,6 +79,11 @@ def run(config_path: str = "config/research.yaml", quick: bool = False, unlock_h
         cfg["validation"]["mc_reshuffle_sims"] = QUICK["mc"]
     t0 = time.time()
     source = cfg["data"]["source"]
+    if source != "synthetic" and cfg.get("real_data_research_confirmed") is not True:
+        raise RuntimeError(
+            "Real-data research is locked. Connor must first confirm the search budget (config/strategies.yaml "
+            "grids), the pass/fail gates (config/thresholds.yaml) and the cost assumptions (config/costs.yaml), "
+            "then set real_data_research_confirmed: true in config/research.yaml. Claude must not set it.")
     instruments = load_instruments()
     scfg = load_yaml("config/strategies.yaml")
     thresholds = load_yaml("config/thresholds.yaml")
@@ -100,9 +105,15 @@ def run(config_path: str = "config/research.yaml", quick: bool = False, unlock_h
         if not f.is_verified:
             warnings.append(f"Firm profile '{f.id}' is not fully verified (verified: {f.verified}). Values marked "
                             f"UNVERIFIED in its YAML are placeholders until checked against the firm's official pages.")
-        fb = f.evaluation.flatten_by
-        if fb and engine.flatten_time and session_minute(engine.flatten_time) > session_minute(fb):
-            warnings.append(f"Engine flatten_time {engine.flatten_time} is later than {f.id}'s flatten_by {fb}.")
+        for name in (("strict", "generous") if f.unknown_rules else ("strict",)):
+            fb = f.reading(name).evaluation.flatten_by
+            if _flat_by_ok(engine, f.reading(name)) is not True:
+                label = f" ({name} reading)" if f.unknown_rules else ""
+                warnings.append(f"Engine flatten_time {engine.flatten_time} is not at or before {f.id}'s flat-by "
+                                f"time {fb}{label}. Rows for this profile fail the flat-by gate under that reading.")
+        if f.unknown_rules:
+            warnings.append(f"Firm profile '{f.id}' has unconfirmed rules ({', '.join(f.unknown_rules)}). Headline "
+                            f"numbers use the STRICT reading; the generous reading is shown beside it.")
 
     # ---------------------------------------------------------------- pass 1: backtests + walk-forward
     combos, baselines, all_variant_sharpes = [], {}, []
@@ -144,7 +155,8 @@ def run(config_path: str = "config/research.yaml", quick: bool = False, unlock_h
     for sym, b in baselines.items():
         pool = ps.build_day_pool(b["trades"], b["days"])
         for fid, firm in firms.items():
-            baseline_sims[(sym, fid)] = _firm_sim(pool, firm, instruments[sym].is_micro, pcfg, overlay, seed)
+            baseline_sims[(sym, fid)] = _firm_sim(pool, firm.reading("strict"), instruments[sym].is_micro, pcfg,
+                                                  overlay, seed)
 
     results = []
     for c in combos:
@@ -169,8 +181,10 @@ def run(config_path: str = "config/research.yaml", quick: bool = False, unlock_h
         for fid, firm in firms.items():
             if not pool:
                 continue
-            r = _firm_sim(pool, firm, inst.is_micro, pcfg, overlay, seed)
-            m = _firm_sim(ps.flip_pool(pool), firm, inst.is_micro, pcfg, overlay, seed + 1)
+            # Headline numbers use the STRICT reading of every rule the firm has not confirmed.
+            strict = firm.reading("strict")
+            r = _firm_sim(pool, strict, inst.is_micro, pcfg, overlay, seed)
+            m = _firm_sim(ps.flip_pool(pool), strict, inst.is_micro, pcfg, overlay, seed + 1)
             z = baseline_sims[(c["market"], fid)]
             row = {"firm": fid, "verified": firm.verified, **r.to_dict(),
                    "matched_zero_edge_pass_rate": m.pass_rate, "matched_zero_edge_ev": m.ev_per_attempt,
@@ -178,8 +192,10 @@ def run(config_path: str = "config/research.yaml", quick: bool = False, unlock_h
                    "edge_over_matched": r.pass_rate - m.pass_rate,
                    "static_ceiling": analytic_static_pass_rate(firm.evaluation.max_drawdown, firm.evaluation.profit_target),
                    "hold_rule": ps.hold_rule_check(oos, firm.payout_hold_rule),
-                   "history": [a.outcome for a in ps.replay_history(pool, firm, inst.is_micro, overlay)]}
-            row["gates"] = _gates(summary, dsr, pbo, row, thresholds)
+                   "history": [a.outcome for a in ps.replay_history(pool, strict, inst.is_micro, overlay)]}
+            row["gates"] = _gates(summary, dsr, pbo, row, thresholds, _flat_by_ok(engine, strict))
+            row.update(_rule_readings(pool, firm, inst.is_micro, pcfg, overlay, seed, engine, row,
+                                      summary, dsr, pbo, thresholds))
             firm_rows.append(row)
 
         holdout = None
@@ -215,7 +231,9 @@ def run(config_path: str = "config/research.yaml", quick: bool = False, unlock_h
                         "profit_target": f.evaluation.profit_target, "max_drawdown": f.evaluation.max_drawdown,
                         "drawdown_type": f.evaluation.drawdown_type, "consistency_pct": f.evaluation.consistency_pct,
                         "min_trading_days": f.evaluation.min_trading_days,
-                        "contract_limit": f.evaluation.max_contracts, "contract_unit": f.evaluation.max_contracts_unit}
+                        "contract_limit": f.evaluation.max_contracts,
+                        "contract_unit": f.reading("strict").evaluation.max_contracts_unit,
+                        "unknown_rules": f.unknown_rules or {}}
                   for fid, f in firms.items()},
         "results": results, "runtime_seconds": round(time.time() - t0, 1),
     }
@@ -234,7 +252,59 @@ def run(config_path: str = "config/research.yaml", quick: bool = False, unlock_h
     return out
 
 
-def _gates(summary: dict, dsr: dict, pbo: dict, row: dict, th: dict) -> dict:
+SIM_RULES_NOT_IN_PROP_SIM = ("flatten_by",)     # changes the backtest's trades, not the account maths
+
+
+def _flat_by_ok(engine: EngineConfig, firm) -> bool | None:
+    """True if the engine flattens at or before the firm's flat-by time. None = cannot tell (the engine has
+    no flatten_time, so positions run to the session end)."""
+    fb = firm.evaluation.flatten_by
+    if not fb:
+        return True
+    if not engine.flatten_time:
+        return None
+    return session_minute(engine.flatten_time) <= session_minute(fb)
+
+
+def _rule_readings(pool, firm, is_micro, pcfg, overlay, seed, engine, strict_row, summary, dsr, pbo, th) -> dict:
+    """Results under the GENEROUS reading of the firm's unconfirmed rules, next to the strict headline row,
+    plus one run per rule (strict everywhere except that rule) to show which rule moves the result.
+    All runs share the strict run's seed, so a rule with no effect gives exactly the same numbers."""
+    unknown = firm.unknown_rules or {}
+    if not unknown:
+        return {"generous": None, "rule_effects": {}, "reading_flag": None, "reading_flips": []}
+    gen = firm.reading("generous")
+    g = _firm_sim(pool, gen, is_micro, pcfg, overlay, seed)
+    gm = _firm_sim(ps.flip_pool(pool), gen, is_micro, pcfg, overlay, seed + 1)
+    grow = {"pass_rate": g.pass_rate, "pass_rate_ci95": g.pass_rate_ci95, "blow_rate": g.blow_rate,
+            "timeout_rate": g.timeout_rate, "ev_per_attempt": g.ev_per_attempt, "cost_per_pass": g.cost_per_pass,
+            "trades_clipped": g.trades_clipped, "matched_zero_edge_pass_rate": gm.pass_rate,
+            "edge_over_matched": g.pass_rate - gm.pass_rate}
+    grow["gates"] = _gates(summary, dsr, pbo, grow, th, _flat_by_ok(engine, gen))
+    effects = {}
+    for rule, opts in unknown.items():
+        e = {"strict": opts["strict"], "generous": opts["generous"]}
+        if rule in SIM_RULES_NOT_IN_PROP_SIM:
+            ok = _flat_by_ok(engine, firm.reading("strict"))
+            e["note"] = ("no effect: the engine flattens at or before the strict time" if ok else
+                         "NOT SIMULATED under the strict time: the engine flattens later than it (or has no "
+                         "flatten_time). Set engine.flatten_time at or before the strict time to remove this.")
+        else:
+            one = _firm_sim(pool, firm.reading((rule,)), is_micro, pcfg, overlay, seed)
+            e.update(pass_rate=one.pass_rate, ev_per_attempt=one.ev_per_attempt,
+                     pass_rate_change=one.pass_rate - strict_row["pass_rate"])
+        effects[rule] = e
+    sg, gg = strict_row["gates"], grow["gates"]
+    flips = [k for k in sg if k != "all" and sg[k] is not gg[k]]
+    flag = None
+    if gg["all"] and not sg["all"]:
+        flag = "generous_only"
+    elif sg["all"] and not gg["all"]:
+        flag = "strict_only"       # possible: a bigger contract limit lets oversized trades through
+    return {"generous": grow, "rule_effects": effects, "reading_flag": flag, "reading_flips": flips}
+
+
+def _gates(summary: dict, dsr: dict, pbo: dict, row: dict, th: dict, flat_by_ok: bool | None = True) -> dict:
     """Check a result against config/thresholds.yaml (placeholders). True = gate met, None = cannot tell."""
     def ge(v, lim):
         return None if v is None or (isinstance(v, float) and np.isnan(v)) else bool(v >= lim)
@@ -246,6 +316,7 @@ def _gates(summary: dict, dsr: dict, pbo: dict, row: dict, th: dict) -> dict:
         "deflated_sharpe": ge(dsr.get("dsr"), th["min_deflated_sharpe_prob"]),
         "pbo": None if np.isnan(pbo.get("pbo", np.nan)) else bool(pbo["pbo"] <= th["max_pbo"]),
         "positive_ev": bool(row["ev_per_attempt"] > 0),
+        "flat_by": flat_by_ok,
     }
     g["all"] = all(v is True for v in g.values())
     return g

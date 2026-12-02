@@ -12,8 +12,14 @@ import math
 GATE_LABELS = {
     "oos_trades": "enough OOS trades", "oos_profit": "OOS profit after costs", "pass_rate": "MC pass rate",
     "edge_over_zero_edge": "beats zero-edge by margin", "deflated_sharpe": "Deflated Sharpe",
-    "pbo": "PBO", "positive_ev": "EV > 0",
+    "pbo": "PBO", "positive_ev": "EV > 0", "flat_by": "flat by the firm's cut-off time",
 }
+RULE_LABELS = {
+    "max_contracts_unit": "contract limit unit", "drawdown_lock": "drawdown lock at start balance",
+    "eod_breach_check": "intraday dip below EOD floor", "flatten_by": "flat-by time",
+}
+FLAG_TEXT = {"generous_only": "PASSES ONLY UNDER THE GENEROUS RULE READING",
+             "strict_only": "passes only under the strict rule reading"}
 
 
 def _f(v, fmt="{:,.0f}", na="n/a"):
@@ -41,15 +47,21 @@ def flat_rows(out: dict) -> list[dict]:
                 "timeout": f["timeout_rate"], "cost_per_pass": f["cost_per_pass"], "ev": f["ev_per_attempt"],
                 "matched_ev": f["matched_zero_edge_ev"], "gates_all": f["gates"]["all"], "failed": failed,
                 "unknown": unknown, "verified": f["verified"],
+                "generous": f.get("generous"), "rule_effects": f.get("rule_effects") or {},
+                "reading_flag": f.get("reading_flag"), "reading_flips": f.get("reading_flips") or [],
             })
     rows.sort(key=lambda x: (-(x["ev"] if x["ev"] is not None and not math.isnan(x["ev"]) else -1e18), -x["edge"]))
     return rows
 
 
 def _verdict(row: dict) -> str:
-    if row["gates_all"]:
-        return "meets placeholder gates"
     parts = []
+    if row.get("reading_flag"):
+        parts.append(FLAG_TEXT[row["reading_flag"]])
+    elif row.get("reading_flips"):
+        parts.append("rule reading changes: " + ", ".join(GATE_LABELS[k] for k in row["reading_flips"]))
+    if row["gates_all"]:
+        return "; ".join(["meets placeholder gates (strict reading)"] + parts)
     if row["failed"]:
         parts.append("fails: " + ", ".join(row["failed"]))
     if row["unknown"]:
@@ -57,17 +69,21 @@ def _verdict(row: dict) -> str:
     return "; ".join(parts)
 
 
-HEAD = ["#", "Strategy", "Market", "Firm profile", "OOS trades", "OOS net $", "DSR", "PBO", "Pass %", "95% CI",
-        "Zero-edge (matched) pass %", "Zero-edge (random) pass %", "Edge vs zero-edge", "Blow %", "Timeout %",
-        "Cost per pass $", "EV per attempt $", "Zero-edge EV $", "Gates"]
+HEAD = ["#", "Strategy", "Market", "Firm profile", "OOS trades", "OOS net $", "DSR", "PBO", "Pass % (strict rules)",
+        "95% CI", "Pass % (generous rules)", "Zero-edge (matched) pass %", "Zero-edge (random) pass %",
+        "Edge vs zero-edge", "Blow %", "Timeout %", "Cost per pass $", "EV per attempt $ (strict rules)",
+        "EV per attempt $ (generous rules)", "Zero-edge EV $", "Gates"]
+COL = {name: i for i, name in enumerate(HEAD)}
 
 
 def _cells(i: int, r: dict) -> list[str]:
+    g = r.get("generous")
     return [str(i), r["strategy"], r["market"], r["firm"] + ("" if r["verified"] is True else " (unverified)"),
             _f(r["oos_trades"]), _f(r["oos_net"]), _f(r["dsr"], "{:.2f}"), _f(r["pbo"], "{:.2f}"),
-            _pct(r["pass"]), f"{_pct(r['ci'][0])} to {_pct(r['ci'][1])}", _pct(r["matched"]), _pct(r["random"]),
+            _pct(r["pass"]), f"{_pct(r['ci'][0])} to {_pct(r['ci'][1])}",
+            _pct(g["pass_rate"]) if g else "same", _pct(r["matched"]), _pct(r["random"]),
             _f(r["edge"] * 100, "{:+.1f} pp"), _pct(r["blow"]), _pct(r["timeout"]), _f(r["cost_per_pass"]),
-            _f(r["ev"]), _f(r["matched_ev"]), _verdict(r)]
+            _f(r["ev"]), _f(g["ev_per_attempt"]) if g else "same", _f(r["matched_ev"]), _verdict(r)]
 
 
 def _headline(out: dict, rows: list[dict]) -> list[str]:
@@ -76,7 +92,9 @@ def _headline(out: dict, rows: list[dict]) -> list[str]:
              f"{len(rows)} rows.",
              f"- Distinct parameter variants tested so far on '{out['source']}' data (cumulative, used as the "
              f"Deflated Sharpe trial count): **{out['n_trials_total']}**.",
-             f"- Rows meeting every placeholder gate: **{n_ok} of {len(rows)}**."]
+             f"- Rows meeting every placeholder gate under the strict rule reading: **{n_ok} of {len(rows)}**.",
+             f"- Rows meeting the gates ONLY under the generous reading of unconfirmed firm rules: "
+             f"**{sum(r.get('reading_flag') == 'generous_only' for r in rows)}**."]
     if rows:
         beat = sum(r["edge"] > 0 for r in rows)
         lines.append(f"- Rows whose pass rate is above their matched zero-edge baseline at all: {beat} of {len(rows)} "
@@ -84,6 +102,46 @@ def _headline(out: dict, rows: list[dict]) -> list[str]:
     hold = "UNLOCKED in this run" if out.get("holdout_unlocked") else "locked, not used"
     lines.append(f"- Holdout ({out['config']['validation']['holdout_frac']:.0%} of days): {hold}.")
     return lines
+
+
+def _readings_section(out: dict, rows: list[dict]) -> list[str]:
+    """Unconfirmed firm rules: the strict and generous readings side by side."""
+    firms = {fid: f for fid, f in out["firms"].items() if f.get("unknown_rules")}
+    if not firms:
+        return []
+    L = ["", "## Unconfirmed firm rules: both readings side by side", "",
+         "The firm has not confirmed these rules, so every result is simulated twice. Headline numbers and gates use "
+         "the strict reading. A result that needs the generous reading is flagged. 'Generous' means kinder to "
+         "the account for the drawdown rules; a larger contract limit only matters when a strategy trades more "
+         "contracts than the strict limit, and it can raise the blow rate.", "",
+         "| Profile | Rule | Strict reading | Generous reading |", "|---|---|---|---|"]
+    for fid, f in firms.items():
+        for rule, o in f["unknown_rules"].items():
+            L.append(f"| {fid} | {RULE_LABELS.get(rule, rule)} | {o['strict']} | {o['generous']} |")
+    rules = [r for r in RULE_LABELS if any(r in f["unknown_rules"] for f in firms.values())]
+    rules += sorted({r for f in firms.values() for r in f["unknown_rules"]} - set(rules))
+    head = (["Strategy", "Market", "Firm profile", "Pass % strict", "Pass % generous", "EV $ strict", "EV $ generous",
+             "Gates strict", "Gates generous"]
+            + [f"Pass % if only '{RULE_LABELS.get(r, r)}' is generous" for r in rules] + ["Flag"])
+    L += ["", "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for r in rows:
+        g = r.get("generous")
+        if not g:
+            continue
+        cells = [r["strategy"], r["market"], r["firm"], _pct(r["pass"]), _pct(g["pass_rate"]), _f(r["ev"]),
+                 _f(g["ev_per_attempt"]), "met" if r["gates_all"] else "not met",
+                 "met" if g["gates"]["all"] else "not met"]
+        for rule in rules:
+            e = r["rule_effects"].get(rule)
+            if e is None:
+                cells.append("n/a")
+            elif "pass_rate" in e:
+                cells.append(f"{_pct(e['pass_rate'])} ({_f(e['pass_rate_change'] * 100, '{:+.1f} pp')})")
+            else:
+                cells.append(e["note"].split(":")[0])
+        cells.append(FLAG_TEXT.get(r.get("reading_flag"), ""))
+        L.append("| " + " | ".join(cells) + " |")
+    return L
 
 
 def to_markdown(out: dict) -> str:
@@ -99,6 +157,7 @@ def to_markdown(out: dict) -> str:
           "the strategy's own trades; 'random' is the random-entry strategy on the same market.", "",
           "| " + " | ".join(HEAD) + " |", "|" + "---|" * len(HEAD)]
     L += ["| " + " | ".join(_cells(i, r)) + " |" for i, r in enumerate(rows, 1)]
+    L += _readings_section(out, rows)
     L += ["", "## Firm profiles used", "", "| Profile | Verified | Target | Max drawdown | Type | Consistency | Min days | Contracts |",
           "|---|---|---|---|---|---|---|---|"]
     for fid, f in out["firms"].items():
@@ -155,6 +214,8 @@ def to_markdown(out: dict) -> str:
           "Below 0.95 means it is not distinguishable from the best of that many random tries.",
           "- **PBO**: probability of backtest overfitting. Around 0.5 means picking the best variant in sample tells you "
           "nothing about out of sample.",
+          "- **Strict / generous rules**: where the firm has not confirmed a rule, strict is the reading that is "
+          "harder on the account (or the smaller contract limit). Gates are judged on the strict reading.",
           "- **EV per attempt** = pass rate x (expected funded payouts - activation fee) - expected evaluation fees.",
           "- Fills are conservative (stop first when stop and target share a bar, limits need a trade-through, gaps fill "
           "at the open). See research/backtest/engine.py.", ""]
@@ -198,12 +259,20 @@ def to_html(out: dict) -> str:
     body = []
     for i, r in enumerate(rows, 1):
         c = [e(x) for x in _cells(i, r)]
-        c[12] = f"<span class='{'good' if r['edge'] > 0 else 'bad'}'>{c[12]}</span>"
-        c[10], c[11], c[17] = (f"<span class='base'>{c[k]}</span>" for k in (10, 11, 17))
-        c[18] = f"<span class='{'good' if r['gates_all'] else 'bad'}'>{c[18]}</span>"
+        k = COL["Edge vs zero-edge"]
+        c[k] = f"<span class='{'good' if r['edge'] > 0 else 'bad'}'>{c[k]}</span>"
+        for name in ("Zero-edge (matched) pass %", "Zero-edge (random) pass %", "Zero-edge EV $"):
+            c[COL[name]] = f"<span class='base'>{c[COL[name]]}</span>"
+        ok = r["gates_all"] and not r.get("reading_flag")
+        c[COL["Gates"]] = f"<span class='{'good' if ok else 'bad'}'>{c[COL['Gates']]}</span>"
         body.append(c)
     P.append(_table(HEAD, body, left=4, wrap_last=True))
 
+    md = to_markdown(out)
+    title = "Unconfirmed firm rules: both readings side by side"
+    if "## " + title in md:
+        sec = md.split("## " + title, 1)[1].split("## Firm profiles used", 1)[0]
+        P.append(f"<h2>{title}</h2>" + _md_block(sec))
     P.append("<h2>Firm profiles used</h2>")
     P.append(_table(["Profile", "Verified", "Target", "Max drawdown", "Type", "Consistency", "Min days", "Contracts"],
                     [[e(fid), e(str(f["verified"])), _f(f["profit_target"]), _f(f["max_drawdown"]), e(f["drawdown_type"]),
@@ -215,7 +284,6 @@ def to_html(out: dict) -> str:
                      + [_pct(b["firms"][fid]["pass_rate"]) for fid in out["firms"]] for sym, b in out["baselines"].items()]))
 
     P.append("<h2>Per strategy x market detail</h2>")
-    md = to_markdown(out)
     detail = md.split("## Per strategy x market detail", 1)[1].split("## How to read this", 1)
     P.append(_md_block(detail[0]))
     P.append("<h2>How to read this</h2>" + _md_block(detail[1]))

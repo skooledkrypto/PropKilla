@@ -1,7 +1,7 @@
 """Typed config loading. Every tunable lives in YAML under config/; nothing is hardcoded in code."""
 from __future__ import annotations
 
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +12,7 @@ ROOT = CONFIG_DIR.parent
 
 DRAWDOWN_TYPES = {"intraday_trailing", "eod_trailing", "static"}
 DRAWDOWN_LOCKS = {"none", "at_start_balance"}
+READINGS = ("strict", "generous")
 
 
 class ConfigError(ValueError):
@@ -184,10 +185,31 @@ class FirmProfile:
     funded: AccountRules | None = None
     checked: str | None = None
     payout_hold_rule: dict | None = None
+    # Rules the firm has not confirmed: {AccountRules field: {"strict": value, "generous": value}}.
+    # The simulator reports results under both readings. Delete an entry once the rule is confirmed and
+    # put the confirmed value in the evaluation / funded block.
+    unknown_rules: dict | None = None
 
     @property
     def is_verified(self) -> bool:
         return self.verified is True
+
+    def reading(self, generous=()) -> "FirmProfile":
+        """This profile with every unknown rule set to its strict value, except the rules named in
+        `generous`, which take their generous value. `generous` may also be "strict" or "generous" (= all)."""
+        unknown = self.unknown_rules or {}
+        if generous == "strict":
+            generous = ()
+        elif generous == "generous":
+            generous = tuple(unknown)
+        bad = set(generous) - set(unknown)
+        if bad:
+            raise ConfigError(f"firm {self.id}: {sorted(bad)} are not in unknown_rules")
+        if not unknown:
+            return self
+        values = {k: v["generous" if k in generous else "strict"] for k, v in unknown.items()}
+        return replace(self, evaluation=replace(self.evaluation, **values),
+                       funded=replace(self.funded, **values) if self.funded is not None else None)
 
 
 def load_firm(path: str | Path) -> FirmProfile:
@@ -199,7 +221,19 @@ def load_firm(path: str | Path) -> FirmProfile:
     fees = _build(Fees, raw.pop("fees", {}), where + ".fees")
     funded = raw.pop("funded", None)
     funded = _build(AccountRules, funded, where + ".funded") if funded else None
-    return _build(FirmProfile, {**raw, "evaluation": ev, "fees": fees, "funded": funded}, where)
+    firm = _build(FirmProfile, {**raw, "evaluation": ev, "fees": fees, "funded": funded}, where)
+    names = {f.name for f in fields(AccountRules)}
+    for rule, opts in (firm.unknown_rules or {}).items():
+        if rule not in names:
+            raise ConfigError(f"{where}: unknown_rules.{rule} is not an account rule")
+        if not isinstance(opts, dict) or set(opts) != set(READINGS):
+            raise ConfigError(f"{where}: unknown_rules.{rule} needs exactly 'strict' and 'generous' values")
+    for r in READINGS:
+        try:
+            firm.reading(r)          # both readings must be valid rule sets
+        except ConfigError as e:
+            raise ConfigError(f"{where}: unknown_rules ({r} reading): {e}") from e
+    return firm
 
 
 def load_firms(directory: str | Path = "config/firms", ids: list[str] | None = None) -> dict[str, FirmProfile]:

@@ -184,6 +184,18 @@ def test_databento_refuses_over_cost_cap(tmp_path):
     assert client.downloads == 0
 
 
+def test_databento_estimate_years_downloads_nothing():
+    class ByLength(FakeClient):
+        def get_cost(self, **kw):
+            super().get_cost(**kw)
+            return (pd.Timestamp(kw["end"]) - pd.Timestamp(kw["start"])).days / 365.25 * 2.0   # $2 per year
+
+    client = ByLength(cost=0.0)
+    table = dbl.estimate_years(["MNQ", "MES"], [1, 3, 5], "2026-12-01", client=client)
+    assert set(table) == {"MNQ", "MES"} and client.downloads == 0
+    assert table["MNQ"][1] == pytest.approx(2.0, abs=0.05) and table["MNQ"][5] == pytest.approx(10.0, abs=0.05)
+
+
 def test_databento_download_with_mock(tmp_path, mnq):
     raw, base, _ = _two_contracts(mnq)
     spread = raw.iloc[:5].assign(symbol="MNQH5-MNQM5")
