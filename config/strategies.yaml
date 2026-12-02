@@ -5,6 +5,15 @@
 #                 in the variant ledger and feeds the Deflated Sharpe / PBO)
 #   sensitivity : two parameters to draw a sensitivity surface over (uses the grid values)
 # Times are America/Chicago. "rth_start"/"rth_end" resolve per instrument from config/instruments.yaml.
+# Approaches that already failed in the old bot (docs/PRIOR_BOT_REVIEW.md). The runner refuses to run a strategy
+# with one of these names. Removing a name from this list is Connor's decision.
+previously_failed:
+  - smc_sweep_fvg          # MNQ sweep + displacement + fair-value-gap entry with confluence score
+  - atr_sweep              # ATR-normalised sweep, multi-instrument, 2x stop / 3R
+  - ema_bounce             # EMA bounce fallback
+  - ai_trade_gate          # LLM go/no-go veto on each signal
+  - vlm_chart_filter       # vision-model chart filter
+
 strategies:
   orb:
     enabled: true

@@ -179,3 +179,50 @@ Everything else marked `UNVERIFIED` in the firm YAMLs is **deferred until a stra
 
 ### D21. Sim-account gate before buying an evaluation
 - **Proposal in `CLAUDE.md`:** a sim run with zero reconciler incidents first. Length of that run is not set.
+
+### D22. Data spend and data source
+- **Where:** `config/data_spend.yaml` (`project_cap_usd`, currently not set); running total in `docs/DATA_SPEND.md`.
+- **Estimates (Databento, 1-minute, ending 2026-12-01, per-contract data as the loader buys it):**
+
+| Market | 1 year | 3 years | 5 years |
+|---|---|---|---|
+| MNQ | $2.25 | $6.57 | $10.63 |
+| MES | $2.06 | $6.00 | $9.89 |
+| MYM | $1.60 | $4.67 | $7.81 |
+| M2K | $1.53 | $4.46 | $7.42 |
+| MGC | $4.62 | $11.05 | $15.61 |
+| MCL | $4.45 | $10.31 | $16.58 |
+| **All six** | **$16.52** | **$43.05** | **$67.93** |
+
+- **Trade-offs:** five years of all six costs more than the $61.99 of credits. One year cannot reach the 200-trade
+  gate for a one-trade-a-day strategy (about 140 out-of-sample days). Credits expire about 2027-01-13.
+- **Free alternative found in the old bot's archive:** already-paid 1-minute data for ES, NQ, RTY, YM, GC, CL from
+  2024-01-01 to 2026-08-20. Limits: full-size contracts (same prices as the micros, different liquidity), front-month
+  continuous with no roll adjustment, Eastern time without a zone, ends in August. Needs an importer.
+- **Settles it:** Connor.
+
+### D23. Expected-value gate
+- **Options:** keep EV > 0 as a hard gate, or report it only until payout rules are verified.
+- **Trade-offs:** evaluation fees are now from the plan page ($99 regular, $39.60 sale, no activation fee), but the
+  funded half of EV (payout rules) is still a guess, so a hard gate can pass or fail a strategy on made-up numbers.
+- **Settles it:** Connor. Also which fee EV should use (the code uses the regular $99).
+
+## Previously failed (from the old bot; full evidence in `docs/PRIOR_BOT_REVIEW.md`)
+
+These are kept out of the first research run. `config/strategies.yaml` lists them under `previously_failed` and the
+runner refuses to run a strategy with one of those names. Bringing one back is Connor's decision.
+
+| Approach | What happened | Claude's verdict |
+|---|---|---|
+| MNQ sweep, displacement, fair-value-gap entry with a confluence score | Backtests of 76% to 88% win rate were in-sample, had no costs and used future 4-hour data. Walk-forward: profit factor 0.93. About 5 live fills, net negative | **Strategy failed** (no edge survived honest testing). Live execution also failed, so live results add nothing |
+| ATR-normalised sweep on MCL, MYM, MGC, MES (2x stop, 3R target) | "Robust" edge vanished with realistic costs; exit chosen and validated on the same data; look-ahead. Live: 23 trades, 4 wins, zero targets hit | **Unclear, leaning strategy.** Too few clean live trades to be sure; execution faults contaminated the record |
+| EMA bounce fallback (MNQ) | Disabled after "45% WR failed live validation" | **Strategy failed** (thin record) |
+| AI go/no-go trade gate (LLM veto on each signal) | Never backtested or A/B tested; old project called it a net negative and removed it | **Failed: no evidence of value**, and it made the live system different from the backtested one |
+| VLM chart filter | AUC 0.474 on 39 charts; never live | **Failed: no skill** |
+| Python-to-NinjaTrader file bridge | Orphaned 10-lot position, inverted take-profit, 15 contracts against a cap of 5, lost signals, kill switch on wrong numbers | **Execution failed.** Already ruled out in `CLAUDE.md` |
+
+**Not classed as failed, but Connor should know:** the old research also screened an opening-range breakout and a
+VWAP reversion on MNQ (never live). Its conclusion was "nothing cleared the bar"; the opening-range breakout was the
+only one positive in both windows, on 34 trades. PropKilla's current test subjects include an opening-range breakout
+and a VWAP reversion with different rules. Whether they stay in the first run is Connor's call (D2).
+

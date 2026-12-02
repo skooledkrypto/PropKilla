@@ -4,9 +4,10 @@ Input: DataFrame indexed by UTC timestamp with columns [symbol, open, high, low,
 symbol is the raw contract code (e.g. MNQZ6, MNQH7, or MNQZ26).
 
 Roll rule (config: data.roll in config/research.yaml):
-  * "volume": roll to the next contract on the trading day after its daily volume first exceeds the
-    current contract's (never rolls back). Falls back to the calendar rule if volume never crosses.
-  * "calendar": roll N trading days before the current contract's last day of data.
+  * "volume": roll to the most active later contract on the trading day after its daily volume first
+    exceeds the current contract's (never rolls back). Falls back to the calendar rule if volume never crosses.
+  * "calendar": roll N trading days before the current contract's last day of data. Applied only when that
+    contract ends inside the data; a contract still trading on the last day of the data is never rolled early.
 Adjustment: "difference" (back-adjust by the price gap at each roll; keeps point P&L correct),
 "ratio", or "none" (raw splice; leaves artificial gaps at rolls).
 """
@@ -78,27 +79,37 @@ def build_continuous(
     last_day = {s: int(df.loc[df["symbol"] == s, "_day"].max()) for s in symbols}
 
     # walk the days and decide which contract is "front" on each
+    n = len(symbols)
+    idx = {sym: k for k, sym in enumerate(symbols)}
+    data_end = int(days[-1])
     active = {}
-    cur = 0
-    while cur < len(symbols) - 1 and daily_vol[symbols[cur]].iloc[0] == 0:
-        cur += 1
-    pending = False
+    first = daily_vol.iloc[0]
+    cur = idx[first.idxmax()] if first.max() > 0 else 0          # start on the most active contract
+    target = None
     for i, day in enumerate(days):
-        if pending and cur < len(symbols) - 1:
-            cur += 1
-            pending = False
-        # skip forward if the current contract has no more data
-        while cur < len(symbols) - 1 and day > last_day[symbols[cur]]:
-            cur += 1
+        row = daily_vol.iloc[i]
+        if target is not None:
+            cur, target = target, None
+        # the current contract has no more data (it expired): move to the most active later contract
+        while cur < n - 1 and day > last_day[symbols[cur]]:
+            later = row[symbols[cur + 1:]]
+            cur = idx[later.idxmax()] if later.max() > 0 else cur + 1
         active[int(day)] = symbols[cur]
-        if cur < len(symbols) - 1:
-            nxt = symbols[cur + 1]
-            if rule == "volume":
-                pending = daily_vol[nxt].iloc[i] > daily_vol[symbols[cur]].iloc[i]
-            remaining = int(np.sum((days > day) & (days <= last_day[symbols[cur]])))
-            if rule == "calendar" or not pending:
-                if remaining < calendar_days_before_end and daily_vol[nxt].iloc[i] > 0:
-                    pending = True
+        if cur < n - 1:
+            # Candidate = the most active LATER contract, not simply the next expiry: some markets list thin
+            # serial months between the liquid ones (e.g. gold), and volume never migrates into those.
+            later = row[symbols[cur + 1:]]
+            best = later.idxmax()
+            if rule == "volume" and later[best] > row[symbols[cur]]:
+                target = idx[best]
+            # Calendar rule / fallback: N trading days before the contract's last day of data. Only valid when
+            # the contract really ends inside the data. A contract still trading on the last downloaded day
+            # has an unknown expiry, and rolling "before the end of the data" would put the tail of every
+            # download on a thinly traded back month.
+            if target is None and last_day[symbols[cur]] < data_end:
+                remaining = int(np.sum((days > day) & (days <= last_day[symbols[cur]])))
+                if remaining < calendar_days_before_end and later[best] > 0:
+                    target = idx[best]
 
     act = df["_day"].map(active)
     cont = df[df["symbol"] == act].copy()

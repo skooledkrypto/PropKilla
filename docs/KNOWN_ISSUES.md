@@ -9,10 +9,12 @@ Ordered by how much they matter.
    `live/ninjascript/Strategies/` compile against the installed NinjaTrader 8.1 assemblies, and the logic they
    call is unit-tested, but no order has been placed in sim or live. Event ordering, order-state transitions and
    `Account` values are assumptions until the sim checklist in `live/ninjascript/README.md` is done.
-2. **Databento loader has only run against a mock.** The client calls match the installed `databento` 0.91
-   package's signatures, but no request has been sent. Downloading by parent symbol (`MNQ.FUT`) returns every
-   contract month, so the cost estimate may be several times a single continuous series. The $10 cap will
-   refuse it and say so.
+2. **Databento loader has run against the real API once** (M2K, November 2026, $0.12; 22 trading days, 390
+   regular-session bars on every full day). That run exposed a roll bug, now fixed and tested: the last days of
+   any download were switched to the thin back-month contract. Rolls across a real quarterly expiry and on
+   gold's serial months are still only tested on synthetic data; check the roll list after the first
+   multi-year download. Databento does not return the charged amount per request, so `docs/DATA_SPEND.md`
+   records the estimate taken just before each download; compare it with the portal balance.
 3. **NinjaTrader export column names are taken from documentation, not a real file.** If
    `journal/nt_import.py` cannot find a column it stops and lists the headers it saw; add the name to `ALIASES`.
 4. **Firm rules and fees are mostly unverified.** TradeDay target, drawdown, contract limit, consistency and
@@ -65,7 +67,8 @@ Ordered by how much they matter.
     sessions (for example a Good Friday that trades part of the day) are not modelled. Real data wins: the
     backtest uses whatever bars exist.
 18. **Roll handling:** ratio back-adjustment moves prices off the tick grid; difference adjustment can make old
-    prices negative for some markets. Rolls were tested on synthetic two-contract data only.
+    prices negative for some markets. Rolls were tested on synthetic contracts and one real month with no roll
+    in it.
 19. **Parity timestamps.** Python stamps fills at the bar open, NinjaTrader's Strategy Analyzer at the bar close.
     The parity checker tolerates and reports the constant offset; a real mismatch inside one bar can hide in it.
 

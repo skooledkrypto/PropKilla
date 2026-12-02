@@ -1,0 +1,5 @@
+# Connor's hard limits on paid market data. Enforced by data/spend.py on every download.
+credits_usd: 61.99            # Databento historical credits (Connor, 2026-12-01)
+credits_expire: "2027-01-13"  # approximate
+project_cap_usd: null         # PLACEHOLDER - Connor decides. While null, the ceiling is the credits amount
+ask_above_usd: 5.00           # any single download estimated above this needs Connor's approval first

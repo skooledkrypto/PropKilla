@@ -27,7 +27,9 @@ Why: every decision about markets and strategies needs real CME data. New accoun
    ```
    uv run python -m data.databento_loader --symbols MNQ MES MYM M2K MGC MCL --end 2026-12-01 --estimate-years 1 3 5
    ```
-6. Download. Anything estimated above $10 is refused unless you raise the cap for that run:
+6. Download. Limits are in `config/data_spend.yaml` (set `project_cap_usd` there). Anything estimated above
+   $5 is refused unless you approve it for that run, and nothing can pass the ceiling. The running total is in
+   `docs/DATA_SPEND.md`:
    ```
    uv run python -m data.databento_loader --symbols MNQ --start 2024-01-01 --end 2026-12-01 --download
    uv run python -m data.databento_loader --symbols MNQ MES MYM M2K MGC MCL --start 2024-01-01 --end 2026-12-01 --download --allow-cost-over 60

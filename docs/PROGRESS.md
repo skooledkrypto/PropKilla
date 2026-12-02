@@ -3,41 +3,35 @@
 If a session restarts: read this file, then `docs/CONNOR_TODO.md`. All 13 build items are done; what remains
 needs Connor (keys, firm rules, NinjaTrader sim testing, decisions).
 
-## Recap for the next session (written 2026-12-01, session 2)
+## Recap for the next session (written 2026-12-01, session 3)
 
-**Where things stand:** all 13 build items are built and tested (114 Python tests, 153 C# checks). Everything has
-still run on synthetic data only. Session 2 changes are NOT committed yet (Connor has not asked for a commit).
+**Where things stand:** build complete; 118 Python tests and 153 C# checks. The Databento key works. One real
+download has been made (M2K, November 2026, $0.12) and it exposed and fixed a roll bug. No research has run on
+real data: the lock `real_data_research_confirmed` is still false and only Connor sets it.
 
-**Connor's decisions in session 2 (all in the `CLAUDE.md` Decisions log):**
-- TradeDay automation is already confirmed; that question is closed. Firm choice is still open.
-- Strategy first: no evaluation purchases or firm spending until a strategy passes the research gates. Fees,
-  payouts and why past accounts ended are deferred until then.
-- Four unknown TradeDay rules are simulated under a strict and a generous reading (`unknown_rules` in the firm
-  YAML); the report shows both and flags generous-only passes.
-- No real-data research until Connor confirms the search budget, gates and costs. The runner enforces this with
-  `real_data_research_confirmed` in `config/research.yaml`. Only Connor sets it to true.
+**Done in session 3:** spend guard (`data/spend.py`, `config/data_spend.yaml`, `docs/DATA_SPEND.md`); cost table
+for 1/3/5 years (in `DECISIONS_NEEDED.md` D22); TradeDay fees from the plan page; review of the old bot
+(`docs/PRIOR_BOT_REVIEW.md`); previously failed approaches listed and blocked from the runner.
 
-**Waiting on Connor:**
-1. Databento key in `.env` (he said he was getting it). `.env` did not exist at the end of session 2.
-2. Confirmation of the search budget, pass/fail gates and cost assumptions (list was shown to him in session 2).
-3. The two flat-by placeholder times (15:10 strict, 15:50 generous) are his to set.
+**Waiting on Connor (he left these blank in his last message):**
+1. Gates: confirm as listed, or list changes.
+2. Expected-value gate: hard gate or report-only (D23).
+3. Flat-by times for the two readings. Evidence: the old bot's code cites a TradeDay liquidation at 16:50 ET
+   (15:50 CT) and flattened itself at 16:30 ET (15:30 CT).
+4. Project data-spend cap (`project_cap_usd`) and which history to buy (D22).
+5. Whether to rotate the Tradovate API secret found in the old repo's git history.
+6. Then he sets `real_data_research_confirmed: true` himself.
 
-**Next steps for Claude once the key is in `.env`:**
-1. `uv run python -m data.databento_loader --check-key`
-2. One-symbol, one-month test download (first real API call; the loader is mock-tested only). Report the actual cost.
-3. `uv run python -m data.databento_loader --symbols MNQ MES MYM M2K MGC MCL --end <date> --estimate-years 1 3 5`
-   and report the table so Connor can decide the data spend. Do not download more without his decision.
-4. Do not run research on real data until Connor has set `real_data_research_confirmed: true`.
-
-**Likely first problems on real data:** Databento parent-symbol downloads cost more than expected and hit the
-$10 cap; NinjaTrader export headers differ from the assumed ones (`journal/nt_import.py` `ALIASES`); NinjaScript
-runtime event ordering differs from what the reconciler assumes.
+**Next steps for Claude after his decisions:** log them in `CLAUDE.md`; buy the approved data through the loader
+(it asks for approval above $5 and never passes the ceiling); check the roll list on the multi-year data; then,
+only after the lock is set, run the first real research.
 
 **Session log**
 | Session | Date | What happened |
 |---|---|---|
 | 1 | 2026-12-01 | Autonomous build of all 13 items; docs written; Connor asked for an end-of-session summary and a start-of-session recap every session. |
 | 2 | 2026-12-01 | Connor: strategy first, TradeDay automation confirmed, firm questions deferred. Built strict/generous readings of four unknown TradeDay rules (config, simulator, report, flag). Fixed a simulator bug: an account that reached the target before the minimum trading days stopped one day short and timed out, which understated pass rates on any plan with a minimum-days rule. Added a real-data research lock and a 1/3/5-year Databento cost estimate. 114 Python tests pass. Full synthetic run: 92 s, 0 of 90 rows meet the gates under either reading. |
+| 3 | 2026-12-01 | Committed session 2. Databento key verified; spend guard built; M2K one-month test download ($0.12) found and fixed a roll bug (tail of every download switched to the thin back month; thin serial months now skipped). Cost estimates for 1/3/5 years. Old bot NinjaKing reviewed: no evaluation passed, backtests had look-ahead and no costs, execution bridge failed repeatedly; one secret found in its git history (names only in the review). Connor's message left gates, EV gate, flat-by times and the spend cap blank, so those were not logged as decided. |
 
 ## Final summary (autonomous build session, 2026-12-01)
 
@@ -59,7 +53,7 @@ runtime event ordering differs from what the reconciler assumes.
 | 13 | Journal: schema, SQLite store, NinjaTrader import, live-vs-backtest report | `journal/` |
 
 ### Tested
-- **Python: 114 tests pass** (106 at the end of session 1) (`uv run pytest`). They include checks against known answers: a fair coin flip
+- **Python: 118 tests pass** (106 at the end of session 1) (`uv run pytest`). They include checks against known answers: a fair coin flip
   against a static drawdown passes at D/(D+T) = 40% in the simulator; the best of 100 noise strategies matches
   the expected-maximum-Sharpe formula; PBO is about 0.5 on noise and near 0 with a real edge; an edge injected
   into synthetic data is detected and its absence is not; every strategy is checked for look-ahead.

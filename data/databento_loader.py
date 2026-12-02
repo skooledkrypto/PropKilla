@@ -3,18 +3,20 @@
 Safety:
   * The API key is read from the environment / gitignored .env (DATABENTO_API_KEY). It is never printed.
   * Every download is preceded by a cost estimate (metadata.get_cost, which is free).
-  * Any request estimated above the cap (default $10) is refused unless allow_cost_over is set.
+  * Spend limits live in config/data_spend.yaml and are enforced by data/spend.py: a hard ceiling (project
+    cap, never more than the credits), an ask-first limit per download, and no buying the same range twice.
 
 CLI:
   uv run python -m data.databento_loader --check-key
   uv run python -m data.databento_loader --symbols MNQ MES --start 2024-01-01 --end 2024-02-01            # estimate only
   uv run python -m data.databento_loader --symbols MNQ MES --start 2024-01-01 --end 2024-02-01 --download
-  ... --download --allow-cost-over 25      # raise the cap for this run (Connor's call)
+  ... --download --allow-cost-over 25      # only after Connor approved a download of up to $25
 """
 from __future__ import annotations
 
 import argparse
 import os
+import pathlib
 import sys
 from dataclasses import dataclass
 
@@ -22,11 +24,10 @@ import pandas as pd
 from dotenv import load_dotenv
 
 from config.loader import ROOT, load_yaml
-from data import rolls, store
+from data import rolls, spend, store
 
 DATASET = "GLBX.MDP3"
 SCHEMA = "ohlcv-1m"
-DEFAULT_COST_CAP_USD = 10.0
 ENV_KEY = "DATABENTO_API_KEY"
 
 
@@ -34,8 +35,7 @@ class MissingKeyError(RuntimeError):
     pass
 
 
-class CostCapError(RuntimeError):
-    pass
+CostCapError = spend.SpendLimitError       # kept as an alias: every refusal comes from the spend guard
 
 
 @dataclass(frozen=True)
@@ -87,34 +87,54 @@ def download(
     symbols: list[str],
     start: str,
     end: str,
-    cost_cap_usd: float = DEFAULT_COST_CAP_USD,
     allow_cost_over: float | None = None,
     roll_rule: str = "volume",
     roll_adjust: str = "difference",
     client=None,
     store_root=None,
     log=print,
+    note: str = "",
 ) -> dict[str, pd.DataFrame]:
-    """Estimate, enforce the cost cap, download per-contract 1-minute bars, build and store continuous series."""
+    """Buy only the date ranges not already bought, inside Connor's spend limits, then store per-contract
+    1-minute bars and rebuild the continuous series. Order: ledger check -> free estimate -> limits -> download."""
     client = get_client(client)
-    estimates = estimate_cost(symbols, start, end, client)
-    total = sum(e.cost_usd for e in estimates)
-    for e in estimates:
-        log(f"  estimate {e.symbol}: ${e.cost_usd:.2f}")
-    log(f"  estimated total: ${total:.2f}")
-    cap = cost_cap_usd if allow_cost_over is None else max(cost_cap_usd, allow_cost_over)
-    if total > cap:
-        raise CostCapError(
-            f"Estimated cost ${total:.2f} exceeds the cap of ${cap:.2f}. Nothing was downloaded. "
-            f"Re-run with --allow-cost-over {total:.0f} only if Connor approves the spend.")
+    limits = spend.load_limits()
+    ledger_path = spend.LEDGER if store_root is None else pathlib.Path(store_root) / "spend_ledger.json"
+    doc = spend.DOC if store_root is None else None
+    entries = spend.read_ledger(ledger_path)
+    plan, total = [], 0.0
+    for s in symbols:
+        missing = spend.missing_ranges(entries, s, SCHEMA, start, end)
+        if len(missing) < 1 or missing != [(start, end)]:
+            if not store.has_bars("databento", s, kind="contracts-ohlcv-1m", root=store_root):
+                raise spend.SpendLimitError(
+                    f"REFUSED: the ledger says {s} data was already bought, but it is not in the local store. "
+                    f"Nothing was downloaded. Connor decides whether to buy it again.")
+        for a, b in missing:
+            cost = estimate_cost([s], a, b, client)[0].cost_usd
+            plan.append((s, a, b, cost))
+            total += cost
+            log(f"  estimate {s} {a} to {b}: ${cost:.2f}")
+        if not missing:
+            log(f"  {s} {start} to {end}: already in the store, nothing to buy")
+    log(f"  estimated total: ${total:.2f}  (spent so far ${spend.spent(entries):.2f}, "
+        f"ceiling ${limits['ceiling_usd']:.2f})")
+    if plan:
+        spend.check(total, entries, limits, allow_cost_over)
+    for s, a, b, cost in plan:
+        data = client.timeseries.get_range(dataset=DATASET, symbols=[parent_symbol(s)], schema=SCHEMA,
+                                           stype_in="parent", start=a, end=b)
+        raw = normalize(data.to_df())
+        # record the purchase before anything else can fail: the money is spent once get_range returns
+        spend.record({"symbol": s, "schema": SCHEMA, "start": a, "end": b, "rows": int(len(raw)),
+                      "cost_usd": cost, "note": note}, ledger_path, doc, limits)
+        store.save_bars(raw, "databento", s, kind="contracts-ohlcv-1m", root=store_root)
+        log(f"  bought {s} {a} to {b}: {len(raw):,} per-contract bars, ${cost:.2f}")
     out = {}
     for s in symbols:
-        data = client.timeseries.get_range(dataset=DATASET, symbols=[parent_symbol(s)], schema=SCHEMA,
-                                           stype_in="parent", start=start, end=end)
-        raw = normalize(data.to_df())
-        store.save_bars(raw, "databento", s, kind="contracts-ohlcv-1m", root=store_root)
+        raw = store.load_bars("databento", s, kind="contracts-ohlcv-1m", root=store_root)
         cont, roll_list = rolls.build_continuous(raw, rule=roll_rule, adjust=roll_adjust)
-        store.save_bars(cont, "databento", s, kind="ohlcv-1m", root=store_root,
+        store.save_bars(cont, "databento", s, kind="ohlcv-1m", root=store_root, merge=False,
                         meta={"roll_rule": roll_rule, "roll_adjust": roll_adjust, "rolls": len(roll_list)})
         log(f"  stored {s}: {len(cont):,} continuous bars, {len(roll_list)} rolls")
         out[s] = cont
@@ -143,7 +163,8 @@ def main(argv=None) -> int:
     ap.add_argument("--estimate-years", nargs="+", type=int, metavar="N",
                     help="estimate only: cost of the last N years ending at --end, per symbol (e.g. 1 3 5)")
     ap.add_argument("--allow-cost-over", type=float, default=None, metavar="USD",
-                    help=f"raise the ${DEFAULT_COST_CAP_USD:.0f} cost cap to this amount for this run")
+                    help="Connor's approval for a download above the ask-first limit, up to this amount. "
+                         "It never lifts the project ceiling in config/data_spend.yaml")
     args = ap.parse_args(argv)
     try:
         client = get_client()
@@ -177,7 +198,7 @@ def main(argv=None) -> int:
         download(args.symbols, args.start, args.end, allow_cost_over=args.allow_cost_over,
                  roll_rule=cfg.get("rule", "volume"), roll_adjust=cfg.get("adjust", "difference"), client=client)
     except CostCapError as e:
-        print(f"REFUSED: {e}")
+        print(str(e))
         return 3
     return 0
 

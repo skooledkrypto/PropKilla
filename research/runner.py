@@ -89,6 +89,10 @@ def run(config_path: str = "config/research.yaml", quick: bool = False, unlock_h
     thresholds = load_yaml("config/thresholds.yaml")
     names = [n for n, s in scfg["strategies"].items() if s.get("enabled", True)] if cfg["strategies"] == "all" \
         else list(cfg["strategies"])
+    banned = sorted(set(names) & set(scfg.get("previously_failed") or []))
+    if banned:
+        raise RuntimeError(f"{banned} are listed under previously_failed in config/strategies.yaml (see "
+                           f"docs/PRIOR_BOT_REVIEW.md). Bringing one back is Connor's decision.")
     firms = load_firms(ids=None if cfg["firms"] == "all" else list(cfg["firms"]))
     ecfg = cfg["engine"]
     engine = EngineConfig(flatten_time=ecfg.get("flatten_time"), hold_overnight=bool(ecfg.get("hold_overnight", False)),

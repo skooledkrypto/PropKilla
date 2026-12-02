@@ -30,11 +30,12 @@ unknown_rules:
   drawdown_lock: {strict: none, generous: at_start_balance}      # does the floor stop trailing at the start balance?
   flatten_by: {strict: "15:10", generous: "15:50"}               # PLACEHOLDER times (CT) - Connor decides; flat-by time
 fees:
-  eval_fee: 99                 # PLACEHOLDER - Connor decides / UNVERIFIED (USD)
+  eval_fee: 99                 # plan page, regular price (Connor, 2026-12-01). EV and cost per pass use this one
+  eval_fee_sale: 39.60         # plan page, sale price (Connor, 2026-12-01). Shown in the report; not used for EV
   eval_fee_period: monthly     # UNVERIFIED - monthly | one_time
   trading_days_per_month: 21
   reset_fee: 99                # UNVERIFIED
-  activation_fee: 139          # UNVERIFIED
+  activation_fee: 0            # plan page: no activation fee (Connor, 2026-12-01)
 funded:                        # everything in this block is UNVERIFIED
   max_drawdown: 1000
   drawdown_type: intraday_trailing

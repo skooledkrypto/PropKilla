@@ -117,6 +117,9 @@ Clone references into `reference/` (shallow, `--depth 1`). Read them for pattern
 | 2026-12-01 | Strategy first: no evaluation purchases or firm spending until a strategy passes the research gates. Firm questions about fees, payouts and why past accounts ended are deferred until then | Connor |
 | 2026-12-01 | Unknown firm rules that affect simulation (25K contract limit minis vs micros, intraday dip below the EOD floor, flat-by time, drawdown lock at starting balance) are config options (`unknown_rules` in the firm YAML). The simulator reports both readings side by side and flags any strategy that only passes under the generous one. Do not wait on TradeDay for these | Connor |
 | 2026-12-01 | No research on real data until Connor has confirmed the search budget, pass/fail gates and cost assumptions. Enforced in code: `real_data_research_confirmed` in `config/research.yaml`, which only Connor sets | Connor |
+| 2026-12-01 | TradeDay 25K fees from the plan page: $99 regular, $39.60 sale price, no activation fee. Payout rules still unknown | Connor |
+| 2026-12-01 | Databento spend rules: $61.99 of historical credits (expire about 2027-01-13); never go past the credits into paid usage; free cost estimate before every download; ask Connor before any download over $5; everything goes to the local Parquet store and nothing is bought twice; running total in `docs/DATA_SPEND.md`. Enforced in `data/spend.py` with limits in `config/data_spend.yaml`. The project spend cap itself is NOT set yet | Connor |
+| 2026-12-01 | The old bot at `reference/NinjaKing` is read-only history and a reference only, not a base. Its architecture is not to be copied into PropKilla. Its previously failed approaches stay out of the first research run | Connor |
 
 ## Safety rules for Claude
 - Never place orders. Connor enables strategies himself.

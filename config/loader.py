@@ -156,6 +156,7 @@ class AccountRules:
 @dataclass(frozen=True)
 class Fees:
     eval_fee: float = 0.0
+    eval_fee_sale: float | None = None     # promotional price, for reference only
     eval_fee_period: str = "one_time"
     trading_days_per_month: int = 21
     reset_fee: float | None = None

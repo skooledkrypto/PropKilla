@@ -117,6 +117,12 @@ def test_real_data_research_is_locked_until_connor_confirms(tmp_path):
         runner.run(overrides=ov, out_dir=tmp_path / "r", ledger_path=tmp_path / "l.json", log=lambda *_: None)
 
 
+def test_previously_failed_approaches_are_refused(tmp_path):
+    ov = {**OVERRIDES, "strategies": ["orb", "atr_sweep"]}
+    with pytest.raises(RuntimeError, match="previously_failed"):
+        runner.run(overrides=ov, out_dir=tmp_path / "r", ledger_path=tmp_path / "l.json", log=lambda *_: None)
+
+
 def test_holdout_only_scored_when_unlocked(tmp_path):
     ov = {**OVERRIDES, "markets": ["MNQ"], "strategies": ["orb"], "firms": ["tradeday_25k_eod"]}
     out = runner.run(overrides=ov, out_dir=tmp_path / "r", ledger_path=tmp_path / "l.json", unlock_holdout=True,

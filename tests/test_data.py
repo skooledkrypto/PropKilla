@@ -147,6 +147,31 @@ def test_volume_roll_and_difference_adjust(mnq):
     assert ratio["close"].iloc[-1] == pytest.approx(base["close"].iloc[-1] + 50.0)
 
 
+def test_no_roll_at_the_end_of_a_truncated_download(mnq):
+    # Found on the first real download (M2K, Nov 2026): the front contract was still trading on the last
+    # downloaded day, and the series switched to the thin back month for the final days.
+    base = generate_bars(mnq, date(2025, 2, 24), 12, seed=5)
+    front = base.assign(symbol="MNQH5", volume=1000)
+    back = base.assign(symbol="MNQM5", volume=10)
+    raw = pd.concat([front, back]).sort_index(kind="stable")
+    for rule in ("volume", "calendar"):
+        cont, rl = rolls.build_continuous(raw, rule=rule, adjust="difference")
+        assert rl == [] and set(cont["contract"]) == {"MNQH5"} and len(cont) == len(base)
+
+
+def test_roll_skips_thin_serial_months(mnq):
+    # Liquid months H and M with a thin serial month J listed between them: volume moves H -> M, never into J.
+    base = generate_bars(mnq, date(2025, 2, 24), 20, seed=5)
+    uniq = np.unique(cal.trading_day_ordinals(base.index))
+    rank = np.searchsorted(uniq, cal.trading_day_ordinals(base.index))
+    h = base.assign(symbol="MNQH5", volume=np.where(rank < 10, 1000, 10))[rank < 15]
+    j = base.assign(symbol="MNQJ5", volume=2)
+    m = base.assign(symbol="MNQM5", volume=np.where(rank < 10, 10, 1000))
+    cont, rl = rolls.build_continuous(pd.concat([h, j, m]).sort_index(kind="stable"), rule="volume", adjust="none")
+    assert [(r.from_symbol, r.to_symbol) for r in rl] == [("MNQH5", "MNQM5")]
+    assert rl[0].trading_day == uniq[11] and "MNQJ5" not in set(cont["contract"])
+
+
 def test_calendar_roll(mnq):
     raw, base, uniq = _two_contracts(mnq)
     cont, rl = rolls.build_continuous(raw, rule="calendar", adjust="difference", calendar_days_before_end=3)
@@ -182,6 +207,42 @@ def test_databento_refuses_over_cost_cap(tmp_path):
     with pytest.raises(dbl.CostCapError):
         dbl.download(["MNQ", "MES"], "2024-01-01", "2024-02-01", client=client, store_root=tmp_path, log=lambda *_: None)
     assert client.downloads == 0
+
+
+def test_spend_guard_never_buys_twice_and_never_passes_the_ceiling(tmp_path, mnq):
+    from data import spend
+    raw, base, _ = _two_contracts(mnq)
+    client = FakeClient(cost=2.0, df=raw)
+    quiet = lambda *_: None
+    dbl.download(["MNQ"], "2025-02-01", "2025-03-01", client=client, store_root=tmp_path, log=quiet)
+    assert client.downloads == 1
+    ledger = spend.read_ledger(tmp_path / "spend_ledger.json")
+    assert spend.spent(ledger) == 2.0 and ledger[0]["start"] == "2025-02-01"
+    # same range again: nothing bought
+    dbl.download(["MNQ"], "2025-02-01", "2025-03-01", client=client, store_root=tmp_path, log=quiet)
+    assert client.downloads == 1
+    # a wider range buys only the two missing pieces
+    assert spend.missing_ranges(ledger, "MNQ", dbl.SCHEMA, "2025-01-01", "2025-04-01") == \
+        [("2025-01-01", "2025-02-01"), ("2025-03-01", "2025-04-01")]
+    dbl.download(["MNQ"], "2025-01-01", "2025-04-01", client=client, store_root=tmp_path, log=quiet)
+    assert client.downloads == 3
+    assert spend.spent(spend.read_ledger(tmp_path / "spend_ledger.json")) == 6.0
+    # the ceiling cannot be lifted by --allow-cost-over
+    limits = {"ceiling_usd": 10.0, "ask_above_usd": 5.0}
+    spend.check(4.0, spend.read_ledger(tmp_path / "spend_ledger.json"), limits, None)
+    with pytest.raises(spend.SpendLimitError, match="ceiling"):
+        spend.check(4.01, spend.read_ledger(tmp_path / "spend_ledger.json"), limits, 100.0)
+    with pytest.raises(spend.SpendLimitError, match="ask-first"):
+        spend.check(5.5, [], {"ceiling_usd": 60.0, "ask_above_usd": 5.0}, None)
+    spend.check(5.5, [], {"ceiling_usd": 60.0, "ask_above_usd": 5.0}, 6.0)
+    # the real config: cap not above the credits
+    real = spend.load_limits()
+    assert real["ceiling_usd"] <= real["credits_usd"] and real["ask_above_usd"] == 5.0
+    # ledger says bought but the store file is gone: refuse instead of silently paying again
+    (tmp_path / "databento" / "MNQ" / "contracts-ohlcv-1m.parquet").unlink()
+    with pytest.raises(spend.SpendLimitError, match="not in the local store"):
+        dbl.download(["MNQ"], "2025-01-01", "2025-05-01", client=client, store_root=tmp_path, log=quiet)
+    assert client.downloads == 3
 
 
 def test_databento_estimate_years_downloads_nothing():
