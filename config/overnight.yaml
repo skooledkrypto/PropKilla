@@ -1,0 +1,38 @@
+# Overnight research run (Connor's instruction, 2026-12-01). Read by research/funnel.py.
+# The selection rules below are pre-registered in research/IDEA_BANK.md. Do not change them mid-run.
+run_dir: research/runs/2026-12-02
+firm: tradeday_fastpass_50k_eod        # the only gate profile for this run (Connor)
+data:
+  source: databento
+instruments: [MES, MYM, M2K, MCL]     # the products that passed docs/FEASIBILITY.md
+related:                               # "same rules on a related instrument" stress groups
+  - [MES, MNQ, MYM, M2K]
+  - [MGC, SIL]
+split:
+  screen: null                         # NOT SET - Connor left this blank
+  validate: null                       # NOT SET - Connor left this blank
+  holdout: 0.20                        # Connor: last 20%, locked
+trial_budget: 1000                     # TOTAL for the night, fixed before Stage A (see IDEA_BANK.md)
+rules:
+  baseline_seeds: 30                   # random-direction replays per setup (Stage A)
+  a_min_trades: 150
+  a_min_z: 2.0                         # lift over matched random direction, in standard errors
+  a_neighbour_z: 1.0                   # a neighbouring variant must also show lift (plateau)
+  a_max_advance: 8
+  b_min_trades: 100                    # a filter may not cut screening trades below this
+  b_max_advance: 6
+  reference_risk_usd: 150              # sizing rule for screening scores: one stop-out costs about this
+  v_folds: 4
+risk_grid:                             # daily risk rules tested in Stage C (prop simulator overlay)
+  qty_micro: [1, 2, 3, 5, 8, 12]
+  qty_full: [1, 2]
+  daily_profit_cap_usd: [null, 600, 1000]
+  daily_loss_stop: [null, 400]
+  payout_reserve: [0, 1000]
+prop_sim:
+  n_sims_screen: 300
+  n_sims_final: 2000
+  horizon_days: 120                    # Claude's setting, for Connor to confirm: FastPass has no time limit and a one-time fee
+  funded_horizon_days: 120             # Claude's setting, for Connor to confirm
+  block_days: 1
+  seed: 2026

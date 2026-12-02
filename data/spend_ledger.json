@@ -8,5 +8,405 @@
   "rows": 31942,
   "cost_usd": 0.116770341992,
   "note": ""
+ },
+ {
+  "when": "2026-12-02T07:05:40+00:00",
+  "symbol": "MES",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:05:57+00:00",
+  "symbol": "MNQ",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:06:06+00:00",
+  "symbol": "M2K",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:06:15+00:00",
+  "symbol": "MYM",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:06:31+00:00",
+  "symbol": "M6E",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:07:19+00:00",
+  "symbol": "MCL",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1555,
+  "cost_usd": 0.015408918262,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:07:31+00:00",
+  "symbol": "MGC",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1555,
+  "cost_usd": 0.015408918262,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:07:39+00:00",
+  "symbol": "SIL",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1555,
+  "cost_usd": 0.015408918262,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:07:49+00:00",
+  "symbol": "ES",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:08:06+00:00",
+  "symbol": "NQ",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:08:15+00:00",
+  "symbol": "RTY",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:10:42+00:00",
+  "symbol": "YM",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:10:53+00:00",
+  "symbol": "NKD",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:12:04+00:00",
+  "symbol": "6A",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:12:39+00:00",
+  "symbol": "6B",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:13:27+00:00",
+  "symbol": "6C",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:13:46+00:00",
+  "symbol": "6E",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:14:07+00:00",
+  "symbol": "6J",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:14:16+00:00",
+  "symbol": "6S",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1553,
+  "cost_usd": 0.015389099717,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:14:28+00:00",
+  "symbol": "6N",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1556,
+  "cost_usd": 0.015418827534,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:14:42+00:00",
+  "symbol": "ZT",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:14:56+00:00",
+  "symbol": "ZF",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:15:03+00:00",
+  "symbol": "ZN",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:15:27+00:00",
+  "symbol": "TN",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:15:40+00:00",
+  "symbol": "ZB",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:19:32+00:00",
+  "symbol": "UB",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1557,
+  "cost_usd": 0.015428736806,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:19:52+00:00",
+  "symbol": "CL",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1555,
+  "cost_usd": 0.015408918262,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:20:11+00:00",
+  "symbol": "QM",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1555,
+  "cost_usd": 0.015408918262,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:20:32+00:00",
+  "symbol": "NG",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1555,
+  "cost_usd": 0.015408918262,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:28:12+00:00",
+  "symbol": "GC",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1555,
+  "cost_usd": 0.015408918262,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:28:40+00:00",
+  "symbol": "SI",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1555,
+  "cost_usd": 0.015408918262,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:29:02+00:00",
+  "symbol": "HG",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1555,
+  "cost_usd": 0.015408918262,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:29:31+00:00",
+  "symbol": "PL",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1555,
+  "cost_usd": 0.015408918262,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:29:54+00:00",
+  "symbol": "HE",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1255,
+  "cost_usd": 0.012436136603,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:30:06+00:00",
+  "symbol": "LE",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1255,
+  "cost_usd": 0.012436136603,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:30:19+00:00",
+  "symbol": "ZS",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1255,
+  "cost_usd": 0.012436136603,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:30:32+00:00",
+  "symbol": "ZC",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1255,
+  "cost_usd": 0.012436136603,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:31:57+00:00",
+  "symbol": "ZW",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1255,
+  "cost_usd": 0.012436136603,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:32:15+00:00",
+  "symbol": "ZL",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1255,
+  "cost_usd": 0.012436136603,
+  "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-02T07:32:43+00:00",
+  "symbol": "ZM",
+  "schema": "ohlcv-1d",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 1255,
+  "cost_usd": 0.012436136603,
+  "note": "feasibility screen, front contract only"
  }
 ]

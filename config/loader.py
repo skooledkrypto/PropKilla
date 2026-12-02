@@ -127,8 +127,13 @@ class AccountRules:
     payout_max_amount: float | None = None
     payout_min_trading_days: int = 0
     payout_every_n_days: int = 1
+    payout_min_profitable_days: int = 0        # profitable days needed since the last payout ...
+    payout_profitable_day_min: float = 0.0     # ... where a profitable day is one with at least this net profit
+    payout_consistency_basis: str = "total"    # total = best day vs all profit to date; cycle = vs profit since the last payout
 
     def __post_init__(self):
+        if self.payout_consistency_basis not in {"total", "cycle"}:
+            raise ConfigError("payout_consistency_basis must be total or cycle")
         if self.drawdown_type not in DRAWDOWN_TYPES:
             raise ConfigError(f"drawdown_type must be one of {sorted(DRAWDOWN_TYPES)}, got {self.drawdown_type!r}")
         if self.drawdown_lock not in DRAWDOWN_LOCKS:

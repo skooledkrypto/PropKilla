@@ -37,6 +37,8 @@ class Overlay:
     daily_profit_cap_pct_of_target: float | None = None   # stop for the day after this much profit
     daily_loss_stop: float | None = None      # stop for the day after losing this much (USD)
     drawdown_buffer: float = 0.0              # stop for the day when room to the floor falls below this
+    daily_profit_cap_usd: float | None = None # stop for the day after this much profit (USD; both stages)
+    payout_reserve: float = 0.0               # funded: profit above the start balance the bot leaves in the account
 
 
 @dataclass
@@ -48,6 +50,7 @@ class Attempt:
     trades: int = 0
     clipped: int = 0
     skipped: int = 0
+    payout_count: int = 0
 
 
 def build_day_pool(trades: pd.DataFrame, all_days) -> list[np.ndarray]:
@@ -91,6 +94,10 @@ def simulate_account(day_seq, rules: AccountRules, start_balance: float, is_micr
     cap = None
     if overlay.daily_profit_cap_pct_of_target is not None and rules.profit_target:
         cap = overlay.daily_profit_cap_pct_of_target * rules.profit_target
+    if overlay.daily_profit_cap_usd is not None:
+        cap = overlay.daily_profit_cap_usd if cap is None else min(cap, overlay.daily_profit_cap_usd)
+    n_payouts = 0
+    cycle_start = 0          # index into acct.day_profits where the current payout cycle began
     horizon = max_days if max_days is not None else 10 ** 9
     if rules.time_limit_days is not None:
         horizon = min(horizon, rules.time_limit_days)
@@ -135,22 +142,35 @@ def simulate_account(day_seq, rules: AccountRules, start_balance: float, is_micr
                 break
         acct.end_day()
         if acct.failed:
-            return Attempt(BLOW, n_days, acct.profit, acct.fail_reason, n_trades, clipped, skipped), acct, payouts
+            return (Attempt(BLOW, n_days, acct.profit, acct.fail_reason, n_trades, clipped, skipped, n_payouts),
+                    acct, payouts)
         if stage == "evaluation":
             if acct.passed():
                 return Attempt(PASS, n_days, acct.profit, None, n_trades, clipped, skipped), acct, payouts
         else:
             if (acct.days_traded >= rules.payout_min_trading_days
                     and acct.days_traded - last_payout_day >= rules.payout_every_n_days):
-                avail = acct.balance - acct.start - rules.payout_min_balance_buffer
+                cycle = acct.day_profits[cycle_start:]
+                cycle_profit = float(sum(cycle))
+                good_days = sum(1 for d in cycle if d >= rules.payout_profitable_day_min - 1e-9)
+                avail = acct.balance - acct.start - rules.payout_min_balance_buffer - overlay.payout_reserve
                 if rules.payout_max_amount is not None:
                     avail = min(avail, rules.payout_max_amount)
-                if avail >= max(rules.payout_min_amount, 0.01) and (
-                        rules.consistency_pct is None or acct.consistency_ok()):
+                if rules.consistency_pct is None:
+                    consistent = True
+                elif rules.payout_consistency_basis == "cycle":
+                    consistent = cycle_profit > 0 and max(cycle, default=0.0) <= rules.consistency_pct * cycle_profit + 1e-9
+                else:
+                    consistent = acct.consistency_ok()
+                if (avail >= max(rules.payout_min_amount, 0.01) and consistent
+                        and good_days >= rules.payout_min_profitable_days
+                        and (rules.payout_min_profitable_days == 0 or cycle_profit > 0)):
                     acct.withdraw(avail)
                     payouts += avail * rules.profit_split
+                    n_payouts += 1
                     last_payout_day = acct.days_traded
-    return Attempt(TIMEOUT, n_days, acct.profit, None, n_trades, clipped, skipped), acct, payouts
+                    cycle_start = len(acct.day_profits)
+    return Attempt(TIMEOUT, n_days, acct.profit, None, n_trades, clipped, skipped, n_payouts), acct, payouts
 
 
 def _sample_days(pool: list[np.ndarray], n: int, rng: np.random.Generator, block_days: int) -> list[np.ndarray]:
@@ -178,6 +198,8 @@ class PropSimResult:
     cost_per_pass: float            # fees spent per funded account obtained (inf if it never passes)
     funded_payout_mean: float       # trader's share, per funded account, over the funded horizon
     funded_blow_rate: float
+    funded_any_payout_rate: float   # share of funded accounts that received at least one payout
+    funded_payout_count_mean: float
     ev_per_attempt: float           # pass_rate * (funded payouts - activation fee) - eval cost
     blow_reasons: dict
     trades_clipped: int
@@ -209,15 +231,17 @@ def monte_carlo(pool: list[np.ndarray], firm: FirmProfile, is_micro: bool, n_sim
         elif att.outcome == BLOW:
             reasons[att.fail_reason] = reasons.get(att.fail_reason, 0) + 1
 
-    funded_mean = funded_blow = 0.0
+    funded_mean = funded_blow = any_pay = n_pay = 0.0
     if firm.funded is not None:
-        pay, blows = [], 0
+        pay, blows, counts = [], 0, []
         for _ in range(n_sims):
             att, _, p = simulate_account(_sample_days(pool, funded_horizon_days, rng, block_days), firm.funded,
                                          firm.account_size, is_micro, overlay, "funded", funded_horizon_days)
             pay.append(p)
+            counts.append(att.payout_count)
             blows += att.outcome == BLOW
         funded_mean, funded_blow = float(np.mean(pay)), blows / n_sims
+        any_pay, n_pay = float(np.mean(np.array(counts) > 0)), float(np.mean(counts))
 
     p = outcomes[PASS] / n_sims
     se = np.sqrt(max(p * (1 - p), 1e-12) / n_sims)
@@ -231,6 +255,7 @@ def monte_carlo(pool: list[np.ndarray], firm: FirmProfile, is_micro: bool, n_sim
         exp_eval_cost=exp_cost,
         cost_per_pass=(exp_cost / p + firm.fees.activation_fee) if p > 0 else float("inf"),
         funded_payout_mean=funded_mean, funded_blow_rate=funded_blow,
+        funded_any_payout_rate=any_pay, funded_payout_count_mean=n_pay,
         ev_per_attempt=p * (funded_mean - firm.fees.activation_fee) - exp_cost,
         blow_reasons=reasons, trades_clipped=clipped, pool_days=len(pool),
         pool_trades=int(sum(len(d) for d in pool)),
