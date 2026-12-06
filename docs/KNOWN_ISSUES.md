@@ -111,3 +111,20 @@ Ordered by how much they matter.
 - **Feasibility screen:** days are 24-hour UTC windows, commissions are placeholders, and QG was not screened
   (its download hung twice; the hung request may have cost about $0.015 without being recorded in the ledger).
 - **The old runner (`research/runner.py`) with `firms: all` now also loads the FastPass profile.**
+
+## Added in the unattended run (2026-12-05)
+
+- **Intraday dips are not a gate (Connor's instruction), but TradeDay's help centre was recorded on 2026-12-01 as
+  saying an intraday dip below the level fails an End of Day account.** If the help centre is right, the true pass
+  rate is the "if a dip failed the account" column, not the headline.
+- **The Deflated Sharpe benchmark depends on the spread of Sharpe ratios across all trials.** On synthetic data
+  with a planted edge that every trend setup shares, that spread is large and the gate rejects everything (seen
+  again on 2026-12-05: six finalists with 94 to 100% pass rates, Deflated Sharpe 0.00). On real data the spread is
+  expected to be far smaller. The gate is unchanged.
+- **Daily-level filters cut days by design** (for example a volatility regime is true on about half of all days),
+  so most of them cannot pass the 60% activity floor. That is the floor working as Connor set it, not a bug.
+- **Five-minute features are built from 1-minute bars by counting bars back**, so a missing minute shifts the
+  window by a minute. This matters only in thin periods.
+- **The `distribution` filter uses percentage changes of back-adjusted prices**, which are slightly off for older
+  dates (the adjustment shifts price levels by the sum of later roll gaps).
+- **Funded Live (90/10 split) is not modelled**; the funded stage is Funded Sim at 80/20 for 60 trading days.

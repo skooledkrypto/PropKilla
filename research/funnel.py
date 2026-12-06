@@ -42,7 +42,6 @@ from validation.pbo import pbo_cscv
 from validation.variants import VariantLedger, variant_hash
 
 STAGES = ("A", "B", "C", "V")
-SCALE_COLS = [ps.GROSS, ps.COMM, ps.MAE, ps.MFE, ps.DD, ps.RU, ps.QTY]
 
 
 class Locked(RuntimeError):
@@ -88,11 +87,19 @@ class Run:
         self.instruments = load_instruments()
         self.firm = load_firm(resolve(f"config/firms/{self.cfg['firm']}.yaml"))
         self.thresholds = load_yaml("config/thresholds.yaml")
+        self.act_min = float(self.thresholds["min_active_day_frac"])
+        if int(self.cfg["prop_sim"]["horizon_days"]) != int(self.thresholds["max_eval_days"]):
+            raise ValueError("prop_sim.horizon_days must equal thresholds.max_eval_days (the speed gate)")
         self.dir = resolve(self.cfg["run_dir"])
         self.dir.mkdir(parents=True, exist_ok=True)
         self.ledger = VariantLedger(self.dir / "trials.json")
+        # lifetime ledger: every trial ever run on this dataset, across sessions. Never reset. Used by the Deflated Sharpe.
+        self.lifetime = VariantLedger(resolve(self.cfg["lifetime_ledger"])) if self.cfg.get("lifetime_ledger") else None
+        ex = d.get("excluded_days")
+        self.excluded = json.loads(resolve(ex).read_text(encoding="utf-8")) if ex and resolve(ex).exists() else {}
         self._data: dict[str, dict] = {}
         self.sharpes: list[float] = self.load("sharpes") or []
+        self.index_group = [s for s in self.cfg.get("breadth_group", []) if s in self.cfg["instruments"]]
 
     # ------------------------------------------------------------------ files
     def load(self, name: str):
@@ -118,17 +125,33 @@ class Run:
         days = np.unique(day)
         n = len(days)
         k_res = int(round(n * (1 - sp["holdout"])))
-        k_scr = int(round(n * sp["screen"]))
-        research_days, n_holdout = days[:k_res], n - k_res
-        df = df[day <= research_days[-1]]                 # the holdout is dropped here and never kept
+        research_all, n_holdout = days[:k_res], n - k_res
+        df = df[day <= research_all[-1]]                  # the holdout is dropped here and never kept
+        day = day[day <= research_all[-1]]
+        # bad days found by the data checks (research days only) are removed; the split is made on what is left
+        bad = set(int(x) for x in self.excluded.get(sym, []))
+        if bad:
+            keep = ~np.isin(day, list(bad))
+            df = df[keep]
+        research_days = np.array([x for x in research_all if int(x) not in bad])
+        scr_share = sp["screen"] / (sp["screen"] + sp["validate"])
+        k_scr = int(round(len(research_days) * scr_share))
         research = Bars.from_df(df, inst)
-        out = {"research": research, "screen": research.slice_days(days[:k_scr]), "screen_days": days[:k_scr],
-               "valid_days": days[k_scr:k_res], "research_days": research_days, "n_holdout": n_holdout,
+        out = {"research": research, "screen": research.slice_days(research_days[:k_scr]), "screen_days": research_days[:k_scr],
+               "valid_days": research_days[k_scr:], "research_days": research_days, "n_holdout": n_holdout,
+               "n_excluded": len(bad & set(research_all.tolist())),
                "engine": EngineConfig(flatten_time=inst.rth_end), "costs": load_costs(sym)}
-        assert out["research"].unique_days()[-1] == research_days[-1] and len(out["valid_days"]) + k_scr == k_res
+        assert out["research"].unique_days()[-1] == research_days[-1]
         self._data[sym] = out
-        self.log(f"[{sym}] {n} days: {k_scr} screening, {k_res - k_scr} validation, {n_holdout} holdout (locked, not loaded)")
+        self.log(f"[{sym}] {n} days: {k_scr} screening, {len(research_days) - k_scr} validation, {len(bad)} excluded, "
+                 f"{n_holdout} holdout (locked, not loaded)")
         return out
+
+    def ensure_cross(self) -> None:
+        """Fill the breadth proxy (compose.CROSS) from the research data of the index micros. No holdout."""
+        cp.CROSS.clear()
+        for s in self.index_group:
+            cp.CROSS[s] = cp.session_move(self.data(s)["research"])
 
     # ------------------------------------------------------------------ trial accounting
     def count(self, stage: str, sym: str, param_sets: list[dict]) -> None:
@@ -140,10 +163,17 @@ class Run:
                                  f"{self.cfg['trial_budget']} are used. The budget is fixed for this run.")
         self.ledger.record(self.source, f"stage{stage}", sym, param_sets)
         self.ledger.save()
+        if self.lifetime is not None:
+            self.lifetime.record(self.source, f"{self.dir.name}/stage{stage}", sym, param_sets)
+            self.lifetime.save()
 
     @property
     def trials(self) -> int:
         return self.ledger.total(self.source)
+
+    @property
+    def lifetime_trials(self) -> int:
+        return self.lifetime.total(self.source) if self.lifetime is not None else self.trials
 
     # ------------------------------------------------------------------ backtest + prop sim helpers
     def bt(self, sym: str, which: str, params: dict, costs=None, strategy: str = "composed") -> pd.DataFrame:
@@ -151,31 +181,23 @@ class Run:
         return run_backtest(d[which], build_strategy(strategy, params, self.instruments[sym]), costs or d["costs"],
                             d["engine"]).trades
 
-    def ref_qty(self, sym: str, stop_adr: float) -> int:
-        """Contracts so that one stop-out costs about `reference_risk_usd` (fixed sizing rule for screening)."""
-        d, inst = self.data(sym), self.instruments[sym]
-        adr = np.nanmedian(cp.get_ctx(d["screen"]).adr)
-        risk = stop_adr * adr * inst.point_value
-        return int(np.clip(round(self.rules["reference_risk_usd"] / max(risk, 1e-9)), 1, self.max_qty(sym)))
+    def ref_overlay(self) -> dict:
+        return {"risk_per_trade_usd": float(self.rules["reference_risk_usd"])}
 
-    def max_qty(self, sym: str) -> int:
-        return int(self.firm.reading("generous").funded.contract_limit(self.instruments[sym].is_micro))
+    def eval_limit(self, sym: str) -> int:
+        return int(self.firm.evaluation.contract_limit(self.instruments[sym].is_micro))
 
-    def prop(self, trades: pd.DataFrame, days, sym: str, qty: int = 1, overlay: dict | None = None,
-             n_sims: int | None = None, reading="strict", flip: bool = False) -> ps.PropSimResult:
+    def funded_limit(self, sym: str) -> int:
+        return int(self.firm.funded.contract_limit(self.instruments[sym].is_micro))
+
+    def prop(self, trades: pd.DataFrame, days, sym: str, overlay: dict | None = None, n_sims: int | None = None,
+             reading="strict", flip: bool = False, horizon: int | None = None) -> ps.PropSimResult:
         pool = ps.build_day_pool(trades, days)
-        if qty != 1:
-            scaled = []
-            for a in pool:
-                b = a.copy()
-                b[:, SCALE_COLS] *= qty
-                scaled.append(b)
-            pool = scaled
         if flip:
             pool = ps.flip_pool(pool)
         p = self.cfg["prop_sim"]
         return ps.monte_carlo(pool, self.firm.reading(reading), self.instruments[sym].is_micro,
-                              n_sims=int(n_sims or p["n_sims_screen"]), horizon_days=int(p["horizon_days"]),
+                              n_sims=int(n_sims or p["n_sims_screen"]), horizon_days=int(horizon or p["horizon_days"]),
                               funded_horizon_days=int(p["funded_horizon_days"]), seed=int(p["seed"]) + (1 if flip else 0),
                               overlay=ps.Overlay(**(overlay or {})), block_days=int(p.get("block_days", 1)))
 
@@ -186,61 +208,112 @@ class Run:
         return []
 
 
-def tstats(tr: pd.DataFrame) -> dict:
+def sized(tr: pd.DataFrame, risk_usd: float, limit: int) -> pd.DataFrame:
+    """The trades at the size the bot would trade: contracts = floor(risk / stop-out cost of one contract), at most
+    `limit`; trades where one contract already costs more than the risk cap are dropped. P&L columns are scaled."""
+    if not len(tr):
+        return tr.assign(size=pd.Series(dtype=float))
+    unit = tr["stop_risk_usd"] / tr["qty"]
+    q = np.minimum(np.floor(risk_usd / unit), limit)
+    out = tr[q >= 1].copy()
+    k = (q[q >= 1] / out["qty"]).to_numpy()
+    for c in ("gross_pnl", "commission", "net_pnl", "mae_usd", "mfe_usd", "intra_dd_usd", "intra_ru_usd", "stop_risk_usd"):
+        out[c] = out[c].to_numpy() * k
+    out["size"] = q[q >= 1].to_numpy()
+    return out.reset_index(drop=True)
+
+
+def active_frac(tr: pd.DataFrame, days) -> float:
+    return float(tr["trading_day"].nunique() / max(len(days), 1)) if len(tr) else 0.0
+
+
+def tstats(tr: pd.DataFrame, days=None) -> dict:
     n = len(tr)
+    act = None if days is None else active_frac(tr, days)
     if not n:
         return {"trades": 0, "gross_exp": 0.0, "net_exp": 0.0, "net": 0.0, "target_first": None, "stop_first": None,
-                "neither": None, "win_rate": None}
+                "neither": None, "win_rate": None, "active": act, "trades_per_day": 0.0}
     reason = tr["exit_reason"]
     stop = reason.isin(["stop", "stop_gap"]).mean()
     tgt = (reason == "target").mean()
     return {"trades": int(n), "gross_exp": float(tr["gross_pnl"].mean()), "net_exp": float(tr["net_pnl"].mean()),
             "net": float(tr["net_pnl"].sum()), "target_first": float(tgt), "stop_first": float(stop),
-            "neither": float(1 - tgt - stop), "win_rate": float((tr["net_pnl"] > 0).mean())}
+            "neither": float(1 - tgt - stop), "win_rate": float((tr["net_pnl"] > 0).mean()), "active": act,
+            "trades_per_day": None if days is None else float(n / max(len(days), 1))}
+
+
+def signal_day_frac(run: Run, sym: str, p: dict) -> float:
+    """Share of screening days with at least one raw entry signal. No trade is simulated and no P&L is seen."""
+    bars = run.data(sym)["screen"]
+    strat = build_strategy("composed", p, run.instruments[sym])
+    strat.prepare(bars)
+    return float(len(np.unique(bars.day[strat.candidates()])) / max(len(run.data(sym)["screen_days"]), 1))
 
 
 # ============================================================================ Stage A
 def stage_a(run: Run) -> list[dict]:
     R, rows = run.rules, []
+    run.ensure_cross()
     for sym in run.cfg["instruments"]:
         d = run.data(sym)
         bars, days = d["screen"], d["screen_days"]
         mid = days[len(days) // 2]
-        specs = [cp.spec(s, v) for s, (variants, _) in cp.MENU_SETUPS.items() for v in variants]
+        all_specs = [cp.spec(s, v) for s, (variants, _) in cp.MENU_SETUPS.items() for v in variants]
+        # activity pre-check: a setup whose raw signal fires on too few days cannot meet the activity floor
+        specs = []
+        for p in all_specs:
+            f = signal_day_frac(run, sym, p)
+            if f < run.act_min:
+                rows.append({"instrument": sym, "setup": p["setup"], "setup_params": p["setup_params"], **tstats(pd.DataFrame(), days),
+                             "signal_days": f, "precheck_dropped": True, "base_gross_exp": None, "lift": None, "z": None,
+                             "lift_h1": None, "lift_h2": None, "base_target_first": None,
+                             "killed_by": [f"pre-check: signals on {f:.0%} of days, below the activity floor (not run, not a trial)"]})
+            else:
+                p["_sig"] = f
+                specs.append(p)
+        sig = [p.pop("_sig") for p in specs]
         run.count("A", sym, specs)
-        for p in specs:
+        for p, f in zip(specs, sig):
             tr = run.bt(sym, "screen", p)
-            row = {"instrument": sym, "setup": p["setup"], "setup_params": p["setup_params"], **tstats(tr)}
+            row = {"instrument": sym, "setup": p["setup"], "setup_params": p["setup_params"], **tstats(tr, days),
+                   "signal_days": f, "precheck_dropped": False}
             run.sharpes.append(st.sharpe(st.daily_pnl(tr, days)))
             if len(tr) >= 20:
                 idx = bars.index.get_indexer(pd.DatetimeIndex(tr["signal_time"]))
                 p_long = float((tr["side"] > 0).mean())
-                base = []
+                base, base_tf = [], []
                 for seed in range(int(R["baseline_seeds"])):
                     rng = np.random.default_rng([seed, len(idx)])
                     sides = np.where(rng.random(len(idx)) < p_long, 1, -1).tolist()
                     rp = {"qty": 1, "entry_start": "rth_start", "entry_end": "rth_end",
                           "max_trades_per_day": p["max_trades_per_day"], "bars_idx": idx.tolist(), "sides": sides,
                           "exit": cp.STAGE_A_EXIT}
-                    base.append(float(run.bt(sym, "screen", rp, strategy="replay")["gross_pnl"].mean()))
+                    bt_ = run.bt(sym, "screen", rp, strategy="replay")
+                    base.append(float(bt_["gross_pnl"].mean()))
+                    base_tf.append(float((bt_["exit_reason"] == "target").mean()))
                 se = float(tr["gross_pnl"].std(ddof=1) / np.sqrt(len(tr)))
                 bm, bsd = float(np.mean(base)), float(np.std(base, ddof=1))
                 h1, h2 = tr[tr["trading_day"] < mid], tr[tr["trading_day"] >= mid]
-                row.update(base_gross_exp=bm, lift=row["gross_exp"] - bm,
+                row.update(base_gross_exp=bm, lift=row["gross_exp"] - bm, base_target_first=float(np.mean(base_tf)),
                            z=(row["gross_exp"] - bm) / max(np.hypot(se, bsd), 1e-9),
                            lift_h1=float(h1["gross_pnl"].mean() - bm) if len(h1) else None,
                            lift_h2=float(h2["gross_pnl"].mean() - bm) if len(h2) else None)
             else:
-                row.update(base_gross_exp=None, lift=None, z=None, lift_h1=None, lift_h2=None)
+                row.update(base_gross_exp=None, lift=None, z=None, lift_h1=None, lift_h2=None, base_target_first=None)
             rows.append(row)
-        run.log(f"[{sym}] stage A: {len(specs)} setups tested ({run.trials} trials used)")
+        run.log(f"[{sym}] stage A: {len(specs)} setups tested, {len(all_specs) - len(specs)} dropped by the activity "
+                f"pre-check ({run.trials} trials used)")
+        run.save("sharpes", run.sharpes)
 
     # ---- selection (pre-registered)
-    zmap = {(r["instrument"], r["setup"], json.dumps(r["setup_params"], sort_keys=True)): (r["z"] or -9) for r in rows}
-    for r in rows:
+    tested = [r for r in rows if not r["precheck_dropped"]]
+    zmap = {(r["instrument"], r["setup"], json.dumps(r["setup_params"], sort_keys=True)): (r["z"] if r["z"] is not None else -9) for r in tested}
+    for r in tested:
         why = []
         if r["trades"] < R["a_min_trades"]:
             why.append(f"fewer than {R['a_min_trades']} trades")
+        if (r["active"] or 0) < run.act_min:
+            why.append(f"trades on fewer than {run.act_min:.0%} of days (activity floor)")
         if r["z"] is None or r["z"] < R["a_min_z"]:
             why.append(f"lift over random below z {R['a_min_z']}")
         if r["gross_exp"] <= 0:
@@ -255,7 +328,7 @@ def stage_a(run: Run) -> list[dict]:
         if not sibs or max(sibs) < R["a_neighbour_z"]:
             why.append("no neighbour with lift (not a plateau)")
         r["killed_by"] = why
-    ok = sorted([r for r in rows if not r["killed_by"]], key=lambda r: -r["z"])
+    ok = sorted([r for r in tested if not r["killed_by"]], key=lambda r: -r["z"])
     seen, n_adv = set(), 0
     for r in ok:
         k = (r["instrument"], r["setup"])
@@ -278,23 +351,25 @@ def _score(run: Run, sym: str, p: dict, which="screen", days_key="screen_days") 
     tr = run.bt(sym, which, p)
     days = run.data(sym)[days_key]
     run.sharpes.append(st.sharpe(st.daily_pnl(tr, days)))
-    qty = run.ref_qty(sym, p["exit"]["stop"])
-    r = run.prop(tr, days, sym, qty) if len(tr) else None
-    return {**tstats(tr), "qty": qty, "ev": r.ev_per_attempt if r else None, "pass_rate": r.pass_rate if r else None,
-            "sharpe": st.sharpe(st.daily_pnl(tr, days))}
+    r = run.prop(tr, days, sym, run.ref_overlay()) if len(tr) else None
+    return {**tstats(tr, days), "ev": r.ev_per_attempt if r else None, "pass_rate": r.pass_rate if r else None,
+            "avg_qty": r.avg_qty_eval if r else None, "sharpe": st.sharpe(st.daily_pnl(tr, days))}
 
 
 def stage_b(run: Run) -> list[dict]:
     R, out = run.rules, []
+    run.ensure_cross()
     for a in [r for r in run.load("stage_A") if r["advance"]]:
         sym, base_p = a["instrument"], cp.spec(a["setup"], a["setup_params"])
         base = _score(run, sym, base_p)
         singles = []
-        specs = [cp.spec(a["setup"], a["setup_params"], [f]) for f in cp.MENU_FILTERS]
+        menu = cp.filters_for(sym, run.index_group)
+        specs = [cp.spec(a["setup"], a["setup_params"], [f]) for f in menu]
         run.count("B", sym, specs)
-        for f, p in zip(cp.MENU_FILTERS, specs):
+        ok = lambda s: bool(s["trades"] >= R["b_min_trades"] and (s["active"] or 0) >= run.act_min)
+        for f, p in zip(menu, specs):
             s = _score(run, sym, p)
-            s.update(filters=[list(f)], enough=s["trades"] >= R["b_min_trades"])
+            s.update(filters=[list(f)], enough=ok(s))
             s["helps"] = bool(s["enough"] and s["ev"] is not None and s["ev"] > base["ev"] and s["net_exp"] > base["net_exp"])
             singles.append(s)
         best_per_family = {}
@@ -307,7 +382,7 @@ def stage_b(run: Run) -> list[dict]:
             run.count("B", sym, [cp.spec(a["setup"], a["setup_params"], f) for f in pair_specs])
         for f in pair_specs:
             s = _score(run, sym, cp.spec(a["setup"], a["setup_params"], f))
-            s.update(filters=f, enough=s["trades"] >= R["b_min_trades"])
+            s.update(filters=f, enough=ok(s))
             pairs.append(s)
         cands = [{**base, "filters": []}] + [s for s in singles + pairs if s["enough"] and s.get("helps", True)]
         cands = [c for c in cands if c["ev"] is not None]
@@ -315,6 +390,7 @@ def stage_b(run: Run) -> list[dict]:
         killed = [] if best["net_exp"] > 0 else ["no profit after costs with any allowed filter"]
         out.append({"instrument": sym, "setup": a["setup"], "setup_params": a["setup_params"], "base": base,
                     "singles": singles, "pairs": pairs, "chosen_filters": best["filters"], "chosen": best,
+                    "rejected_for_activity": sum(1 for s in singles + pairs if (s["active"] or 0) < run.act_min),
                     "killed_by": killed})
         run.log(f"[{sym}] stage B {a['setup']}: filters {best['filters'] or 'none'}, EV {best['ev']:.0f} ({run.trials} trials)")
     alive = sorted([r for r in out if not r["killed_by"]], key=lambda r: -r["chosen"]["ev"])
@@ -335,27 +411,32 @@ def exit_neighbours(k: int) -> list[int]:
         if j == k or o["kind"] != ex["kind"]:
             continue
         if ex["kind"] == "bracket":
-            ds = abs((0.15, 0.25, 0.35).index(o["stop"]) - (0.15, 0.25, 0.35).index(ex["stop"]))
-            dr = abs((1.0, 1.5, 2.0).index(o["rr"]) - (1.0, 1.5, 2.0).index(ex["rr"]))
+            ds = abs(cp.BRACKET_STOPS.index(o["stop"]) - cp.BRACKET_STOPS.index(ex["stop"]))
+            dr = abs(cp.BRACKET_RRS.index(o["rr"]) - cp.BRACKET_RRS.index(ex["rr"]))
             if ds + dr == 1:
                 out.append(j)
         elif ex["kind"] == "time":
-            if abs((30, 60, 120).index(o["hold_min"]) - (30, 60, 120).index(ex["hold_min"])) == 1:
+            if abs(cp.TIME_HOLDS.index(o["hold_min"]) - cp.TIME_HOLDS.index(ex["hold_min"])) == 1:
                 out.append(j)
         else:
             out.append(j)
     return out
 
 
+RISK_KEYS = ("risk_per_trade_usd", "daily_profit_cap_usd", "daily_loss_stop", "payout_reserve")
+
+
 def risk_grid(run: Run, sym: str) -> list[dict]:
     g = run.cfg["risk_grid"]
-    qtys = [q for q in (g["qty_micro"] if run.instruments[sym].is_micro else g["qty_full"]) if q <= run.max_qty(sym)]
-    return [{"qty": q, "daily_profit_cap_usd": c, "daily_loss_stop": s, "payout_reserve": r}
-            for q in qtys for c in g["daily_profit_cap_usd"] for s in g["daily_loss_stop"] for r in g["payout_reserve"]]
+    return [{"risk_per_trade_usd": q, "daily_profit_cap_usd": c, "daily_loss_stop": s, "payout_reserve": r}
+            for q in g["risk_per_trade_usd"] for c in g["daily_profit_cap_usd"] for s in g["daily_loss_stop"]
+            for r in g["payout_reserve"]]
 
 
 def stage_c(run: Run) -> list[dict]:
     out = []
+    run.ensure_cross()
+    info_h = int(run.cfg["prop_sim"].get("info_horizon_days", 0))
     for b in [r for r in run.load("stage_B") if r["advance"]]:
         sym = b["instrument"]
         d = run.data(sym)
@@ -363,38 +444,43 @@ def stage_c(run: Run) -> list[dict]:
         run.count("C", sym, specs)
         exits = [{"exit": ex, **_score(run, sym, p)} for ex, p in zip(cp.MENU_EXITS, specs)]
         for k, e in enumerate(exits):
+            e["active_ok"] = bool((e["active"] or 0) >= run.act_min)
             nb = [exits[j]["ev"] for j in exit_neighbours(k) if exits[j]["ev"] is not None]
-            e["plateau_ev"] = None if e["ev"] is None or not nb else min(e["ev"], float(np.mean(nb)))
+            e["plateau_ev"] = None if e["ev"] is None or not nb or not e["active_ok"] else min(e["ev"], float(np.mean(nb)))
         ranked = [k for k in np.argsort([-(e["plateau_ev"] if e["plateau_ev"] is not None else -1e18) for e in exits])]
         k = int(ranked[0])
         chosen = exits[k]
         row = {"instrument": sym, "setup": b["setup"], "setup_params": b["setup_params"], "filters": b["chosen_filters"],
                "exits": exits, "chosen_exit": chosen["exit"], "exit_index": k, "exit_plateau_ev": chosen["plateau_ev"],
                "neighbour_exits": [cp.MENU_EXITS[j] for j in exit_neighbours(k)], "killed_by": []}
-        if chosen["plateau_ev"] is None or chosen["plateau_ev"] <= 0:
-            row["killed_by"].append("no exit plateau with positive EV")
+        if chosen["plateau_ev"] is None:
+            row["killed_by"].append("no exit meets the activity floor on a plateau")
             row.update(risk=[], chosen_risk=None)
             out.append(row)
             continue
-        # ---- daily risk rules (prop simulator overlay) on the chosen exit
+        # ---- sizing and daily risk rules (prop simulator overlay) on the chosen exit
         tr = run.bt(sym, "screen", specs[k])
         grid = risk_grid(run, sym)
         run.count("C", sym, [{**specs[k], "risk": g} for g in grid])
         risk = []
         for g in grid:
-            ov = {kk: v for kk, v in g.items() if kk != "qty"}
-            r = run.prop(tr, d["screen_days"], sym, g["qty"], ov)
-            risk.append({**g, "ev": r.ev_per_attempt, "pass_rate": r.pass_rate, "funded_blow": r.funded_blow_rate,
-                         "payout": r.funded_payout_mean})
-        qs = sorted({g["qty"] for g in grid})
+            r = run.prop(tr, d["screen_days"], sym, g)
+            risk.append({**g, "ev": r.ev_per_attempt, "pass_rate": r.pass_rate, "blow_rate": r.blow_rate,
+                         "timeout_rate": r.timeout_rate, "funded_blow": r.funded_blow_rate, "payout": r.funded_payout_mean,
+                         "avg_qty_eval": r.avg_qty_eval, "avg_qty_funded": r.avg_qty_funded, "risk_skip": r.risk_skip_rate})
+        qs = sorted({g["risk_per_trade_usd"] for g in grid})
         for x in risk:
-            near = [y["ev"] for y in risk if all(y[kk] == x[kk] for kk in ("daily_profit_cap_usd", "daily_loss_stop", "payout_reserve"))
-                    and abs(qs.index(y["qty"]) - qs.index(x["qty"])) == 1]
+            near = [y["ev"] for y in risk if all(y[kk] == x[kk] for kk in RISK_KEYS[1:])
+                    and abs(qs.index(y["risk_per_trade_usd"]) - qs.index(x["risk_per_trade_usd"])) == 1]
             x["plateau_ev"] = min(x["ev"], float(np.mean(near))) if near else x["ev"]
         best = max(risk, key=lambda x: x["plateau_ev"])
         row.update(risk=risk, chosen_risk=best)
+        if info_h:      # information only: the same setting with more time than the speed gate allows (screening data)
+            r = run.prop(tr, d["screen_days"], sym, {kk: best[kk] for kk in RISK_KEYS}, horizon=info_h)
+            row["info_long_horizon"] = {"days": info_h, "pass_rate": r.pass_rate, "ev": r.ev_per_attempt,
+                                        "median_days_to_pass": r.median_days_to_pass}
         if best["plateau_ev"] <= 0:
-            row["killed_by"].append("no daily-risk setting with positive EV on a plateau")
+            row["killed_by"].append("no sizing / daily-risk setting with positive EV on a plateau (21-day evaluation)")
         out.append(row)
         run.log(f"[{sym}] stage C {b['setup']}: exit {chosen['exit']}, risk {best} ({run.trials} trials)")
     for r in out:
@@ -405,16 +491,19 @@ def stage_c(run: Run) -> list[dict]:
 
 
 # ============================================================================ Stage V (validation data)
-def gates(th: dict, summary: dict, dsr: dict, pbo: dict, sim, edge: float) -> dict:
+def gates(th: dict, summary: dict, dsr: dict, pbo: dict, sim, edge: float, sized_net: float, active: float,
+          recent_net: float) -> dict:
     def ge(v, lim):
         return None if v is None or (isinstance(v, float) and np.isnan(v)) else bool(v >= lim)
     g = {"oos_trades": ge(summary["trades"], th["min_oos_trades"]),
-         "oos_profit": bool(summary["net_pnl"] > 0),
-         "pass_rate": ge(sim.pass_rate, th["min_mc_pass_rate"]),
+         "oos_profit": bool(summary["net_pnl"] > 0 and sized_net > 0),
+         "pass_rate": ge(sim.pass_rate, th["min_mc_pass_rate"]),            # on the speed-gate horizon: a timeout is a fail
          "edge_over_zero_edge": ge(edge, th["min_edge_over_zero_edge_pass_rate"]),
          "deflated_sharpe": ge(dsr.get("dsr"), th["min_deflated_sharpe_prob"]),
          "pbo": None if pbo.get("pbo") is None or np.isnan(pbo["pbo"]) else bool(pbo["pbo"] <= th["max_pbo"]),
-         "positive_ev": bool(sim.ev_per_attempt > 0)}
+         "positive_ev": bool(sim.ev_per_attempt > 0),
+         "activity": bool(active >= th["min_active_day_frac"]),
+         "recency": bool(recent_net > 0) if th.get("require_recent_12m_profit") else True}
     g["all"] = all(v is True for v in g.values())
     return g
 
@@ -422,28 +511,76 @@ def gates(th: dict, summary: dict, dsr: dict, pbo: dict, sim, edge: float) -> di
 def _sim_row(r) -> dict:
     return {"pass_rate": r.pass_rate, "pass_ci95": list(r.pass_rate_ci95), "blow_rate": r.blow_rate,
             "timeout_rate": r.timeout_rate, "avg_days_to_pass": r.avg_days_to_pass,
+            "median_days_to_pass": r.median_days_to_pass, "pass_within": r.pass_within, "horizon_days": r.horizon_days,
+            "eval_dip_rate": r.eval_dip_rate, "pass_rate_no_dip": r.pass_rate_no_dip, "funded_dip_rate": r.funded_dip_rate,
+            "avg_qty_eval": r.avg_qty_eval, "avg_qty_funded": r.avg_qty_funded, "funded_clip_rate": r.funded_clip_rate,
+            "risk_skip_rate": r.risk_skip_rate,
             "funded_survival": 1 - r.funded_blow_rate, "funded_any_payout": r.funded_any_payout_rate,
+            "funded_payout_count": r.funded_payout_count_mean,
             "expected_payout": r.funded_payout_mean, "ev": r.ev_per_attempt, "cost_per_pass": r.cost_per_pass}
 
 
+def _same_trades(a: pd.DataFrame, b: pd.DataFrame) -> bool:
+    return bool(len(a) == len(b) and np.allclose(a["net_pnl"], b["net_pnl"])
+                and (a["entry_time"].to_numpy() == b["entry_time"].to_numpy()).all())
+
+
 def stage_v(run: Run) -> list[dict]:
-    R, out = run.rules, []
-    n_final = int(run.cfg["prop_sim"]["n_sims_final"])
+    R, out, th = run.rules, [], run.thresholds
+    run.ensure_cross()
+    P = run.cfg["prop_sim"]
+    n_final, info_h = int(P["n_sims_final"]), int(P.get("info_horizon_days", 0))
     sr_std = float(np.std(run.sharpes, ddof=1)) if len(run.sharpes) > 1 else None
     for c in [r for r in run.load("stage_C") if r["advance"]]:
         sym = c["instrument"]
         d = run.data(sym)
-        vdays, sdays = d["valid_days"], d["screen_days"]
+        vdays = d["valid_days"]
         vset = set(vdays.tolist())
         risk = c["chosen_risk"]
-        qty, ov = risk["qty"], {k: v for k, v in risk.items() if k in ("daily_profit_cap_usd", "daily_loss_stop", "payout_reserve")}
-        mk = lambda ex, filters=None, delay=0: cp.spec(c["setup"], c["setup_params"], c["filters"] if filters is None else filters, ex, delay)
-        base_p = mk(c["chosen_exit"])
+        ov = {k: risk[k] for k in RISK_KEYS}
+        rk, e_lim, f_lim = float(risk["risk_per_trade_usd"]), run.eval_limit(sym), run.funded_limit(sym)
         on_valid = lambda tr: tr[tr["trading_day"].isin(vset)].reset_index(drop=True)
+        mk0 = lambda ex, filters, delay=0: cp.spec(c["setup"], c["setup_params"], filters, ex, delay)
+
+        # ---- Stage D removal tests: one component out at a time, fixed Stage C choice, validation days
+        def measure(tr, overlay=ov):
+            tr = on_valid(tr)
+            z = sized(tr, rk, e_lim)
+            r = run.prop(tr, vdays, sym, overlay) if len(tr) else None
+            return {"trades": int(len(z)), "net": float(z["net_pnl"].sum()), "active": active_frac(z, vdays),
+                    "ev": r.ev_per_attempt if r else None, "pass_rate": r.pass_rate if r else None}
+        ex = c["chosen_exit"]
+        full0 = run.bt(sym, "research", mk0(ex, c["filters"]))
+        full_m = measure(full0)
+        removal = [{"removed": "nothing (strategy as chosen in Stage C)", **full_m}]
+        d_specs = [(f"filter {f[0]}:{f[1]}", f, mk0(ex, [x for x in c["filters"] if x != f])) for f in c["filters"]]
+        if ex["kind"] != "session":
+            feature = {"bracket": "profit target", "trail": "trailing stop", "time": "time stop"}[ex["kind"]]
+            d_specs.append((f"{feature} (stop and end-of-session exit only)", None, mk0({"kind": "session", "stop": ex["stop"]}, c["filters"])))
+        run.count("D", sym, [p for _, _, p in d_specs] + [{**mk0(ex, c["filters"]), "risk": "none"}])
+        drop = []
+        for name, f, p in d_specs:
+            m = measure(run.bt(sym, "research", p))
+            keep = bool(m["net"] < full_m["net"])
+            removal.append({"removed": name, **m, "keep": keep})
+            if f is not None and not keep:
+                drop.append(f)
+        m = measure(full0, overlay={"risk_per_trade_usd": rk})
+        removal.append({"removed": "daily risk rules (profit cap, daily stop, payout reserve)", **m,
+                        "keep": bool((m["ev"] or -1e18) < (full_m["ev"] or -1e18))})
+        # keep only the filters whose removal made out-of-sample results worse
+        filters = [f for f in c["filters"] if f not in drop]
+        mk = lambda ex_, delay=0: mk0(ex_, filters, delay)
+        base_p = mk(ex)
+        full = full0 if not drop else run.bt(sym, "research", base_p)
+        if drop:
+            run.count("D", sym, [base_p])
+            removal.append({"removed": "FINAL: " + ", ".join(f"{a}:{b}" for a, b in drop) + " dropped (not worse without)",
+                            **measure(full)})
 
         # ---- walk-forward: each validation fold trades the plateau member that did best on everything before it
-        variants = [c["chosen_exit"]] + c["neighbour_exits"]
-        vtr = [run.bt(sym, "research", mk(ex)) for ex in variants]
+        variants = [ex] + c["neighbour_exits"]
+        vtr = [full] + [run.bt(sym, "research", mk(e)) for e in c["neighbour_exits"]]
         vdaily = [st.daily_pnl(t, d["research_days"]) for t in vtr]
         folds, parts = [], []
         for te in np.array_split(vdays, int(R["v_folds"])):
@@ -456,99 +593,101 @@ def stage_v(run: Run) -> list[dict]:
         oos = pd.concat(parts, ignore_index=True)
         summary = st.summarize(oos, vdays)
         daily = st.daily_pnl(oos, vdays)
+        z_eval, z_fund = sized(oos, rk, e_lim), sized(oos, rk, f_lim)
+        active = active_frac(z_eval, vdays)
+        rdays = set(vdays[-int(th.get("recent_window_days", 252)):].tolist())
+        recent = z_eval[z_eval["trading_day"].isin(rdays)]
+        recent_net = float(recent["net_pnl"].sum())
 
-        # ---- look-ahead check: trades on the first 60% of days must not change when later days are removed
+        # ---- look-ahead checks: trades on the first 60% of days must not change when later data is removed,
+        # first from this instrument's bars, then also from the other instruments' series used by the breadth filter
         cut = d["research_days"][: int(len(d["research_days"]) * 0.6)]
-        full = run.bt(sym, "research", base_p)
-        short = run_backtest(d["research"].slice_days(cut), build_strategy("composed", base_p, run.instruments[sym]),
-                             d["costs"], d["engine"]).trades
+        cut_bars = d["research"].slice_days(cut)
+        strat = lambda: build_strategy("composed", base_p, run.instruments[sym])
         a = full[full["trading_day"].isin(set(cut.tolist()))].reset_index(drop=True)
-        lookahead_ok = bool(len(a) == len(short) and np.allclose(a["net_pnl"], short["net_pnl"])
-                            and (a["entry_time"].to_numpy() == short["entry_time"].to_numpy()).all())
+        short = run_backtest(cut_bars, strat(), d["costs"], d["engine"]).trades
+        lookahead_ok = _same_trades(a, short)
+        keep_cross = dict(cp.CROSS)
+        try:
+            t_end = cut_bars.index[-1]
+            for k_, v_ in keep_cross.items():
+                cp.CROSS[k_] = v_[v_.index <= t_end]
+            short2 = run_backtest(cut_bars, strat(), d["costs"], d["engine"]).trades
+            lookahead_ok = lookahead_ok and _same_trades(a, short2)
+        finally:
+            cp.CROSS.clear()
+            cp.CROSS.update(keep_cross)
 
-        # ---- removal tests (Stage D): one component out at a time, fixed Stage C choice, validation days
-        def measure(tr, q=qty, overlay=ov):
-            tr = on_valid(tr)
-            s = st.summarize(tr, vdays)
-            r = run.prop(tr, vdays, sym, q, overlay) if len(tr) else None
-            return {"trades": s["trades"], "net": s["net_pnl"] * q, "sharpe": s["sharpe_annual"], "ev": r.ev_per_attempt if r else None}
-        full_m = measure(full)
-        removal = [{"removed": "nothing (full strategy)", **full_m}]
-        d_specs = []
-        for f in c["filters"]:
-            rest = [x for x in c["filters"] if x != f]
-            d_specs.append((f"filter {f[0]}:{f[1]}", mk(c["chosen_exit"], rest)))
-        ex = c["chosen_exit"]
-        if ex["kind"] != "session":
-            feature = {"bracket": "profit target", "trail": "trailing stop", "time": "time stop"}[ex["kind"]]
-            d_specs.append((f"{feature} (stop and end-of-session exit only)", mk({"kind": "session", "stop": ex["stop"]})))
-        run.count("D", sym, [p for _, p in d_specs] + [{**base_p, "risk": "none"}])
-        for name, p in d_specs:
-            m = measure(run.bt(sym, "research", p))
-            removal.append({"removed": name, **m, "keep": bool(m["net"] < full_m["net"])})
-        m = measure(full, overlay={})
-        removal.append({"removed": "daily risk rules (cap, daily stop, reserve)", **m,
-                        "keep": bool((m["ev"] or -1e18) < (full_m["ev"] or -1e18))})
-
-        # ---- stress (fixed Stage C choice, validation days)
+        # ---- stress (fixed choice, validation days, at evaluation size)
         costs = d["costs"]
         stress = []
-        def add(name, tr):
-            t = on_valid(tr)
-            stress.append({"test": name, "trades": int(len(t)), "net": float(t["net_pnl"].sum()) * qty,
-                           "ok": bool(t["net_pnl"].sum() > 0)})
+        def add(name, tr, s_=sym):
+            t = sized(on_valid(tr) if s_ == sym else tr, rk, run.eval_limit(s_))
+            stress.append({"test": name, "trades": int(len(t)), "net": float(t["net_pnl"].sum()), "ok": bool(t["net_pnl"].sum() > 0)})
         add("2x slippage", run.bt(sym, "research", base_p, replace(costs, slippage_ticks_per_side=2 * costs.slippage_ticks_per_side)))
         add("+$1 commission per round turn", run.bt(sym, "research", base_p,
                                                     replace(costs, commission_per_contract_round_turn=costs.commission_per_contract_round_turn + 1)))
-        add("entries delayed one bar", run.bt(sym, "research", mk(c["chosen_exit"], delay=1)))
-        dv = st.daily_pnl(on_valid(full), vdays).sort_values()
+        add("entries delayed one bar", run.bt(sym, "research", mk(ex, delay=1)))
+        dv = st.daily_pnl(sized(on_valid(full), rk, e_lim), vdays).sort_values()
         k5 = max(1, int(np.ceil(0.05 * (dv != 0).sum())))
-        stress.append({"test": "best 5% of trading days removed", "trades": None, "net": float(dv.iloc[:-k5].sum()) * qty,
+        stress.append({"test": "best 5% of trading days removed", "trades": None, "net": float(dv.iloc[:-k5].sum()),
                        "ok": bool(dv.iloc[:-k5].sum() > 0)})
         rel_ok = []
         for other in run.group(sym):
             do = run.data(other)
             t = run.bt(other, "research", base_p)
-            t = t[t["trading_day"].isin(set(do["valid_days"].tolist()))]
-            stress.append({"test": f"same rules on {other}", "trades": int(len(t)), "net": float(t["net_pnl"].sum()),
-                           "ok": bool(t["net_pnl"].sum() > 0)})
+            add(f"same rules on {other}", t[t["trading_day"].isin(set(do["valid_days"].tolist()))], other)
             rel_ok.append(stress[-1]["ok"])
-        stress_ok = all(s["ok"] for s in stress if not s["test"].startswith("same rules")) and (any(rel_ok) or not rel_ok)
+        stress_ok = all(x["ok"] for x in stress if not x["test"].startswith("same rules")) and (any(rel_ok) or not rel_ok)
 
-        # ---- prop fit: two-stage Monte Carlo with intraday excursions, both readings, matched zero edge
-        strict = run.prop(oos, vdays, sym, qty, ov, n_final, "strict")
-        gen = run.prop(oos, vdays, sym, qty, ov, n_final, "generous")
-        zero = run.prop(oos, vdays, sym, qty, ov, n_final, "strict", flip=True)
-        zero_g = run.prop(oos, vdays, sym, qty, ov, n_final, "generous", flip=True)
+        # ---- prop fit: two-stage Monte Carlo, drawdown checked at the close; both drawdown-lock readings; zero edge
+        strict = run.prop(oos, vdays, sym, ov, n_final, "strict")
+        gen = run.prop(oos, vdays, sym, ov, n_final, "generous")
+        zero = run.prop(oos, vdays, sym, ov, n_final, "strict", flip=True)
+        zero_g = run.prop(oos, vdays, sym, ov, n_final, "generous", flip=True)
+        long_h = run.prop(oos, vdays, sym, ov, n_final, "strict", horizon=info_h) if info_h else None
 
-        # ---- statistics
-        dsr = st.deflated_sharpe(daily.to_numpy(), n_trials=run.trials, trial_sharpe_std=sr_std)
+        # ---- statistics (Deflated Sharpe with the lifetime trial count)
+        dsr = st.deflated_sharpe(daily.to_numpy(), n_trials=run.lifetime_trials, trial_sharpe_std=sr_std)
         etr = [run.bt(sym, "research", mk(e)) for e in cp.MENU_EXITS]
         mat = np.column_stack([st.daily_pnl(t, d["research_days"]).to_numpy() for t in etr])
         pbo = pbo_cscv(mat, n_blocks=10)
-        g_strict = gates(run.thresholds, summary, dsr, pbo, strict, strict.pass_rate - zero.pass_rate)
-        g_gen = gates(run.thresholds, summary, dsr, pbo, gen, gen.pass_rate - zero_g.pass_rate)
+        sized_net = float(z_eval["net_pnl"].sum())
+        g_strict = gates(th, summary, dsr, pbo, strict, strict.pass_rate - zero.pass_rate, sized_net, active, recent_net)
+        g_gen = gates(th, summary, dsr, pbo, gen, gen.pass_rate - zero_g.pass_rate, sized_net, active, recent_net)
+        funded_net = float(z_fund["net_pnl"].sum())
+        eval_size_only = bool(funded_net <= 0 or (strict.funded_clip_rate > 0.25 and strict.funded_any_payout_rate < 0.5))
         out.append({
-            "instrument": sym, "setup": c["setup"], "setup_params": c["setup_params"], "filters": c["filters"],
-            "exit": c["chosen_exit"], "risk": risk, "label": cp.label(base_p), "folds": folds,
-            "oos": {**summary, "net_at_size": summary["net_pnl"] * qty}, "lookahead_ok": lookahead_ok,
+            "instrument": sym, "setup": c["setup"], "setup_params": c["setup_params"], "filters": filters,
+            "filters_dropped": drop, "exit": ex, "risk": risk, "label": cp.label(base_p), "folds": folds,
+            "oos": {**summary, "net_at_eval_size": sized_net, "net_at_funded_size": funded_net,
+                    "avg_size_eval": float(z_eval["size"].mean()) if len(z_eval) else None,
+                    "avg_size_funded": float(z_fund["size"].mean()) if len(z_fund) else None,
+                    "trades_sized": int(len(z_eval)), "active": active, "recent_net": recent_net,
+                    "recent_trades": int(len(recent)), "best_day_sized": float(st.daily_pnl(z_eval, vdays).max())},
+            "lookahead_ok": bool(lookahead_ok),
             "removal": removal, "stress": stress, "stress_ok": bool(stress_ok),
             "strict": _sim_row(strict), "generous": _sim_row(gen),
+            "long_horizon": _sim_row(long_h) if long_h else None,
             "zero_edge": {"pass_rate": zero.pass_rate, "ev": zero.ev_per_attempt},
             "edge_over_zero_edge": strict.pass_rate - zero.pass_rate, "dsr": dsr, "pbo": pbo,
             "gates_strict": g_strict, "gates_generous": g_gen,
             "winner": bool(g_strict["all"] and stress_ok and lookahead_ok),
             "generous_only": bool(g_gen["all"] and not g_strict["all"]),
+            "eval_size_only": eval_size_only,
+            "passes_only_with_more_time": bool(long_h is not None and not g_strict["pass_rate"]
+                                               and long_h.pass_rate >= th["min_mc_pass_rate"]),
             "oos_trades_csv": f"oos_{sym}_{c['setup']}.csv",
         })
-        oos.assign(qty=qty).to_csv(run.dir / out[-1]["oos_trades_csv"], index=False)
+        z_eval.to_csv(run.dir / out[-1]["oos_trades_csv"], index=False)
         run.log(f"[{sym}] stage V {c['setup']}: OOS trades {summary['trades']}, pass {strict.pass_rate:.0%}, "
                 f"EV {strict.ev_per_attempt:.0f}, gates {'ALL MET' if g_strict['all'] else 'not met'}")
     run.save("stage_V", out)
-    run.save("meta", {"trials_used": run.trials, "trial_budget": run.cfg["trial_budget"], "source": run.source,
-                      "finished": datetime.now().isoformat(timespec="seconds"), "trial_sharpe_std": sr_std,
+    run.save("meta", {"trials_used": run.trials, "lifetime_trials": run.lifetime_trials, "trial_budget": run.cfg["trial_budget"],
+                      "source": run.source, "finished": datetime.now().isoformat(timespec="seconds"), "trial_sharpe_std": sr_std,
                       "instruments": {s: {"screen_days": int(len(run.data(s)["screen_days"])),
                                           "valid_days": int(len(run.data(s)["valid_days"])),
+                                          "excluded_days": int(run.data(s)["n_excluded"]),
                                           "holdout_days": int(run.data(s)["n_holdout"])} for s in run.cfg["instruments"]}})
     return out
 

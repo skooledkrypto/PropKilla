@@ -2,44 +2,23 @@
 
 If a session restarts: read this file, then `docs/RESEARCH_REPORT_2026-12-02.md`.
 
-## Recap for the next session (written 2026-12-02, session 4: overnight run)
+## Recap for the next session (session 5: unattended run of 2026-12-05, IN PROGRESS)
 
-**HALTED by Connor on 2026-12-02: "no more research, halt now". The overnight run is cancelled. Do not buy data or
-start the funnel until Connor asks. The items below are what a restart would need, not a to-do list.**
+**The halt of 2026-12-02 is LIFTED (Connor, 2026-12-05). The real-data lock is true.** Connor ordered one
+unattended run: FastPass 50K EOD only, 5 markets (MES, M2K, MYM, MCL, MNQ), full funnel, morning report in
+`docs/RESEARCH_REPORT_2026-12-06.md`. He answers no questions during the run: take the conservative option, log it
+in `docs/DECISIONS_NEEDED.md` ("Made during unattended run 2026-12-05"), continue.
 
-**Where things stand:** Connor ordered an overnight autonomous research run on TradeDay FastPass 50K End of Day.
-Phases 1 and 2 are done. **Phase 3 (strategy research on real data) has not started**: the instruction left the
-data budget, the years of history and the screening/validation split blank, and the real-data lock
-(`real_data_research_confirmed`) is still false and only Connor sets it. No 1-minute data was bought. No strategy
-has been tested on real data. 147 Python tests pass.
+**Checkpoint (resume from the first line not done):**
+- Part 1 (decisions logged, FastPass profile, simulator, gates, tests): DONE
+- Part 2 (idea bank audit, mined ideas, pre-registration commit): DONE
+- Part 3 (data purchase, checks, MNQ noise check): not started
+- Part 4 (funnel stages A, B, C, V): not started
+- Part 5 (morning report): not started
 
-**Overnight checkpoints (resume from the first one not done):**
-| Phase | Status | Where |
-|---|---|---|
-| Decisions logged | Done | `CLAUDE.md` decisions log |
-| FastPass 50K profile from official pages; payout rules in the simulator | Done | `config/firms/tradeday_fastpass_50k_eod.yaml`, `sim/prop_sim.py` |
-| 1. Feasibility screen (daily bars, $0.60) | Done: MES, M2K, MYM, MCL pass | `docs/FEASIBILITY.md` |
-| 1b. Buy 1-minute data for the passers | **Blocked: needs Connor's budget and years** | estimates in the research report, section 7 |
-| 2. Idea bank and 1,000-trial budget, pre-registered | Done | `research/IDEA_BANK.md` |
-| 3. Funnel code (stages A to D, validation, stress, prop fit, stats) | Built; proven on synthetic data | `research/funnel.py`, `config/overnight.yaml` |
-| 3. Funnel run on real data | **Blocked: needs data, the split and the lock** | `uv run python -m research.funnel --stage all` |
-| Morning report | Written (reports the block); regenerate after the run | `docs/RESEARCH_REPORT_2026-12-02.md` |
-
-**What a restart would need from Connor (he answered none of these; horizons: "revisit later"):**
-1. Data budget in dollars for the 1-minute purchase. Claude's recommendation: $42.
-2. Years of history. Claude's recommendation: 5 years of MES, MYM, M2K, MCL ($41.70; $61.28 of credits remain).
-3. Screening/validation split. Claude's recommendation: 45% / 35%, with the 20% holdout.
-4. Set `real_data_research_confirmed: true` in `config/research.yaml` himself.
-
-Also for Connor to confirm: the simulator horizons (120 trading days for the evaluation and for the funded stage),
-and whether MNQ stays out (it fails the feasibility size rule at 1 contract). Still open from session 3: rotate
-the Tradovate API secret found in the old repo's history; fix line 1 of `.env`; compare the ledger with the
-Databento portal (one hung request may have cost about $0.015 without being recorded).
-
-**Steps for Claude only if Connor restarts the run:** log them in `CLAUDE.md`; put the split in `config/overnight.yaml`; buy
-the data cheapest first through `data.databento_loader` (free estimate first, stop at the budget); check the roll
-list on the multi-year data; run the funnel stage by stage, committing after each; cross-check any finalist with
-LuxAlgo prop-firm-sim; regenerate the report.
+**How to resume:** `uv run python -m research.funnel --stage all` skips stages that already have a result file in
+`research/runs/2026-12-05/`. Never re-run a finished stage with different rules; gates and the trial budget are
+fixed. The holdout is never loaded.
 
 ## Benchmark (2026-12-01, end of session 3, commit `f2f1f4f`)
 

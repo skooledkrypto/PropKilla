@@ -1,57 +1,60 @@
-# TradeDay Fast Pass 50K, End-of-Day trailing drawdown.
-# Source: tradeday.com (home page plan card, terms) and TradeDay's help centre (tradeday.freshdesk.com),
-# read 2026-12-01. Lines marked OFFICIAL come from those pages; lines marked UNVERIFIED were not found there.
-# The official pages contradict each other in places (see docs/KNOWN_ISSUES.md); the stricter value is used.
+# TradeDay FastPass 50K, End-of-Day trailing drawdown.
+# Values are the published plan-page numbers Connor gave on 2026-12-05 (plan page checked 2026-12-01).
+# CONNOR = from Connor's instruction. NOT PUBLISHED = not on the plan page; handled as Connor instructed.
 id: tradeday_fastpass_50k_eod
 firm: TradeDay
-plan: Fast Pass 50K EOD
+plan: FastPass 50K EOD
 verified: partial
 checked: "2026-12-01"
 account_size: 50000
 evaluation:
-  profit_target: 3000                  # OFFICIAL
-  max_drawdown: 2000                   # OFFICIAL - trailing, calculated end of day
+  profit_target: 3000                  # CONNOR
+  max_drawdown: 2000                   # CONNOR - trailing, calculated END OF DAY
   drawdown_type: eod_trailing
-  drawdown_lock: at_start_balance      # help centre: trails until it reaches the starting balance (see unknown_rules)
+  drawdown_lock: none                  # NOT PUBLISHED - headline = the floor keeps trailing (see unknown_rules)
   drawdown_lock_offset: 0
-  daily_loss_limit: null               # UNVERIFIED - none found on official pages
-  eod_breach_check: intraday           # OFFICIAL - equity must never fall below the level at any point in the day
-  consistency_pct: 0.45                # OFFICIAL - best day <= 45% of total profit; a bigger day raises the profit needed
-  min_trading_days: 3                  # OFFICIAL on three pages; one page says no minimum (see unknown_rules)
-  max_contracts: 5                     # OFFICIAL - 5 contracts or 50 micros
+  daily_loss_limit: null               # NOT PUBLISHED - Connor: use none
+  eod_breach_check: eod                # CONNOR - the floor is checked and trailed only at the session close.
+                                       # Intraday dips below the floor are counted for information, never a fail.
+  consistency_pct: 0.45                # CONNOR - best day <= 45% of total profit; a bigger day raises the profit needed
+  min_trading_days: 3                  # CONNOR
+  max_contracts: 5                     # CONNOR - 5 contracts (50 micros)
   max_contracts_unit: minis
   micros_per_mini: 10
-  max_trades_per_day: 200              # OFFICIAL - terms, section 23
-  time_limit_days: null                # OFFICIAL - no upper time limit
-  flatten_by: "15:50"                  # OFFICIAL - flat 10 minutes before the close; TradeDay liquidates at 15:50 CT
+  max_trades_per_day: 200              # TradeDay terms
+  time_limit_days: null                # no firm time limit; Connor's 21-day speed gate is the simulation horizon
+  flatten_by: "15:50"                  # kept as configured (Connor: keep the current settings)
 unknown_rules:
-  drawdown_lock: {strict: none, generous: at_start_balance}      # one official example uses a different drawdown figure, so the lock is not trusted yet
-  min_trading_days: {strict: 3, generous: 0}
-  payout_consistency_basis: {strict: cycle, generous: total}     # 45% of profit since the last payout, or of all profit to date
+  drawdown_lock: {strict: none, generous: at_start_balance}      # CONNOR: report both; headline = strict
+  payout_consistency_basis: {strict: cycle, generous: total}     # not specified: 45% of profit since the last payout, or of all profit
 fees:
-  eval_fee: 99                 # OFFICIAL - one-time fee on the plan card (with code SALE60; $248 is listed beside it)
+  eval_fee: 99                 # CONNOR - sale price; EV per attempt uses this
+  eval_fee_regular: 248        # CONNOR - regular price, for reference only
   eval_fee_sale: null
-  eval_fee_period: one_time    # OFFICIAL - "No Subscription Required"
-  reset_fee: 99                # OFFICIAL - terms
-  activation_fee: 0            # OFFICIAL
+  eval_fee_period: one_time    # CONNOR - one-time fee, no subscription
+  reset_fee: 99
+  activation_fee: 0            # CONNOR
 funded:                        # Funded Sim stage
-  max_drawdown: 2000                   # OFFICIAL - trailing, calculated EOD
+  max_drawdown: 2000                   # CONNOR - trailing, calculated END OF DAY
   drawdown_type: eod_trailing
-  drawdown_lock: at_start_balance
+  drawdown_lock: none
   drawdown_lock_offset: 0
-  eod_breach_check: intraday
-  daily_loss_limit: null               # UNVERIFIED
-  consistency_pct: 0.45                # OFFICIAL
-  max_contracts: 2                     # OFFICIAL - 2 contracts or 20 micros (+1 contract per $2,000 profit, not modelled)
+  eod_breach_check: eod                # CONNOR - close only
+  daily_loss_limit: null               # NOT PUBLISHED - none
+  consistency_pct: 0.45                # CONNOR
+  max_contracts: 2                     # CONNOR - 2 contracts (20 micros) ...
   max_contracts_unit: minis
   micros_per_mini: 10
+  scale_contracts_per_step: 1          # CONNOR - ... +1 contract per $2,000 of EOD profit
+  scale_profit_step: 2000
+  scale_max_contracts: 5               # NOT PUBLISHED - Claude's conservative cap: never above the evaluation limit
   max_trades_per_day: 200
-  profit_split: 0.80                   # OFFICIAL - 80/20 in Funded Sim (90/10 in Funded Live, not modelled)
-  payout_min_balance_buffer: 0         # OFFICIAL wording: balance above the starting balance
-  payout_min_amount: 250               # OFFICIAL
-  payout_max_amount: 1500              # OFFICIAL - per cycle
-  payout_min_trading_days: 5           # OFFICIAL - min days to payout
-  payout_every_n_days: 5               # UNVERIFIED - frequency not stated; the 5 profitable days rule already spaces payouts
-  payout_min_profitable_days: 5        # OFFICIAL - 5 x $150
+  profit_split: 0.80                   # CONNOR - 80/20 in Funded Sim (90/10 in Funded Live, not modelled)
+  payout_min_balance_buffer: 0
+  payout_min_amount: 250               # CONNOR
+  payout_max_amount: 1500              # CONNOR - per cycle
+  payout_min_trading_days: 5           # CONNOR - minimum 5 days to payout
+  payout_every_n_days: 5               # not published; the 5 profitable days rule already spaces payouts
+  payout_min_profitable_days: 5        # CONNOR - 5 profitable days of $150+
   payout_profitable_day_min: 150
   payout_consistency_basis: cycle

@@ -93,8 +93,8 @@ Clone references into `reference/` (shallow, `--depth 1`). Read them for pattern
 - Validation must use data the strategy never saw (walk-forward or holdout), not one in-sample window.
 
 ## Proposals awaiting Connor's approval (defaults only if he approves)
-- Commission $1.50 per micro round turn and 1 tick of slippage per side as starting assumptions.
-- A strategy advances only if: profitable after costs out-of-sample, ≥ 200 out-of-sample trades, passes ≥ 60% of Monte Carlo simulated evaluations under the chosen firm's rules.
+- APPROVED 2026-12-05: commission $1.50 per micro round turn and 1 tick of slippage per side.
+- APPROVED 2026-12-05 (with the speed, activity and recency gates added): a strategy advances only if profitable after costs out-of-sample, ≥ 200 out-of-sample trades, passes ≥ 60% of Monte Carlo simulated evaluations under the chosen firm's rules.
 - Daily profit cap at 25% of the profit target (buffer under a 30% consistency rule).
 - Sim-account run with zero reconciler incidents before buying an evaluation.
 
@@ -128,6 +128,19 @@ Clone references into `reference/` (shallow, `--depth 1`). Read them for pattern
 | 2026-12-01 | Overnight run rules: the last 20% of each instrument's data is a holdout and stays locked; gates and trial budget never change mid-run; a near-miss is never reported as a winner; code and reports are committed, never data or `.env` | Connor (overnight instruction) |
 | 2026-12-01 | NOT decided (left blank in the overnight instruction, so not logged as decisions): the dollar pre-approval for 1-minute data, the number of years to buy, the screening/validation split, and whether the instruction counts as Connor's confirmation for `real_data_research_confirmed` | Claude's note; Connor to fill in |
 | 2026-12-02 | Overnight research run cancelled: halt, no more research for now. No 1-minute data bought, the split not chosen, the real-data lock stays false, simulator horizons to be revisited later | Connor (the night had already passed) |
+| 2026-12-02 | Real-data lock opened: `real_data_research_confirmed: true` in `config/research.yaml`. Claude made the edit on Connor's direct typed instruction; the decision is Connor's | Connor |
+| 2026-12-05 | Halt lifted. Unattended research run ordered: FastPass 50K EOD only, full funnel on MES, M2K, MYM, MCL and MNQ (MGC stays out). `real_data_research_confirmed` stays true | Connor (typed instruction) |
+| 2026-12-05 | FastPass 50K EOD profile uses the plan-page numbers Connor gave: $99 sale / $248 regular one-time fee; evaluation $3,000 target, $2,000 trailing drawdown END OF DAY, 5 contracts (50 micros), 45% consistency, 3 minimum days; funded $2,000 EOD drawdown, 45% consistency, 5 days to payout, 5 profitable days of $150+, $250 minimum and $1,500 maximum payout, 80/20 split, 2 contracts (20 micros) +1 per $2,000 of EOD profit | Connor |
+| 2026-12-05 | Drawdown is END OF DAY: the floor is checked and trailed only at the session close. An intraday dip below the floor is NOT a gate; it is an information column. No daily loss limit. Drawdown lock: both readings reported, headline = the floor keeps trailing. Flat-by time unchanged. QuickPay and intraday profiles disabled | Connor |
+| 2026-12-05 | SPEED GATE: the evaluation must pass within 21 trading days; the pass-rate gate is measured on that horizon and a later pass is a fail. Funded stage simulated for 60 trading days | Connor: pass evaluations fast |
+| 2026-12-05 | ACTIVITY FLOOR: a strategy must trade on at least 60% of trading days on validation data | Connor |
+| 2026-12-05 | RECENCY GATE: a winner must be profitable after costs on the most recent 12 months of validation data | Connor |
+| 2026-12-05 | Sizing: per-trade risk of $200, $300 or $400 (slippage included), tested for every market as part of the Stage C risk rules; evaluation size up to 50 micros, funded size at the funded limit. Funded results reported separately; strategies that only work at evaluation size are flagged | Connor |
+| 2026-12-05 | Gates in `config/thresholds.yaml` confirmed, plus speed, activity and recency. Costs confirmed: $1.50 per micro round turn, 1 tick of slippage per side, scaling with contracts. EV per attempt uses the $99 price | Connor |
+| 2026-12-05 | Data: 5 years of 1-minute bars ending 2026-12-01 for MES, M2K, MYM, MCL, MNQ, pre-approved up to $56 in total (fallback: MCL at 3 years). Never past $56 or the credits; nothing bought twice | Connor |
+| 2026-12-05 | Split: last 20% of days locked holdout; the rest 50/50 screening then walk-forward validation | Connor |
+| 2026-12-05 | Trial budget stays 1,000 across all 5 markets (sizing variants count). The trial count is cumulative across all sessions on this dataset and never reset; the Deflated Sharpe uses the lifetime total (`research/trial_ledger_real.json`) | Connor |
+| 2026-12-05 | Choices Claude made during the unattended run are listed in `docs/DECISIONS_NEEDED.md` under "Made during unattended run 2026-12-05". They are Claude's conservative picks, not Connor's decisions, and Connor can overturn any of them | Connor's instruction: take the conservative option, log it, continue |
 
 ## Safety rules for Claude
 - Never place orders. Connor enables strategies himself.

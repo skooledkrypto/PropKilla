@@ -49,6 +49,11 @@ class Ctx:
         d["er5"] = ((d["close"] - d["close"].shift(5)).abs() / path.where(path > 0)).shift(1)
         d["sma20"] = d["close"].rolling(20).mean().shift(1)
         d["adr_med"] = d["adr"].rolling(250, min_periods=60).median()
+        # distribution days (claude-trading-skills, market-top-detector): close down 0.2% or more on higher
+        # regular-session volume than the day before; counted over the previous 25 sessions
+        vol_d = pd.Series(v[self.rth]).groupby(day[self.rth]).sum().reindex(d.index)
+        dist = ((d["close"] / d["close"].shift(1) - 1.0) <= -0.002) & (vol_d > vol_d.shift(1))
+        d["dist25"] = dist.astype(float).rolling(25, min_periods=25).sum().shift(1)
         d = d.reindex(udays)
 
         def per_bar(col):
@@ -56,6 +61,7 @@ class Ctx:
         self.adr = per_bar("adr")
         self.prev_high, self.prev_low, self.prev_close = per_bar("prev_high"), per_bar("prev_low"), per_bar("prev_close")
         self.er5, self.sma20, self.adr_med = per_bar("er5"), per_bar("sma20"), per_bar("adr_med")
+        self.dist25 = per_bar("dist25")
         self.rth_open = np.where(self.rth, per_bar("open"), np.nan)      # only visible once the session is open
         self.dow = np.array([date.fromordinal(int(x)).weekday() for x in udays])[di]
         with np.errstate(invalid="ignore", divide="ignore"):
@@ -279,6 +285,106 @@ def s_persist(ctx, p):
     return at & up, at & dn
 
 
+def _lag(x: np.ndarray, k: int) -> np.ndarray:
+    return np.r_[np.full(k, np.nan), x[:-k]] if k else x
+
+
+def _bars5(ctx):
+    """Trailing 5-minute bar ending on each 1-minute bar: (open, high, low, close, volume). Used at m % 5 == 4."""
+    b = ctx.bars
+    return (_lag(b.open, 4), pd.Series(b.high).rolling(5).max().to_numpy(), pd.Series(b.low).rolling(5).min().to_numpy(),
+            b.close, pd.Series(b.volume).rolling(5).sum().to_numpy())
+
+
+def s_orb_vol(ctx, p):
+    """day-trader-skill scanner: 15-minute opening range, first close outside it, on a bar whose volume is at
+    least `vol_x` times the average volume of the range bars."""
+    hi, lo = ctx.opening_range(15)
+    b = ctx.bars
+    in_or = (ctx.m >= 0) & (ctx.m < 15)
+    or_vol = ctx.session_value(14, group_cumsum(np.where(in_or, b.volume, 0.0), ctx._ds)) / 15.0
+    with np.errstate(invalid="ignore"):
+        ok = b.volume >= p["vol_x"] * or_vol
+        return ok & (b.close > hi), ok & (b.close < lo)
+
+
+def s_rsi_rev(ctx, p):
+    """gtja191 #63: RSI over the last `n` five-minute changes; fade the extremes."""
+    c, n = ctx.bars.close, p["n"]
+    up, tot = np.zeros(ctx.n), np.zeros(ctx.n)
+    for k in range(n):
+        d = _lag(c, 5 * k) - _lag(c, 5 * (k + 1))
+        up, tot = up + np.maximum(d, 0.0), tot + np.abs(d)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        rsi = np.where(tot > 0, 100.0 * up / tot, np.nan)
+        at = (ctx.m >= 5 * n) & (ctx.m % 5 == 4)
+        return at & (rsi <= p["lo"]), at & (rsi >= 100 - p["lo"])
+
+
+def s_boll_fade(ctx, p):
+    """gtja191 #4 (band branches): the mean of the last 2 five-minute closes is `k` standard deviations
+    outside the mean of the last 8; fade it."""
+    c = ctx.bars.close
+    cs = np.vstack([_lag(c, 5 * k) for k in range(8)])
+    m8, sd8, m2 = cs.mean(axis=0), cs.std(axis=0), (cs[0] + cs[1]) / 2.0
+    at = (ctx.m >= 40) & (ctx.m % 5 == 4)
+    with np.errstate(invalid="ignore"):
+        return at & (m2 < m8 - p["k"] * sd8), at & (m2 > m8 + p["k"] * sd8)
+
+
+def s_wick_reject(ctx, p):
+    """qlib158 KLOW2 / KUP2: a 5-minute bar that makes a `n`-bar (5-minute) extreme on above-average volume and
+    closes with a long rejection wick; trade away from the wick."""
+    o5, h5, l5, c5, v5 = _bars5(ctx)
+    n, b = p["n"], ctx.bars
+    lo_n = pd.Series(b.low).rolling(5 * n).min().to_numpy()
+    hi_n = pd.Series(b.high).rolling(5 * n).max().to_numpy()
+    v_avg = pd.Series(b.volume).rolling(100).mean().to_numpy() * 5.0
+    with np.errstate(invalid="ignore", divide="ignore"):
+        rng = h5 - l5
+        low_wick = np.where(rng > 0, (np.minimum(o5, c5) - l5) / rng, 0.0)
+        up_wick = np.where(rng > 0, (h5 - np.maximum(o5, c5)) / rng, 0.0)
+        at = (ctx.m >= 5 * n) & (ctx.m % 5 == 4) & (v5 > v_avg)
+        return at & (l5 <= lo_n) & (low_wick >= p["wick"]), at & (h5 >= hi_n) & (up_wick >= p["wick"])
+
+
+def s_burst_go(ctx, p):
+    """gtja191 #188: a 5-minute bar whose range is `k` times the average of the previous 11, closing in its
+    outer 20%; go with the bar. (The mirror of the volume climax fade.)"""
+    o5, h5, l5, c5, v5 = _bars5(ctx)
+    rng = h5 - l5
+    avg = np.vstack([_lag(rng, 5 * k) for k in range(1, 12)]).mean(axis=0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        loc = np.where(rng > 0, (c5 - l5) / rng, 0.5)
+        at = (ctx.m >= 60) & (ctx.m % 5 == 4) & (rng >= p["k"] * avg)
+        return at & (loc >= 0.8), at & (loc <= 0.2)
+
+
+def s_vol_surge_rev(ctx, p):
+    """alpha101 #7 / gtja191 #85: on a bar with above-average volume, fade a 7-minute move that is large
+    compared with the last 60 minutes."""
+    b = ctx.bars
+    d7 = b.close - _lag(b.close, 7)
+    rank = pd.Series(np.abs(d7)).rolling(60).rank(pct=True).to_numpy()
+    v20 = pd.Series(b.volume).rolling(20).mean().shift(1).to_numpy()
+    with np.errstate(invalid="ignore"):
+        at = (ctx.m >= 67) & (b.volume > v20) & (rank >= p["rank"])
+        return at & (d7 < 0), at & (d7 > 0)
+
+
+def s_aroon(ctx, p):
+    """gtja191 #133: Aroon oscillator over `n` minutes (which is fresher, the recent high or the recent low)
+    crossing +50 / -50; go with it."""
+    b, n = ctx.bars, p["n"]
+    hi_pos = pd.Series(b.high).rolling(n).apply(np.argmax, raw=True).to_numpy()
+    lo_pos = pd.Series(b.low).rolling(n).apply(np.argmin, raw=True).to_numpy()
+    osc = 100.0 * (hi_pos - lo_pos) / n
+    posc = _prev(osc)
+    with np.errstate(invalid="ignore"):
+        at = ctx.m >= n
+        return at & (osc >= 50) & (posc < 50), at & (osc <= -50) & (posc > -50)
+
+
 # ============================================================================ context filters
 # each: f(ctx, params) -> (allow_long, allow_short) boolean arrays
 def _both(x):
@@ -328,48 +434,103 @@ def f_on_range(ctx, p):
         return _both(big if p["state"] == "large" else ~big & np.isfinite(ctx.on_high))
 
 
+def f_distribution(ctx, p):
+    """claude-trading-skills market-top-detector: number of distribution days in the previous 25 sessions."""
+    with np.errstate(invalid="ignore"):
+        return _both((ctx.dist25 >= 4) if p["state"] == "heavy" else (ctx.dist25 < 4))
+
+
+# Breadth proxy built from our own data: the session move (close minus regular-session open) of each index
+# micro, per timestamp. Filled by the funnel from research data only (never the holdout). symbol -> pd.Series.
+CROSS: dict[str, pd.Series] = {}
+INDEX_AGREE_MIN = 3
+
+
+def f_index_agree(ctx, p):
+    """Longs only while at least 3 of the index micros (MES, MNQ, MYM, M2K) trade above their own session
+    open on the same minute, shorts only while at least 3 trade below; `against` is the reverse."""
+    ups, dns = np.zeros(ctx.n, int), np.zeros(ctx.n, int)
+    for s in CROSS.values():
+        x = s.reindex(ctx.bars.index).to_numpy(dtype=float)
+        with np.errstate(invalid="ignore"):
+            ups, dns = ups + (x > 0), dns + (x < 0)
+    up, dn = ups >= INDEX_AGREE_MIN, dns >= INDEX_AGREE_MIN
+    return (up, dn) if p["state"] == "with" else (dn, up)
+
+
+def session_move(bars: Bars) -> pd.Series:
+    """Input for CROSS: close minus the regular-session open, NaN outside the regular session."""
+    ctx = get_ctx(bars)
+    return pd.Series(np.where(ctx.rth, bars.close - ctx.rth_open, np.nan), index=bars.index)
+
+
 SETUPS = {"orb": s_orb, "orb_fade": s_orb_fade, "vwap_rev": s_vwap_rev, "vwap_pullback": s_vwap_pullback,
           "gap_fade": s_gap_fade, "gap_go": s_gap_go, "pdh_break": s_pdh_break, "pdh_fade": s_pdh_fade,
           "on_break": s_on_break, "on_fade": s_on_fade, "tod_mom": s_tod_mom, "nr_break": s_nr_break,
           "extreme_fade": s_extreme_fade, "ts_mom": s_ts_mom, "open_drive": s_open_drive, "vp_div": s_vp_div,
-          "climax_fade": s_climax_fade, "clv_pressure": s_clv_pressure, "persist": s_persist}
+          "climax_fade": s_climax_fade, "clv_pressure": s_clv_pressure, "persist": s_persist,
+          "orb_vol": s_orb_vol, "rsi_rev": s_rsi_rev, "boll_fade": s_boll_fade, "wick_reject": s_wick_reject,
+          "burst_go": s_burst_go, "vol_surge_rev": s_vol_surge_rev, "aroon": s_aroon}
 FILTERS = {"regime": f_regime, "vol": f_vol, "tod": f_tod, "dow": f_dow, "close_loc": f_close_loc, "gap": f_gap,
-           "daily_trend": f_daily_trend, "on_range": f_on_range}
+           "daily_trend": f_daily_trend, "on_range": f_on_range, "distribution": f_distribution,
+           "index_agree": f_index_agree}
+INDEX_ONLY_FILTERS = {"index_agree"}       # only offered to the index micros
 
 # ---------------------------------------------------------------------------- the pre-registered menu
 # setup -> (parameter variants, max trades per day). research/IDEA_BANK.md is generated from this.
 MENU_SETUPS = {
     "orb": ([{"range_min": 5}, {"range_min": 15}, {"range_min": 30}, {"range_min": 60}], 1),
+    "orb_vol": ([{"vol_x": 1.0}, {"vol_x": 1.5}], 1),
     "orb_fade": ([{"range_min": 15}, {"range_min": 30}], 1),
-    "vwap_rev": ([{"z": 2.0}, {"z": 2.5}], 2),
+    "vwap_rev": ([{"z": 2.0}, {"z": 2.5}], 3),
     "vwap_pullback": ([{"trend_min": 60}, {"trend_min": 90}], 1),
-    "gap_fade": ([{"gap": 0.25}, {"gap": 0.5}], 1),
-    "gap_go": ([{"gap": 0.25}, {"gap": 0.5}], 1),
+    "gap_fade": ([{"gap": 0.25}], 1),
+    "gap_go": ([{"gap": 0.25}], 1),
     "pdh_break": ([{}], 1),
     "pdh_fade": ([{}], 1),
     "on_break": ([{}], 1),
     "on_fade": ([{}], 1),
     "tod_mom": ([{"last_min": 60}, {"last_min": 30}], 1),
-    "nr_break": ([{"box_min": 30, "k": 0.12}, {"box_min": 60, "k": 0.18}], 1),
-    "extreme_fade": ([{"k": 0.75}, {"k": 1.0}], 1),
-    "ts_mom": ([{"look_min": 30, "k": 0.3}, {"look_min": 60, "k": 0.3}], 2),
+    "nr_break": ([{"box_min": 30, "k": 0.12}, {"box_min": 60, "k": 0.18}], 2),
+    "extreme_fade": ([{"k": 0.5}], 1),
+    "ts_mom": ([{"look_min": 30, "k": 0.3}, {"look_min": 60, "k": 0.3}], 3),
     "open_drive": ([{"k": 0.08}, {"k": 0.12}], 1),
-    "vp_div": ([{"vol_ratio": 0.8}], 1),
-    "climax_fade": ([{"k": 3.0}, {"k": 4.0}], 2),
-    "clv_pressure": ([{"win": 20}, {"win": 60}], 2),
-    "persist": ([{"n": 5}], 2),
+    "vp_div": ([{"vol_ratio": 0.8}], 2),
+    "climax_fade": ([{"k": 3.0}, {"k": 4.0}], 3),
+    "clv_pressure": ([{"win": 20}, {"win": 60}], 3),
+    "persist": ([{"n": 4}, {"n": 5}], 3),
+    "rsi_rev": ([{"n": 6, "lo": 20}, {"n": 6, "lo": 10}], 3),
+    "boll_fade": ([{"k": 1.0}, {"k": 1.3}], 3),
+    "wick_reject": ([{"n": 12, "wick": 0.6}, {"n": 24, "wick": 0.6}], 3),
+    "burst_go": ([{"k": 2.5}, {"k": 3.0}], 3),
+    "vol_surge_rev": ([{"rank": 0.9}, {"rank": 0.97}], 3),
+    "aroon": ([{"n": 30}, {"n": 60}], 3),
+}
+# Dropped before Stage A because they cannot meet the 60% activity floor by construction (not run, not counted):
+STRUCTURAL_DROPS = {
+    "gap_fade gap=0.5": "an opening gap of half an average day's range is a rare event, far below 60% of days",
+    "gap_go gap=0.5": "same gap test as gap_fade gap=0.5",
+    "extreme_fade k=0.75": "price 0.75 of an average day's range from the open happens on a minority of days",
+    "extreme_fade k=1.0": "price a full average day's range from the open happens on a small minority of days",
 }
 MENU_FILTERS = [("regime", "trend"), ("regime", "chop"), ("vol", "high"), ("vol", "low"), ("tod", "morning"),
                 ("tod", "midday"), ("tod", "afternoon"), ("dow", "skip_mon"), ("dow", "skip_fri"),
                 ("close_loc", "with"), ("close_loc", "against"), ("gap", "small"), ("gap", "large"),
-                ("daily_trend", "with"), ("daily_trend", "against"), ("on_range", "large"), ("on_range", "small")]
+                ("daily_trend", "with"), ("daily_trend", "against"), ("on_range", "large"), ("on_range", "small"),
+                ("distribution", "heavy"), ("distribution", "light"), ("index_agree", "with"), ("index_agree", "against")]
 STAGE_A_EXIT = {"kind": "bracket", "stop": 0.25, "rr": 1.0}
+BRACKET_STOPS, BRACKET_RRS, TIME_HOLDS = (0.15, 0.25, 0.35), (0.5, 1.0, 1.5, 2.0), (30, 60, 120)
 MENU_EXITS = (
-    [{"kind": "bracket", "stop": s, "rr": rr} for s in (0.15, 0.25, 0.35) for rr in (1.0, 1.5, 2.0)]
+    [{"kind": "bracket", "stop": s, "rr": rr} for s in BRACKET_STOPS for rr in BRACKET_RRS if not (s == 0.15 and rr == 0.5)]
     + [{"kind": "trail", "stop": s} for s in (0.2, 0.3)]
-    + [{"kind": "time", "stop": 0.25, "hold_min": hm} for hm in (30, 60, 120)]
+    + [{"kind": "time", "stop": 0.25, "hold_min": hm} for hm in TIME_HOLDS]
     + [{"kind": "session", "stop": s} for s in (0.25, 0.35)]
 )
+
+
+def filters_for(symbol: str, index_symbols) -> list:
+    """The filter menu offered to an instrument (index-only filters are left out for the others)."""
+    return [f for f in MENU_FILTERS if f[0] not in INDEX_ONLY_FILTERS or symbol in index_symbols]
 
 
 def spec(setup: str, setup_params: dict, filters=(), exit_=None, delay_bars: int = 0) -> dict:

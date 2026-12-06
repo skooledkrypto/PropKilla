@@ -8,7 +8,7 @@ from research.report import flat_rows
 OVERRIDES = {
     "markets": ["MNQ", "MGC"],
     "strategies": ["orb", "vwap_reversion"],
-    "firms": ["tradeday_25k_intraday", "tradeday_25k_eod"],
+    "firms": ["tradeday_25k_eod"],     # the intraday plan is disabled (Connor, 2026-12-05)
     "data": {"source": "synthetic", "bar_minutes": 5, "synthetic": {"start": "2024-01-02", "days": 60, "seed": 3}},
     "validation": {"holdout_frac": 0.2, "walk_forward": {"train_days": 24, "test_days": 8, "step_days": None,
                                                            "anchored": False, "selection_metric": "net_pnl",
@@ -32,7 +32,7 @@ def test_end_to_end_outputs(result):
         assert (latest / name).stat().st_size > 500
     data = json.loads((latest / "results.json").read_text(encoding="utf-8"))
     assert len(data["results"]) == 4                       # 2 strategies x 2 markets
-    assert all(len(r["firms"]) == 2 for r in data["results"])
+    assert all(len(r["firms"]) == 1 for r in data["results"])
     assert data["n_trials_total"] == 4 * 9                 # 9 grid variants per combination, all counted
     assert set(data["baselines"]) == {"MNQ", "MGC"}
 
@@ -50,7 +50,7 @@ def test_report_is_honest_about_synthetic_and_unverified(result):
 def test_rows_ranked_by_ev_and_gated(result):
     out, _ = result
     rows = flat_rows(out)
-    assert len(rows) == 8
+    assert len(rows) == 4
     evs = [r["ev"] for r in rows]
     assert evs == sorted(evs, reverse=True)
     for r in rows:
@@ -112,7 +112,8 @@ def test_generous_only_pass_is_flagged():
 
 
 def test_real_data_research_is_locked_until_connor_confirms(tmp_path):
-    ov = {**OVERRIDES, "data": {**OVERRIDES["data"], "source": "databento"}}
+    # Connor opened the lock on 2026-12-02; the guard itself must still refuse when the flag is not true
+    ov = {**OVERRIDES, "data": {**OVERRIDES["data"], "source": "databento"}, "real_data_research_confirmed": False}
     with pytest.raises(RuntimeError, match="locked"):
         runner.run(overrides=ov, out_dir=tmp_path / "r", ledger_path=tmp_path / "l.json", log=lambda *_: None)
 

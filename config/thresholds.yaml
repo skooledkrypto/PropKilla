@@ -1,8 +1,14 @@
-# Pass/fail thresholds for advancing a strategy. PROPOSALS from CLAUDE.md, not approved.
-min_oos_trades: 200                  # PLACEHOLDER - Connor decides
-require_oos_profit_after_costs: true # PLACEHOLDER - Connor decides
-min_mc_pass_rate: 0.60               # PLACEHOLDER - Connor decides
-min_edge_over_zero_edge_pass_rate: 0.20  # PLACEHOLDER - Connor decides (pass rate minus matched zero-edge pass rate)
-min_deflated_sharpe_prob: 0.95       # PLACEHOLDER - Connor decides
-max_pbo: 0.50                        # PLACEHOLDER - Connor decides
+# Pass/fail gates for advancing a strategy. Confirmed by Connor on 2026-12-05 for the FastPass 50K EOD run.
+# A winner must meet every gate on out-of-sample validation trades under the strict reading. Never changed mid-run.
+min_oos_trades: 200
+require_oos_profit_after_costs: true
+min_mc_pass_rate: 0.60               # measured on the speed-gate horizon below: not passing in time is a fail
+min_edge_over_zero_edge_pass_rate: 0.20  # pass rate minus the matched zero-edge pass rate (same horizon)
+min_deflated_sharpe_prob: 0.95       # with the lifetime trial count on this dataset
+max_pbo: 0.50
+# Added by Connor on 2026-12-05
+max_eval_days: 21                    # SPEED GATE: the evaluation must be passed within this many trading days
+min_active_day_frac: 0.60            # ACTIVITY FLOOR: trades on at least this share of trading days (validation data)
+require_recent_12m_profit: true      # RECENCY GATE: profitable after costs on the most recent 12 months of validation data
+recent_window_days: 252              # trading days counted as "the most recent 12 months"
 budget_cap_usd: null                 # PLACEHOLDER - Connor decides (total spend on evals/data; null = not set)

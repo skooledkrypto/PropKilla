@@ -1,19 +1,18 @@
-# Overnight research run (Connor's instruction, 2026-12-01). Read by research/funnel.py.
-# The selection rules below are pre-registered in research/IDEA_BANK.md. Do not change them mid-run.
+# Plumbing run of the funnel on synthetic data (no real data, no lifetime ledger).
 run_dir: research/runs/synthetic_no_edge
-firm: tradeday_fastpass_50k_eod        # the only gate profile for this run (Connor)
+firm: tradeday_fastpass_50k_eod        # the only gate profile (Connor)
 data:
   source: synthetic
   synthetic: {start: "2021-01-04", days: 500, seed: 11, open_drive: 0.0}
 instruments: [MES, MYM]
-related:                               # "same rules on a related instrument" stress groups
+related:                               # "same rules on a related instrument" stress group
   - [MES, MNQ, MYM, M2K]
-  - [MGC, SIL]
-split:
-  screen: 0.45
-  validate: 0.35
-  holdout: 0.20                        # Connor: last 20%, locked
-trial_budget: 1000                     # TOTAL for the night, fixed before Stage A (see IDEA_BANK.md)
+breadth_group: [MES, MNQ, MYM, M2K]    # index micros used by the index_agree filter (our own data only)
+split:                                 # Connor: last 20% locked holdout; the rest 50/50 screening / validation
+  screen: 0.40
+  validate: 0.40
+  holdout: 0.20
+trial_budget: 1000                     # TOTAL across all markets, fixed before Stage A; sizing variants count
 rules:
   baseline_seeds: 30                   # random-direction replays per setup (Stage A)
   a_min_trades: 150
@@ -22,18 +21,18 @@ rules:
   a_max_advance: 8
   b_min_trades: 100                    # a filter may not cut screening trades below this
   b_max_advance: 6
-  reference_risk_usd: 150              # sizing rule for screening scores: one stop-out costs about this
+  reference_risk_usd: 300              # per-trade risk used for screening scores in Stages B and C (middle of Connor's range)
   v_folds: 4
-risk_grid:                             # daily risk rules tested in Stage C (prop simulator overlay)
-  qty_micro: [1, 2, 3, 5, 8, 12]
-  qty_full: [1, 2]
-  daily_profit_cap_usd: [null, 600, 1000]
-  daily_loss_stop: [null, 400]
+risk_grid:                             # sizing and daily risk rules tested in Stage C (prop simulator overlay)
+  risk_per_trade_usd: [200, 300, 400]  # Connor: 10 / 15 / 20% of the $2,000 drawdown, slippage included
+  daily_profit_cap_usd: [null, 900, 1350]   # 1350 = 45% of the $3,000 target (the consistency rule)
+  daily_loss_stop: [null, 600]
   payout_reserve: [0, 1000]
 prop_sim:
   n_sims_screen: 150
   n_sims_final: 500
-  horizon_days: 120                    # Claude's setting, for Connor to confirm: FastPass has no time limit and a one-time fee
-  funded_horizon_days: 120             # Claude's setting, for Connor to confirm
+  horizon_days: 21                     # Connor's SPEED GATE: not passing within 21 trading days is a fail
+  funded_horizon_days: 60              # Connor
+  info_horizon_days: 120               # information only: would it pass with more time (never a gate)
   block_days: 1
   seed: 2026

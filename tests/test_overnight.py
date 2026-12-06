@@ -33,7 +33,59 @@ def test_fastpass_profile_values():
     ev, fu = FIRM.evaluation, FIRM.funded
     assert (ev.profit_target, ev.max_drawdown, ev.consistency_pct, ev.contract_limit(True)) == (3000, 2000, 0.45, 50)
     assert (fu.payout_min_profitable_days, fu.payout_profitable_day_min, fu.payout_max_amount, fu.profit_split) == (5, 150, 1500, 0.80)
-    assert fu.contract_limit(True) == 20 and FIRM.fees.eval_cost(200) == 99
+    assert fu.contract_limit(True) == 20 and FIRM.fees.eval_cost(200) == 99 and FIRM.fees.eval_fee_regular == 248
+    # Connor, 2026-12-05: close-only drawdown in both stages, 3 minimum days, no daily loss limit
+    assert ev.eod_breach_check == fu.eod_breach_check == "eod" and ev.min_trading_days == 3 and ev.daily_loss_limit is None
+    assert FIRM.reading("strict").evaluation.drawdown_lock == "none"
+    assert FIRM.reading("generous").evaluation.drawdown_lock == "at_start_balance"
+    # funded limit: 2 contracts + 1 per $2,000 of end-of-day profit, never above 5
+    assert [fu.contract_limit(True, p) for p in (-500, 1999, 2000, 4100, 9000)] == [20, 20, 30, 40, 50]
+    assert ev.contract_limit(True, 9000) == 50
+
+
+def test_drawdown_is_checked_at_the_close_only_and_dips_are_counted():
+    ev = FIRM.reading("strict").evaluation
+    # a trade that dips $2,500 inside the day and closes +$100: no fail, one dip recorded
+    dip = np.array([[100.0, 0.0, -2500.0, 100.0, 2500.0, 2600.0, 1.0, 600.0]])
+    att, acct, _ = ps.simulate_account([dip, _day(100)], ev, 50000, True, ps.Overlay(), "evaluation", 2)
+    assert att.outcome == ps.TIMEOUT and att.dipped and acct.intraday_dips == 1 and not acct.failed
+    # closing at or below the floor fails at the close
+    att, acct, _ = ps.simulate_account([_day(-2000)], ev, 50000, True, ps.Overlay(), "evaluation", 1)
+    assert att.outcome == ps.BLOW
+    # strict reading: the floor keeps trailing above the starting balance
+    ov = ps.Overlay(stop_when_target_reached=False)
+    att, acct, _ = ps.simulate_account([_day(1300), _day(1300)], ev, 50000, True, ov, "evaluation", 2)
+    assert acct.floor == 50600
+
+
+def _risk_day(net, risk, qty=1.0):
+    return np.array([[net, 0.0, min(net, 0.0), max(net, 0.0), max(-net, 0.0), max(net, 0.0), qty, 600.0, risk]])
+
+
+def test_risk_sizing_and_funded_limit():
+    ev, fu = FIRM.reading("strict").evaluation, FIRM.reading("strict").funded
+    # $35 stop-out per contract, $300 cap -> 8 contracts; a +$10 trade becomes +$80
+    att, acct, _ = ps.simulate_account([_risk_day(10, 35)], ev, 50000, True, ps.Overlay(risk_per_trade_usd=300), "evaluation", 1)
+    assert att.qty_sum == 8 and acct.balance == pytest.approx(50080)
+    # one contract already costs more than the cap: skipped
+    att, acct, _ = ps.simulate_account([_risk_day(10, 450)], ev, 50000, True, ps.Overlay(risk_per_trade_usd=400), "evaluation", 1)
+    assert att.trades == 0 and att.risk_skipped == 1 and acct.balance == 50000
+    # $4 stop-out, $400 cap -> 100 wanted; evaluation limit 50 micros
+    att, _, _ = ps.simulate_account([_risk_day(1, 4)], ev, 50000, True, ps.Overlay(risk_per_trade_usd=400), "evaluation", 1)
+    assert att.qty_sum == 50 and att.clipped == 1
+    # funded: 20 micros, growing with profit at the previous close (+$2,000 a day at 20 micros)
+    att, acct, _ = ps.simulate_account([_risk_day(100, 4)] * 3, fu, 50000, True, ps.Overlay(risk_per_trade_usd=400), "funded", 3)
+    assert att.qty_sum == 20 + 30 + 40          # profit 2,000 then 5,000 at the previous close
+
+
+def test_speed_gate_counts_a_late_pass_as_a_fail():
+    strict = FIRM.reading("strict")
+    pool = [_day(120)]                                   # $120 a day: $3,000 needs 25 days
+    fast = ps.monte_carlo(pool, strict, True, n_sims=20, horizon_days=21, funded_horizon_days=5)
+    slow = ps.monte_carlo(pool, strict, True, n_sims=20, horizon_days=120, funded_horizon_days=5)
+    assert fast.pass_rate == 0 and fast.timeout_rate == 1 and slow.pass_rate == 1 and slow.median_days_to_pass == 25
+    quick = ps.monte_carlo([_day(400)], strict, True, n_sims=20, horizon_days=21, funded_horizon_days=5)
+    assert quick.pass_rate == 1 and quick.pass_within == {10: 1.0, 15: 1.0, 21: 1.0} and quick.median_days_to_pass == 8
 
 
 def test_payout_needs_five_days_of_150():
@@ -122,10 +174,44 @@ def test_idea_bank_covers_the_whole_menu():
     assert "Total budget for the run: 1,000 trials" in text and all(f"`{s}`" in text for s in cp.MENU_SETUPS)
 
 
-def test_real_data_run_is_locked():
-    # Connor has not set the lock or the split, so the real-data config must refuse to start
+def test_real_data_run_needs_the_split(tmp_path):
+    # the lock is open (Connor, 2026-12-02), but a real-data run without a split must still refuse to start
+    cfg = tmp_path / "run.yaml"
+    text = resolve("config/overnight.yaml").read_text(encoding="utf-8").replace("screen: 0.40", "screen: null")
+    cfg.write_text(text.replace("research/runs/2026-12-05", str(tmp_path / "r").replace("\\", "/")), encoding="utf-8")
     with pytest.raises(funnel.Locked):
-        funnel.Run("config/overnight.yaml")
+        funnel.Run(str(cfg))
+
+
+def test_gate_file_has_connors_gates():
+    from config.loader import load_yaml
+    th, cfg = load_yaml("config/thresholds.yaml"), load_yaml("config/overnight.yaml")
+    assert (th["max_eval_days"], th["min_active_day_frac"], th["require_recent_12m_profit"]) == (21, 0.60, True)
+    assert (th["min_oos_trades"], th["min_mc_pass_rate"], th["min_deflated_sharpe_prob"], th["max_pbo"]) == (200, 0.60, 0.95, 0.50)
+    assert cfg["prop_sim"]["horizon_days"] == 21 and cfg["prop_sim"]["funded_horizon_days"] == 60
+    assert cfg["instruments"] == ["MES", "M2K", "MYM", "MCL", "MNQ"] and cfg["trial_budget"] == 1000
+    assert cfg["split"] == {"screen": 0.40, "validate": 0.40, "holdout": 0.20}
+    assert cfg["risk_grid"]["risk_per_trade_usd"] == [200, 300, 400]
+
+
+def test_breadth_filter_uses_no_later_data(mes_bars):
+    inst, bars = mes_bars
+    costs, eng = load_costs("MES"), EngineConfig(flatten_time=inst.rth_end)
+    days = bars.unique_days()
+    move = cp.session_move(bars)
+    p = cp.spec("ts_mom", {"look_min": 30, "k": 0.3}, [("index_agree", "with")])
+    try:
+        cp.CROSS.update({"A": move, "B": move, "C": move})
+        full = run_backtest(bars, build_strategy("composed", p, inst), costs, eng).trades
+        assert len(full) > 10
+        cut_bars = bars.slice_days(days[:40])
+        for k in "ABC":
+            cp.CROSS[k] = move[move.index <= cut_bars.index[-1]]
+        part = run_backtest(cut_bars, build_strategy("composed", p, inst), costs, eng).trades
+    finally:
+        cp.CROSS.clear()
+    cut = full[full["trading_day"].isin(days[:40])].reset_index(drop=True)
+    pd.testing.assert_frame_equal(cut.drop(columns="trade_id"), part.drop(columns="trade_id"), check_dtype=False)
 
 
 def test_funnel_never_loads_the_holdout_and_enforces_the_budget(tmp_path):
@@ -137,7 +223,7 @@ def test_funnel_never_loads_the_holdout_and_enforces_the_budget(tmp_path):
     run = funnel.Run(str(cfg), log=lambda *_: None)
     d = run.data("MES")
     assert d["n_holdout"] == 20 and len(d["research"].unique_days()) == 80
-    assert len(d["screen_days"]) == 45 and len(d["valid_days"]) == 35
+    assert len(d["screen_days"]) == 40 and len(d["valid_days"]) == 40
     assert d["research"].unique_days()[-1] == d["valid_days"][-1]
     run.count("A", "MES", [{"k": i} for i in range(40)])
     with pytest.raises(funnel.BudgetExceeded):

@@ -29,7 +29,8 @@ OK, BREACH_DRAWDOWN, BREACH_DAILY_LOSS, PAUSED = "ok", "breach_drawdown", "breac
 
 class AccountTracker:
     __slots__ = ("rules", "start", "balance", "peak", "floor", "lock_level", "day_pnl", "day_trades",
-                 "paused", "failed", "fail_reason", "days_traded", "day_profits", "_traded_today", "withdrawn")
+                 "paused", "failed", "fail_reason", "days_traded", "day_profits", "_traded_today", "withdrawn",
+                 "intraday_dips")
 
     def __init__(self, rules: AccountRules, start_balance: float):
         self.rules = rules
@@ -47,6 +48,7 @@ class AccountTracker:
         self.day_profits: list[float] = []
         self._traded_today = False
         self.withdrawn = 0.0
+        self.intraday_dips = 0     # trades whose worst point was at or below the floor (information only on close-only accounts)
 
     # ------------------------------------------------------------------ floor
     def _floor_for_peak(self, peak: float) -> float:
@@ -110,6 +112,8 @@ class AccountTracker:
 
         if self._breaches(bal, min(mae, net), mfe, dd):
             return self._fail_at_floor()
+        if bal + min(mae, net) <= self.floor:      # only reachable when the floor is checked at the close only
+            self.intraday_dips += 1
 
         if r.drawdown_type == "intraday_trailing":
             self._raise_peak(bal + max(mfe, net, 0.0))

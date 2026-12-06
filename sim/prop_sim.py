@@ -26,7 +26,8 @@ from config.loader import AccountRules, FirmProfile
 from risk.rules import BREACH_DAILY_LOSS, BREACH_DRAWDOWN, OK, AccountTracker
 
 # columns of a day's trade array
-GROSS, COMM, MAE, MFE, DD, RU, QTY, HOLD = range(8)
+GROSS, COMM, MAE, MFE, DD, RU, QTY, HOLD, RISK = range(9)
+N_COLS = 9
 PASS, BLOW, TIMEOUT = "pass", "blow", "timeout"
 
 
@@ -39,6 +40,9 @@ class Overlay:
     drawdown_buffer: float = 0.0              # stop for the day when room to the floor falls below this
     daily_profit_cap_usd: float | None = None # stop for the day after this much profit (USD; both stages)
     payout_reserve: float = 0.0               # funded: profit above the start balance the bot leaves in the account
+    risk_per_trade_usd: float | None = None   # size each trade so a stop-out (slippage and commission included) costs at
+                                              # most this; trades that exceed it at 1 contract are skipped. Size is then
+                                              # clipped to the stage's contract limit. None = trade the pool's own size.
 
 
 @dataclass
@@ -51,6 +55,9 @@ class Attempt:
     clipped: int = 0
     skipped: int = 0
     payout_count: int = 0
+    dipped: bool = False        # equity was at or below the floor inside a trade at least once (close-only accounts)
+    qty_sum: float = 0.0        # contracts summed over trades taken
+    risk_skipped: int = 0       # trades skipped because 1 contract already exceeded the per-trade risk cap
 
 
 def build_day_pool(trades: pd.DataFrame, all_days) -> list[np.ndarray]:
@@ -59,13 +66,15 @@ def build_day_pool(trades: pd.DataFrame, all_days) -> list[np.ndarray]:
     pool = {d: [] for d in all_days}
     if len(trades):
         t = trades.sort_values("entry_time")
+        if "stop_risk_usd" not in t.columns:
+            t = t.assign(stop_risk_usd=np.nan)
         arr = t[["gross_pnl", "commission", "mae_usd", "mfe_usd", "intra_dd_usd", "intra_ru_usd", "qty",
-                 "hold_seconds"]].to_numpy(dtype=float)
+                 "hold_seconds", "stop_risk_usd"]].to_numpy(dtype=float)
         for d, row in zip(t["trading_day"].to_numpy(), arr):
             if int(d) not in pool:
                 raise ValueError(f"trade on day {d} which is not in all_days")
             pool[int(d)].append(row)
-    return [np.array(pool[d], dtype=float).reshape(-1, 8) for d in all_days]
+    return [np.array(pool[d], dtype=float).reshape(-1, N_COLS) for d in all_days]
 
 
 def flip_day(day: np.ndarray) -> np.ndarray:
@@ -90,7 +99,8 @@ def simulate_account(day_seq, rules: AccountRules, start_balance: float, is_micr
                      max_days: int | None = None) -> tuple[Attempt, AccountTracker, float]:
     """Run one account through a sequence of days. Returns (attempt, tracker, payouts_to_trader)."""
     acct = AccountTracker(rules, start_balance)
-    limit = rules.contract_limit(is_micro)
+    risk_cap = overlay.risk_per_trade_usd
+    qty_sum, risk_skipped = 0.0, 0
     cap = None
     if overlay.daily_profit_cap_pct_of_target is not None and rules.profit_target:
         cap = overlay.daily_profit_cap_pct_of_target * rules.profit_target
@@ -109,6 +119,8 @@ def simulate_account(day_seq, rules: AccountRules, start_balance: float, is_micr
         if n_days >= horizon:
             break
         n_days += 1
+        # the contract limit may grow with profit at the last close (balance left in the account, after payouts)
+        limit = rules.contract_limit(is_micro, acct.balance - acct.start)
         for row in day:
             if not acct.can_trade():
                 skipped += 1
@@ -131,10 +143,22 @@ def simulate_account(day_seq, rules: AccountRules, start_balance: float, is_micr
                     and acct.days_traded + (1 if acct._traded_today else 0) >= rules.min_trading_days):
                 skipped += 1
                 continue
-            scale = 1.0
-            if limit is not None and row[QTY] > limit:
-                scale = limit / row[QTY]
+            scale, qty = 1.0, row[QTY]
+            if risk_cap is not None:
+                unit = row[RISK] / row[QTY]                 # stop-out cost of one contract
+                if not unit > 0:
+                    raise ValueError("risk sizing needs stop_risk_usd on every trade")
+                qty = float(int(risk_cap // unit))
+                if qty < 1:
+                    risk_skipped += 1
+                    skipped += 1
+                    continue
+                scale = qty / row[QTY]
+            if limit is not None and qty > limit:
+                scale *= limit / qty
+                qty = float(limit)
                 clipped += 1
+            qty_sum += qty
             n_trades += 1
             status = acct.on_trade((row[GROSS] - row[COMM]) * scale, row[MAE] * scale, row[MFE] * scale,
                                    row[DD] * scale)
@@ -142,11 +166,12 @@ def simulate_account(day_seq, rules: AccountRules, start_balance: float, is_micr
                 break
         acct.end_day()
         if acct.failed:
-            return (Attempt(BLOW, n_days, acct.profit, acct.fail_reason, n_trades, clipped, skipped, n_payouts),
-                    acct, payouts)
+            return (Attempt(BLOW, n_days, acct.profit, acct.fail_reason, n_trades, clipped, skipped, n_payouts,
+                            acct.intraday_dips > 0, qty_sum, risk_skipped), acct, payouts)
         if stage == "evaluation":
             if acct.passed():
-                return Attempt(PASS, n_days, acct.profit, None, n_trades, clipped, skipped), acct, payouts
+                return (Attempt(PASS, n_days, acct.profit, None, n_trades, clipped, skipped, 0,
+                                acct.intraday_dips > 0, qty_sum, risk_skipped), acct, payouts)
         else:
             if (acct.days_traded >= rules.payout_min_trading_days
                     and acct.days_traded - last_payout_day >= rules.payout_every_n_days):
@@ -170,7 +195,8 @@ def simulate_account(day_seq, rules: AccountRules, start_balance: float, is_micr
                     n_payouts += 1
                     last_payout_day = acct.days_traded
                     cycle_start = len(acct.day_profits)
-    return Attempt(TIMEOUT, n_days, acct.profit, None, n_trades, clipped, skipped, n_payouts), acct, payouts
+    return (Attempt(TIMEOUT, n_days, acct.profit, None, n_trades, clipped, skipped, n_payouts,
+                    acct.intraday_dips > 0, qty_sum, risk_skipped), acct, payouts)
 
 
 def _sample_days(pool: list[np.ndarray], n: int, rng: np.random.Generator, block_days: int) -> list[np.ndarray]:
@@ -205,6 +231,17 @@ class PropSimResult:
     trades_clipped: int
     pool_days: int
     pool_trades: int
+    horizon_days: int = 0
+    median_days_to_pass: float = float("nan")
+    pass_within: dict | None = None          # {days: share of ALL attempts that passed within that many trading days}
+    eval_dip_rate: float = 0.0               # share of attempts with an intraday dip to or below the floor (information)
+    pass_rate_no_dip: float = 0.0            # share of attempts that passed without any such dip (= the pass rate if a dip failed the account)
+    funded_dip_rate: float = 0.0
+    avg_qty_eval: float = float("nan")       # average contracts per trade taken
+    avg_qty_funded: float = float("nan")
+    funded_clip_rate: float = 0.0            # share of funded trades cut by the funded contract limit
+    risk_skip_rate: float = 0.0              # share of evaluation trade opportunities skipped by the per-trade risk cap
+    funded_profit_mean: float = 0.0          # mean account profit (before the split, payouts included) per funded account
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -219,6 +256,8 @@ def monte_carlo(pool: list[np.ndarray], firm: FirmProfile, is_micro: bool, n_sim
     outcomes = {PASS: 0, BLOW: 0, TIMEOUT: 0}
     reasons: dict[str, int] = {}
     days_pass, days_all, cost, clipped = [], [], 0.0, 0
+    dips = pass_no_dip = 0
+    e_qty = e_tr = e_rskip = e_skip = 0.0
     for _ in range(n_sims):
         att, _, _ = simulate_account(_sample_days(pool, horizon_days, rng, block_days), firm.evaluation,
                                      firm.account_size, is_micro, overlay, "evaluation", horizon_days)
@@ -226,12 +265,16 @@ def monte_carlo(pool: list[np.ndarray], firm: FirmProfile, is_micro: bool, n_sim
         days_all.append(att.days)
         clipped += att.clipped
         cost += firm.fees.eval_cost(att.days)
+        dips += att.dipped
+        e_qty, e_tr, e_rskip, e_skip = e_qty + att.qty_sum, e_tr + att.trades, e_rskip + att.risk_skipped, e_skip + att.skipped
         if att.outcome == PASS:
             days_pass.append(att.days)
+            pass_no_dip += not att.dipped
         elif att.outcome == BLOW:
             reasons[att.fail_reason] = reasons.get(att.fail_reason, 0) + 1
 
     funded_mean = funded_blow = any_pay = n_pay = 0.0
+    f_dip = f_qty = f_tr = f_clip = f_profit = 0.0
     if firm.funded is not None:
         pay, blows, counts = [], 0, []
         for _ in range(n_sims):
@@ -240,6 +283,8 @@ def monte_carlo(pool: list[np.ndarray], firm: FirmProfile, is_micro: bool, n_sim
             pay.append(p)
             counts.append(att.payout_count)
             blows += att.outcome == BLOW
+            f_dip, f_qty, f_tr, f_clip, f_profit = (f_dip + att.dipped, f_qty + att.qty_sum, f_tr + att.trades,
+                                                    f_clip + att.clipped, f_profit + att.profit)
         funded_mean, funded_blow = float(np.mean(pay)), blows / n_sims
         any_pay, n_pay = float(np.mean(np.array(counts) > 0)), float(np.mean(counts))
 
@@ -259,6 +304,14 @@ def monte_carlo(pool: list[np.ndarray], firm: FirmProfile, is_micro: bool, n_sim
         ev_per_attempt=p * (funded_mean - firm.fees.activation_fee) - exp_cost,
         blow_reasons=reasons, trades_clipped=clipped, pool_days=len(pool),
         pool_trades=int(sum(len(d) for d in pool)),
+        horizon_days=horizon_days,
+        median_days_to_pass=float(np.median(days_pass)) if days_pass else float("nan"),
+        pass_within={int(k): float(np.sum(np.array(days_pass) <= k)) / n_sims for k in (10, 15, 21) if k <= max(horizon_days, 21)},
+        eval_dip_rate=dips / n_sims, pass_rate_no_dip=pass_no_dip / n_sims, funded_dip_rate=f_dip / n_sims,
+        avg_qty_eval=e_qty / e_tr if e_tr else float("nan"), avg_qty_funded=f_qty / f_tr if f_tr else float("nan"),
+        funded_clip_rate=f_clip / f_tr if f_tr else 0.0,
+        risk_skip_rate=e_rskip / (e_tr + e_skip) if (e_tr + e_skip) else 0.0,
+        funded_profit_mean=f_profit / n_sims,
     )
 
 

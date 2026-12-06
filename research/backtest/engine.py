@@ -29,6 +29,7 @@ TRADE_COLUMNS = [
     "trade_id", "instrument", "strategy", "side", "qty", "signal_time", "entry_time", "entry_price",
     "exit_time", "exit_price", "exit_reason", "gross_pnl", "commission", "net_pnl",
     "mae_usd", "mfe_usd", "intra_dd_usd", "intra_ru_usd", "bars_held", "hold_seconds", "trading_day",
+    "stop_risk_usd",     # loss if the initial stop is hit: stop distance + exit slippage + commission (NaN = no stop)
 ]
 
 
@@ -131,6 +132,7 @@ def run_backtest(bars: Bars, strategy, costs: Costs, cfg: EngineConfig | None = 
                 else:
                     pos = dict(side=sig.side, qty=qty, entry=entry, stop=stop, target=target, entry_i=i,
                                signal_i=si, max_hold=sig.max_hold_bars, tag=sig.tag,
+                               stop0=stop,
                                mae=0.0, mfe=0.0, peak=0.0, trough=0.0, dd=0.0, ru=0.0)
 
         # ---- 2. manage the open position on this bar
@@ -190,6 +192,7 @@ def run_backtest(bars: Bars, strategy, costs: Costs, cfg: EngineConfig | None = 
                     pos["mae"] * pv * q, pos["mfe"] * pv * q, pos["dd"] * pv * q, pos["ru"] * pv * q,
                     i - pos["entry_i"] + (0 if exit_at_open else 1), (t_exit - t_entry).total_seconds(),
                     int(day[pos["entry_i"]]),
+                    float("nan") if pos["stop0"] is None else (abs(entry - pos["stop0"]) + slip) * pv * q + commission,
                 ))
                 strategy.on_trade_closed(i, gross - commission)
                 pos = None

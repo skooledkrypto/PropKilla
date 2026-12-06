@@ -120,6 +120,10 @@ class AccountRules:
     max_trades_per_day: int | None = None
     time_limit_days: int | None = None
     flatten_by: str | None = None
+    # contract limit that grows with end-of-day profit (0 = fixed limit)
+    scale_contracts_per_step: int = 0
+    scale_profit_step: float | None = None
+    scale_max_contracts: int | None = None
     # funded-only payout policy
     profit_split: float = 1.0
     payout_min_balance_buffer: float = 0.0
@@ -149,19 +153,26 @@ class AccountRules:
         if self.consistency_pct is not None and not (0 < self.consistency_pct <= 1):
             raise ConfigError("consistency_pct must be in (0, 1]")
 
-    def contract_limit(self, is_micro: bool) -> int | None:
-        """Max contracts of this instrument. 'unconfirmed' is read the strict way (limit applies as-is)."""
+    def contract_limit(self, is_micro: bool, eod_profit: float = 0.0) -> int | None:
+        """Max contracts of this instrument. 'unconfirmed' is read the strict way (limit applies as-is).
+        `eod_profit` = profit at the last session close, for limits that scale with profit."""
         if self.max_contracts is None:
             return None
+        n = self.max_contracts
+        if self.scale_contracts_per_step and self.scale_profit_step and eod_profit > 0:
+            n += self.scale_contracts_per_step * int(eod_profit // self.scale_profit_step)
+            if self.scale_max_contracts is not None:
+                n = min(n, max(self.scale_max_contracts, self.max_contracts))
         if self.max_contracts_unit == "minis" and is_micro:
-            return self.max_contracts * self.micros_per_mini
-        return self.max_contracts
+            return n * self.micros_per_mini
+        return n
 
 
 @dataclass(frozen=True)
 class Fees:
     eval_fee: float = 0.0
     eval_fee_sale: float | None = None     # promotional price, for reference only
+    eval_fee_regular: float | None = None  # list price, for reference only
     eval_fee_period: str = "one_time"
     trading_days_per_month: int = 21
     reset_fee: float | None = None

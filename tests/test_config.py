@@ -17,7 +17,8 @@ def test_instruments_specs():
 
 def test_firm_profiles_load():
     firms = load_firms()
-    td = firms["tradeday_25k_intraday"]
+    assert "tradeday_25k_intraday" not in firms          # intraday plans are disabled (Connor, 2026-12-05)
+    td = load_firm("config/firms/disabled/tradeday_25k_intraday.yaml")
     assert td.evaluation.profit_target == 1500 and td.evaluation.max_drawdown == 1000
     assert td.evaluation.drawdown_type == "intraday_trailing"
     assert td.evaluation.consistency_pct == 0.30 and td.evaluation.min_trading_days == 5
@@ -40,7 +41,7 @@ def test_unknown_rule_readings():
     assert s.evaluation.flatten_by < g.evaluation.flatten_by
     one = eod.reading(("drawdown_lock",))
     assert one.evaluation.drawdown_lock == "at_start_balance" and one.evaluation.eod_breach_check == "intraday"
-    assert "eod_breach_check" not in firms["tradeday_25k_intraday"].unknown_rules
+    assert "eod_breach_check" not in load_firm("config/firms/disabled/tradeday_25k_intraday.yaml").unknown_rules
     plain = firms["mffu_50k_template"]
     assert plain.reading("generous") is plain            # nothing unconfirmed is modelled for templates
     with pytest.raises(ConfigError):

@@ -216,6 +216,71 @@ Everything else marked `UNVERIFIED` in the firm YAMLs is **deferred until a stra
   feasibility screen.
 - **Settles it:** Connor.
 
+## Made during unattended run 2026-12-05
+
+Connor was away and said: take the more conservative option, log it here, continue. Every item below is
+**Claude's pick, not Connor's decision.** Connor can overturn any of them; the affected results would need a re-run.
+
+### Profile and simulator
+1. **Intraday dips on an End of Day account.** Connor's instruction: the floor is checked only at the close, and
+   intraday dips are information only. Note for Connor: on 2026-12-01 TradeDay's help centre was recorded as saying
+   an intraday dip below the level still fails the account. The report therefore shows, beside every pass rate, the
+   pass rate **if a dip did fail the account** (`pass_rate_no_dip`), so both readings are visible. The gate uses
+   Connor's reading.
+2. **Disabled, not deleted:** `config/firms/tradeday_25k_intraday.yaml` was moved to `config/firms/disabled/`. No
+   QuickPay profile existed. The three unverified 50K templates and the 25K EOD profile stay (none is an intraday
+   plan and none is used by this run).
+3. **Minimum trading days = 3** is now fixed (it was simulated as 3 or 0 before).
+4. **Payout consistency basis** (45% of profit since the last payout, or of all profit) is still not published. It
+   stays a two-reading rule; the headline is the stricter one (since the last payout).
+5. **Funded size scaling (+1 contract per $2,000 of EOD profit).** Modelled on profit left in the account at the
+   previous close (after payouts), and capped at the evaluation limit of 5 contracts. Neither detail is published;
+   both picks are the stricter ones.
+6. **What the drawdown does after a payout** is not published. Unchanged from before: the floor does not move
+   down, so a payout shrinks the cushion (the stricter reading).
+7. **Per-trade risk sizing.** Contracts = the most whose stop-out costs no more than the risk cap, where a
+   stop-out = stop distance + 1 tick of exit slippage + commission, per contract. If one contract already costs
+   more than the cap, the trade is skipped (so MNQ always respects the caps). Size is then cut to the stage's
+   contract limit.
+8. **"Only works at evaluation size" flag.** Raised when the validation trades lose money at the funded limit, or
+   when more than 25% of funded trades are cut by the funded limit and fewer than half of funded accounts reach a
+   payout.
+9. **Information-only 120-day evaluation.** Simulated beside the 21-day one so near-misses that would pass with
+   more time can be listed. It is never a gate.
+10. **Old runner tests.** `tests/test_runner.py` used the intraday profile; it now uses the 25K EOD profile only.
+    The lock test now sets the flag to false itself, because the real flag is true.
+
+### Gates
+11. **Activity floor** is measured as the share of trading days with at least one trade taken at the traded size
+    (a trade skipped by the risk cap does not count).
+12. **Recency gate** uses the last 252 trading days of validation data as "the most recent 12 months".
+13. **Profit gate** requires profit after costs both at 1 contract and at the traded size.
+
+### Idea bank and funnel
+14. **Screening score risk level:** Stages B and C rank filters and exits at $300 risk per trade (the middle of
+    Connor's range). All three risk levels are then tested in Stage C.
+15. **Stage C daily risk grid:** daily profit cap none / $900 / $1,350 (45% of the target); daily loss stop none /
+    $600; payout reserve $0 / $1,000. With 3 risk levels that is 36 settings per survivor, each counted as a trial.
+16. **Changes to setups that were already in the menu** (made before any real-data run): trades-per-day caps raised
+    to 3 for the continuous-signal setups (VWAP reversion, intraday trend, climax fade, pressure, run persistence)
+    and to 2 for two others, for Connor's speed goal; `persist` gains an n=4 variant; `extreme_fade` now tests 0.5
+    ADR only.
+17. **Dropped before Stage A for the activity floor, by reasoning:** gap fade and gap continuation at 0.5 ADR,
+    range-extreme fade at 0.75 and 1.0 ADR. A measured pre-check then drops any variant whose raw signal appears on
+    fewer than 60% of screening days (no trade simulated, not a trial).
+18. **Outside breadth data is excluded.** The only free breadth history found (claude-trading-skills' S&P 500
+    breadth CSV) covers the window but is marked not point-in-time by its own skill, so it cannot be shown to be
+    published before the bar it would be used on. A breadth proxy from our own four index micros is used instead.
+19. **Six Vibe-Trading alphas added, ten ideas deferred** to a next-session list for the 1,000-trial budget. The
+    list and reasons are in `research/IDEA_BANK.md`.
+20. **Stage D pruning.** Connor: keep only components whose removal makes out-of-sample results worse. Filters that
+    fail this are removed from the strategy. Exit features and the daily risk rules are tested and reported the
+    same way, but not swapped, because the walk-forward and plateau checks are built on the chosen exit.
+21. **Random baseline replays are not trials.** The 30 random-direction replays per setup in Stage A are a
+    measuring stick, not strategy variants, and are not counted (unchanged from the earlier pre-registration).
+22. **The Stage A baseline is random direction at the setup's own entry times**, not random entry times. It isolates
+    the direction call, which is what the setup claims to add.
+
 ## Previously failed (from the old bot; full evidence in `docs/PRIOR_BOT_REVIEW.md`)
 
 These are kept out of the first research run. `config/strategies.yaml` lists them under `previously_failed` and the
