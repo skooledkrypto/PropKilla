@@ -275,3 +275,27 @@ def test_missing_key_is_reported_not_crashed(monkeypatch):
     with pytest.raises(dbl.MissingKeyError):
         dbl.get_client()
     assert dbl.main(["--check-key"]) == 2
+
+
+def test_one_digit_contract_years_roll_correctly_over_five_years():
+    """Regression (2026-12-05): on a 2021-2026 download, Z6 and H7 were read as 2016 and 2017 and the
+    continuous series never rolled past the December 2025 contract."""
+    frames = []
+    contracts = [("MESZ1", "2021-12-01", "2021-12-17"), ("MESH2", "2021-12-01", "2022-03-18"),
+                 ("MESZ5", "2025-09-01", "2025-12-19"), ("MESH6", "2025-12-01", "2026-03-20"),
+                 ("MESM6", "2026-03-01", "2026-06-19"), ("MESH7", "2026-06-01", "2026-06-10")]
+    for k, (sym, a, b) in enumerate(contracts):
+        idx = pd.date_range(a + " 15:00", b + " 15:00", freq="1D", tz="UTC")
+        idx = idx[idx.day_of_week < 5]
+        front = pd.Timestamp(b, tz="UTC") - idx < pd.Timedelta(days=100)
+        vol = np.where(front, 1000.0, 10.0)
+        if sym == "MESH7":
+            vol = np.full(len(idx), 1.0)                 # a far contract that is listed but barely trades
+        px = 4000.0 + 10 * k
+        frames.append(pd.DataFrame({"symbol": sym, "open": px, "high": px + 1, "low": px - 1, "close": px, "volume": vol}, index=idx))
+    raw = pd.concat(frames).sort_index(kind="stable")
+    raw.index.name = "ts"
+    cont, roll_list = rolls.build_continuous(raw)
+    assert cont["contract"].iloc[-1] == "MESM6"                      # still rolling in 2026
+    assert [r.to_symbol for r in roll_list][-2:] == ["MESH6", "MESM6"]
+    assert cont.index.max() == raw.index.max()

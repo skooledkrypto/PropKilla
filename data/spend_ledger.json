@@ -408,5 +408,55 @@
   "rows": 1255,
   "cost_usd": 0.012436136603,
   "note": "feasibility screen, front contract only"
+ },
+ {
+  "when": "2026-12-06T05:08:39+00:00",
+  "symbol": "MES",
+  "schema": "ohlcv-1m",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 2630208,
+  "cost_usd": 9.894593432546,
+  "note": "5y 1-minute, unattended run 2026-12-05 (Connor pre-approved up to $56 total)"
+ },
+ {
+  "when": "2026-12-06T05:09:13+00:00",
+  "symbol": "MYM",
+  "schema": "ohlcv-1m",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 2130790,
+  "cost_usd": 7.808064222336,
+  "note": "5y 1-minute, unattended run 2026-12-05 (Connor pre-approved up to $56 total)"
+ },
+ {
+  "when": "2026-12-06T05:09:44+00:00",
+  "symbol": "M2K",
+  "schema": "ohlcv-1m",
+  "start": "2021-12-01",
+  "end": "2026-11-01",
+  "rows": 1983778,
+  "cost_usd": 7.299057245255,
+  "note": "5y 1-minute, unattended run 2026-12-05 (Connor pre-approved up to $56 total)"
+ },
+ {
+  "when": "2026-12-06T05:10:24+00:00",
+  "symbol": "MNQ",
+  "schema": "ohlcv-1m",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 2851321,
+  "cost_usd": 10.626086518168,
+  "note": "5y 1-minute, unattended run 2026-12-05 (Connor pre-approved up to $56 total)"
+ },
+ {
+  "when": "2026-12-06T05:11:23+00:00",
+  "symbol": "MCL",
+  "schema": "ohlcv-1m",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "rows": 3473927,
+  "cost_usd": 16.580793485045,
+  "note": "5y 1-minute, unattended run 2026-12-05 (Connor pre-approved up to $56 total)"
  }
 ]

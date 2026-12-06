@@ -8,9 +8,9 @@ Written by `data/spend.py` after every download. Do not edit by hand; the source
 | Project spend cap (Connor) | NOT SET |
 | Ceiling enforced in code | 61.99 |
 | Ask Connor before any single download above | 5.00 |
-| **Spent so far** | **0.71** |
-| **Remaining under the ceiling** | **61.28** |
-| Remaining credits | 61.28 |
+| **Spent so far** | **52.92** |
+| **Remaining under the ceiling** | **9.07** |
+| Remaining credits | 9.07 |
 
 ## Purchases
 
@@ -57,3 +57,8 @@ Written by `data/spend.py` after every download. Do not edit by hand; the source
 | 2026-12-02T07:31:57+00:00 | ZW | ohlcv-1d | 2021-12-01 | 2026-12-01 | 1255 | 0.0124 | feasibility screen, front contract only |
 | 2026-12-02T07:32:15+00:00 | ZL | ohlcv-1d | 2021-12-01 | 2026-12-01 | 1255 | 0.0124 | feasibility screen, front contract only |
 | 2026-12-02T07:32:43+00:00 | ZM | ohlcv-1d | 2021-12-01 | 2026-12-01 | 1255 | 0.0124 | feasibility screen, front contract only |
+| 2026-12-06T05:08:39+00:00 | MES | ohlcv-1m | 2021-12-01 | 2026-12-01 | 2630208 | 9.8946 | 5y 1-minute, unattended run 2026-12-05 (Connor pre-approved up to $56 total) |
+| 2026-12-06T05:09:13+00:00 | MYM | ohlcv-1m | 2021-12-01 | 2026-12-01 | 2130790 | 7.8081 | 5y 1-minute, unattended run 2026-12-05 (Connor pre-approved up to $56 total) |
+| 2026-12-06T05:09:44+00:00 | M2K | ohlcv-1m | 2021-12-01 | 2026-11-01 | 1983778 | 7.2991 | 5y 1-minute, unattended run 2026-12-05 (Connor pre-approved up to $56 total) |
+| 2026-12-06T05:10:24+00:00 | MNQ | ohlcv-1m | 2021-12-01 | 2026-12-01 | 2851321 | 10.6261 | 5y 1-minute, unattended run 2026-12-05 (Connor pre-approved up to $56 total) |
+| 2026-12-06T05:11:23+00:00 | MCL | ohlcv-1m | 2021-12-01 | 2026-12-01 | 3473927 | 16.5808 | 5y 1-minute, unattended run 2026-12-05 (Connor pre-approved up to $56 total) |

@@ -1,0 +1,1596 @@
+{
+ "checks": {
+  "MES": {
+   "symbol": "MES",
+   "research_days": 1034,
+   "holdout_days_not_read": 259,
+   "first_day": "2021-12-01",
+   "last_research_day": "2025-12-01",
+   "bars": 1416285,
+   "median_bars_per_day": 1380.0,
+   "median_rth_bars": 390.0,
+   "full_rth_bars": 390,
+   "days_full_rth": 0.9632495164410058,
+   "rth_first_bar_on_time": 0.9980657640232108,
+   "rth_last_bar_on_time": 0.9632495164410058,
+   "min_price": 4378.25,
+   "nonpositive_prices": 0,
+   "zero_volume_bars": 0,
+   "missing_calendar_days": [],
+   "rolls": [
+    {
+     "day": "2021-12-13",
+     "from": "MESZ1",
+     "to": "MESH2"
+    },
+    {
+     "day": "2022-03-14",
+     "from": "MESH2",
+     "to": "MESM2"
+    },
+    {
+     "day": "2022-06-13",
+     "from": "MESM2",
+     "to": "MESU2"
+    },
+    {
+     "day": "2022-09-13",
+     "from": "MESU2",
+     "to": "MESZ2"
+    },
+    {
+     "day": "2022-12-13",
+     "from": "MESZ2",
+     "to": "MESH3"
+    },
+    {
+     "day": "2023-03-14",
+     "from": "MESH3",
+     "to": "MESM3"
+    },
+    {
+     "day": "2023-06-13",
+     "from": "MESM3",
+     "to": "MESU3"
+    },
+    {
+     "day": "2023-09-12",
+     "from": "MESU3",
+     "to": "MESZ3"
+    },
+    {
+     "day": "2023-12-12",
+     "from": "MESZ3",
+     "to": "MESH4"
+    },
+    {
+     "day": "2024-03-12",
+     "from": "MESH4",
+     "to": "MESM4"
+    },
+    {
+     "day": "2024-06-18",
+     "from": "MESM4",
+     "to": "MESU4"
+    },
+    {
+     "day": "2024-09-17",
+     "from": "MESU4",
+     "to": "MESZ4"
+    },
+    {
+     "day": "2024-12-17",
+     "from": "MESZ4",
+     "to": "MESH5"
+    },
+    {
+     "day": "2025-03-18",
+     "from": "MESH5",
+     "to": "MESM5"
+    },
+    {
+     "day": "2025-06-17",
+     "from": "MESM5",
+     "to": "MESU5"
+    },
+    {
+     "day": "2025-09-16",
+     "from": "MESU5",
+     "to": "MESZ5"
+    }
+   ],
+   "n_rolls": 16,
+   "roll_spacing_days": [
+    91,
+    91,
+    98
+   ],
+   "excluded": {
+    "2022-01-17": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-02-21": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-05-30": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-06-20": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-09-05": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-11-24": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-11-25": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-01-16": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-02-20": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-04-07": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-05-29": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-06-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-07-03": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-09-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-11-23": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-11-24": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-01-15": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-02-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-05-27": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-06-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-07-03": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-09-02": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-11-28": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-11-29": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-12-24": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-01-09": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-01-20": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-02-17": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-05-26": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-06-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-07-03": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-09-01": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-11-27": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-11-28": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ]
+   },
+   "excluded_ordinals": [
+    738172,
+    738207,
+    738305,
+    738326,
+    738340,
+    738403,
+    738483,
+    738484,
+    738536,
+    738571,
+    738617,
+    738669,
+    738690,
+    738704,
+    738705,
+    738767,
+    738847,
+    738848,
+    738900,
+    738935,
+    739033,
+    739056,
+    739070,
+    739071,
+    739131,
+    739218,
+    739219,
+    739244,
+    739260,
+    739271,
+    739299,
+    739397,
+    739421,
+    739435,
+    739436,
+    739495,
+    739582,
+    739583
+   ],
+   "bad_tick_days": 0,
+   "median_adr_points": 51.0
+  },
+  "M2K": {
+   "symbol": "M2K",
+   "research_days": 1034,
+   "holdout_days_not_read": 259,
+   "first_day": "2021-12-01",
+   "last_research_day": "2025-12-01",
+   "bars": 1357784,
+   "median_bars_per_day": 1332.0,
+   "median_rth_bars": 390.0,
+   "full_rth_bars": 390,
+   "days_full_rth": 0.9632495164410058,
+   "rth_first_bar_on_time": 0.9980657640232108,
+   "rth_last_bar_on_time": 0.9632495164410058,
+   "min_price": 1819.7999999999997,
+   "nonpositive_prices": 0,
+   "zero_volume_bars": 0,
+   "missing_calendar_days": [],
+   "rolls": [
+    {
+     "day": "2021-12-14",
+     "from": "M2KZ1",
+     "to": "M2KH2"
+    },
+    {
+     "day": "2022-03-14",
+     "from": "M2KH2",
+     "to": "M2KM2"
+    },
+    {
+     "day": "2022-06-13",
+     "from": "M2KM2",
+     "to": "M2KU2"
+    },
+    {
+     "day": "2022-09-13",
+     "from": "M2KU2",
+     "to": "M2KZ2"
+    },
+    {
+     "day": "2022-12-13",
+     "from": "M2KZ2",
+     "to": "M2KH3"
+    },
+    {
+     "day": "2023-03-14",
+     "from": "M2KH3",
+     "to": "M2KM3"
+    },
+    {
+     "day": "2023-06-13",
+     "from": "M2KM3",
+     "to": "M2KU3"
+    },
+    {
+     "day": "2023-09-12",
+     "from": "M2KU3",
+     "to": "M2KZ3"
+    },
+    {
+     "day": "2023-12-12",
+     "from": "M2KZ3",
+     "to": "M2KH4"
+    },
+    {
+     "day": "2024-03-12",
+     "from": "M2KH4",
+     "to": "M2KM4"
+    },
+    {
+     "day": "2024-06-18",
+     "from": "M2KM4",
+     "to": "M2KU4"
+    },
+    {
+     "day": "2024-09-17",
+     "from": "M2KU4",
+     "to": "M2KZ4"
+    },
+    {
+     "day": "2024-12-17",
+     "from": "M2KZ4",
+     "to": "M2KH5"
+    },
+    {
+     "day": "2025-03-18",
+     "from": "M2KH5",
+     "to": "M2KM5"
+    },
+    {
+     "day": "2025-06-17",
+     "from": "M2KM5",
+     "to": "M2KU5"
+    },
+    {
+     "day": "2025-09-16",
+     "from": "M2KU5",
+     "to": "M2KZ5"
+    }
+   ],
+   "n_rolls": 16,
+   "roll_spacing_days": [
+    90,
+    91,
+    98
+   ],
+   "excluded": {
+    "2022-01-17": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-02-21": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-05-30": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-06-20": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-09-05": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-11-24": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-11-25": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-01-16": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-02-20": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-04-07": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-05-29": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-06-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-07-03": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-09-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-11-23": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-11-24": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-01-15": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-02-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-05-27": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-06-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-07-03": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-09-02": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-11-28": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-11-29": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-12-24": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-01-09": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-01-20": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-02-17": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-04-07": [
+     "bad tick (large one-bar jump undone within 2 bars)"
+    ],
+    "2025-05-26": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-06-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-07-03": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-09-01": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-11-27": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-11-28": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ]
+   },
+   "excluded_ordinals": [
+    738172,
+    738207,
+    738305,
+    738326,
+    738340,
+    738403,
+    738483,
+    738484,
+    738536,
+    738571,
+    738617,
+    738669,
+    738690,
+    738704,
+    738705,
+    738767,
+    738847,
+    738848,
+    738900,
+    738935,
+    739033,
+    739056,
+    739070,
+    739071,
+    739131,
+    739218,
+    739219,
+    739244,
+    739260,
+    739271,
+    739299,
+    739348,
+    739397,
+    739421,
+    739435,
+    739436,
+    739495,
+    739582,
+    739583
+   ],
+   "bad_tick_days": 1,
+   "median_adr_points": 32.29999999999927
+  },
+  "MYM": {
+   "symbol": "MYM",
+   "research_days": 1034,
+   "holdout_days_not_read": 259,
+   "first_day": "2021-12-01",
+   "last_research_day": "2025-12-01",
+   "bars": 1383084,
+   "median_bars_per_day": 1356.0,
+   "median_rth_bars": 390.0,
+   "full_rth_bars": 390,
+   "days_full_rth": 0.9622823984526112,
+   "rth_first_bar_on_time": 0.9980657640232108,
+   "rth_last_bar_on_time": 0.9632495164410058,
+   "min_price": 34348.0,
+   "nonpositive_prices": 0,
+   "zero_volume_bars": 0,
+   "missing_calendar_days": [],
+   "rolls": [
+    {
+     "day": "2021-12-13",
+     "from": "MYMZ1",
+     "to": "MYMH2"
+    },
+    {
+     "day": "2022-03-14",
+     "from": "MYMH2",
+     "to": "MYMM2"
+    },
+    {
+     "day": "2022-06-13",
+     "from": "MYMM2",
+     "to": "MYMU2"
+    },
+    {
+     "day": "2022-09-12",
+     "from": "MYMU2",
+     "to": "MYMZ2"
+    },
+    {
+     "day": "2022-12-13",
+     "from": "MYMZ2",
+     "to": "MYMH3"
+    },
+    {
+     "day": "2023-03-14",
+     "from": "MYMH3",
+     "to": "MYMM3"
+    },
+    {
+     "day": "2023-06-13",
+     "from": "MYMM3",
+     "to": "MYMU3"
+    },
+    {
+     "day": "2023-09-12",
+     "from": "MYMU3",
+     "to": "MYMZ3"
+    },
+    {
+     "day": "2023-12-12",
+     "from": "MYMZ3",
+     "to": "MYMH4"
+    },
+    {
+     "day": "2024-03-12",
+     "from": "MYMH4",
+     "to": "MYMM4"
+    },
+    {
+     "day": "2024-06-18",
+     "from": "MYMM4",
+     "to": "MYMU4"
+    },
+    {
+     "day": "2024-09-17",
+     "from": "MYMU4",
+     "to": "MYMZ4"
+    },
+    {
+     "day": "2024-12-17",
+     "from": "MYMZ4",
+     "to": "MYMH5"
+    },
+    {
+     "day": "2025-03-18",
+     "from": "MYMH5",
+     "to": "MYMM5"
+    },
+    {
+     "day": "2025-06-17",
+     "from": "MYMM5",
+     "to": "MYMU5"
+    },
+    {
+     "day": "2025-09-16",
+     "from": "MYMU5",
+     "to": "MYMZ5"
+    }
+   ],
+   "n_rolls": 16,
+   "roll_spacing_days": [
+    91,
+    91,
+    98
+   ],
+   "excluded": {
+    "2022-01-17": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-02-21": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-05-30": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-06-20": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-09-05": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-11-24": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-11-25": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-01-16": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-02-20": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-04-07": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-05-29": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-06-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-07-03": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-09-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-11-23": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-11-24": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-01-15": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-02-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-05-27": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-06-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-07-03": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-09-02": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-11-28": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-11-29": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-12-24": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-01-09": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-01-20": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-02-17": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-04-07": [
+     "bad tick (large one-bar jump undone within 2 bars)"
+    ],
+    "2025-05-26": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-06-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-07-03": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-09-01": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-11-27": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-11-28": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ]
+   },
+   "excluded_ordinals": [
+    738172,
+    738207,
+    738305,
+    738326,
+    738340,
+    738403,
+    738483,
+    738484,
+    738536,
+    738571,
+    738617,
+    738669,
+    738690,
+    738704,
+    738705,
+    738767,
+    738847,
+    738848,
+    738900,
+    738935,
+    739033,
+    739056,
+    739070,
+    739071,
+    739131,
+    739218,
+    739219,
+    739244,
+    739260,
+    739271,
+    739299,
+    739348,
+    739397,
+    739421,
+    739435,
+    739436,
+    739495,
+    739582,
+    739583
+   ],
+   "bad_tick_days": 1,
+   "median_adr_points": 380.0
+  },
+  "MCL": {
+   "symbol": "MCL",
+   "research_days": 1033,
+   "holdout_days_not_read": 258,
+   "first_day": "2021-12-01",
+   "last_research_day": "2025-12-01",
+   "bars": 1379584,
+   "median_bars_per_day": 1358.0,
+   "median_rth_bars": 330.0,
+   "full_rth_bars": 330,
+   "days_full_rth": 0.9506292352371732,
+   "rth_first_bar_on_time": 1.0,
+   "rth_last_bar_on_time": 0.9961277831558567,
+   "min_price": 13.049999999999983,
+   "nonpositive_prices": 0,
+   "zero_volume_bars": 0,
+   "missing_calendar_days": [],
+   "rolls": [
+    {
+     "day": "2021-12-14",
+     "from": "MCLF2",
+     "to": "MCLG2"
+    },
+    {
+     "day": "2022-01-14",
+     "from": "MCLG2",
+     "to": "MCLH2"
+    },
+    {
+     "day": "2022-02-15",
+     "from": "MCLH2",
+     "to": "MCLJ2"
+    },
+    {
+     "day": "2022-03-16",
+     "from": "MCLJ2",
+     "to": "MCLK2"
+    },
+    {
+     "day": "2022-04-13",
+     "from": "MCLK2",
+     "to": "MCLM2"
+    },
+    {
+     "day": "2022-05-16",
+     "from": "MCLM2",
+     "to": "MCLN2"
+    },
+    {
+     "day": "2022-06-14",
+     "from": "MCLN2",
+     "to": "MCLQ2"
+    },
+    {
+     "day": "2022-07-14",
+     "from": "MCLQ2",
+     "to": "MCLU2"
+    },
+    {
+     "day": "2022-08-16",
+     "from": "MCLU2",
+     "to": "MCLV2"
+    },
+    {
+     "day": "2022-09-14",
+     "from": "MCLV2",
+     "to": "MCLX2"
+    },
+    {
+     "day": "2022-10-14",
+     "from": "MCLX2",
+     "to": "MCLZ2"
+    },
+    {
+     "day": "2022-11-15",
+     "from": "MCLZ2",
+     "to": "MCLF3"
+    },
+    {
+     "day": "2022-12-14",
+     "from": "MCLF3",
+     "to": "MCLG3"
+    },
+    {
+     "day": "2023-01-16",
+     "from": "MCLG3",
+     "to": "MCLH3"
+    },
+    {
+     "day": "2023-02-14",
+     "from": "MCLH3",
+     "to": "MCLJ3"
+    },
+    {
+     "day": "2023-03-15",
+     "from": "MCLJ3",
+     "to": "MCLK3"
+    },
+    {
+     "day": "2023-04-14",
+     "from": "MCLK3",
+     "to": "MCLM3"
+    },
+    {
+     "day": "2023-05-16",
+     "from": "MCLM3",
+     "to": "MCLN3"
+    },
+    {
+     "day": "2023-06-13",
+     "from": "MCLN3",
+     "to": "MCLQ3"
+    },
+    {
+     "day": "2023-07-14",
+     "from": "MCLQ3",
+     "to": "MCLU3"
+    },
+    {
+     "day": "2023-08-16",
+     "from": "MCLU3",
+     "to": "MCLV3"
+    },
+    {
+     "day": "2023-09-14",
+     "from": "MCLV3",
+     "to": "MCLX3"
+    },
+    {
+     "day": "2023-10-16",
+     "from": "MCLX3",
+     "to": "MCLZ3"
+    },
+    {
+     "day": "2023-11-14",
+     "from": "MCLZ3",
+     "to": "MCLF4"
+    },
+    {
+     "day": "2023-12-13",
+     "from": "MCLF4",
+     "to": "MCLG4"
+    },
+    {
+     "day": "2024-01-16",
+     "from": "MCLG4",
+     "to": "MCLH4"
+    },
+    {
+     "day": "2024-02-13",
+     "from": "MCLH4",
+     "to": "MCLJ4"
+    },
+    {
+     "day": "2024-03-14",
+     "from": "MCLJ4",
+     "to": "MCLK4"
+    },
+    {
+     "day": "2024-04-16",
+     "from": "MCLK4",
+     "to": "MCLM4"
+    },
+    {
+     "day": "2024-05-15",
+     "from": "MCLM4",
+     "to": "MCLN4"
+    },
+    {
+     "day": "2024-06-13",
+     "from": "MCLN4",
+     "to": "MCLQ4"
+    },
+    {
+     "day": "2024-07-16",
+     "from": "MCLQ4",
+     "to": "MCLU4"
+    },
+    {
+     "day": "2024-08-14",
+     "from": "MCLU4",
+     "to": "MCLV4"
+    },
+    {
+     "day": "2024-09-16",
+     "from": "MCLV4",
+     "to": "MCLX4"
+    },
+    {
+     "day": "2024-10-16",
+     "from": "MCLX4",
+     "to": "MCLZ4"
+    },
+    {
+     "day": "2024-11-14",
+     "from": "MCLZ4",
+     "to": "MCLF5"
+    },
+    {
+     "day": "2024-12-13",
+     "from": "MCLF5",
+     "to": "MCLG5"
+    },
+    {
+     "day": "2025-01-14",
+     "from": "MCLG5",
+     "to": "MCLH5"
+    },
+    {
+     "day": "2025-02-14",
+     "from": "MCLH5",
+     "to": "MCLJ5"
+    },
+    {
+     "day": "2025-03-14",
+     "from": "MCLJ5",
+     "to": "MCLK5"
+    },
+    {
+     "day": "2025-04-15",
+     "from": "MCLK5",
+     "to": "MCLM5"
+    },
+    {
+     "day": "2025-05-14",
+     "from": "MCLM5",
+     "to": "MCLN5"
+    },
+    {
+     "day": "2025-06-13",
+     "from": "MCLN5",
+     "to": "MCLQ5"
+    },
+    {
+     "day": "2025-07-16",
+     "from": "MCLQ5",
+     "to": "MCLU5"
+    },
+    {
+     "day": "2025-08-14",
+     "from": "MCLU5",
+     "to": "MCLV5"
+    },
+    {
+     "day": "2025-09-16",
+     "from": "MCLV5",
+     "to": "MCLX5"
+    },
+    {
+     "day": "2025-10-15",
+     "from": "MCLX5",
+     "to": "MCLZ5"
+    },
+    {
+     "day": "2025-11-14",
+     "from": "MCLZ5",
+     "to": "MCLF6"
+    }
+   ],
+   "n_rolls": 48,
+   "roll_spacing_days": [
+    28,
+    30,
+    34
+   ],
+   "excluded": {
+    "2025-04-07": [
+     "bad tick (large one-bar jump undone within 2 bars)"
+    ]
+   },
+   "excluded_ordinals": [
+    739348
+   ],
+   "bad_tick_days": 1,
+   "median_adr_points": 1.6499999999999915
+  },
+  "MNQ": {
+   "symbol": "MNQ",
+   "research_days": 1034,
+   "holdout_days_not_read": 259,
+   "first_day": "2021-12-01",
+   "last_research_day": "2025-12-01",
+   "bars": 1416775,
+   "median_bars_per_day": 1380.0,
+   "median_rth_bars": 390.0,
+   "full_rth_bars": 390,
+   "days_full_rth": 0.9632495164410058,
+   "rth_first_bar_on_time": 0.9980657640232108,
+   "rth_last_bar_on_time": 0.9632495164410058,
+   "min_price": 14093.0,
+   "nonpositive_prices": 0,
+   "zero_volume_bars": 0,
+   "missing_calendar_days": [],
+   "rolls": [
+    {
+     "day": "2021-12-13",
+     "from": "MNQZ1",
+     "to": "MNQH2"
+    },
+    {
+     "day": "2022-03-15",
+     "from": "MNQH2",
+     "to": "MNQM2"
+    },
+    {
+     "day": "2022-06-14",
+     "from": "MNQM2",
+     "to": "MNQU2"
+    },
+    {
+     "day": "2022-09-13",
+     "from": "MNQU2",
+     "to": "MNQZ2"
+    },
+    {
+     "day": "2022-12-13",
+     "from": "MNQZ2",
+     "to": "MNQH3"
+    },
+    {
+     "day": "2023-03-14",
+     "from": "MNQH3",
+     "to": "MNQM3"
+    },
+    {
+     "day": "2023-06-13",
+     "from": "MNQM3",
+     "to": "MNQU3"
+    },
+    {
+     "day": "2023-09-12",
+     "from": "MNQU3",
+     "to": "MNQZ3"
+    },
+    {
+     "day": "2023-12-12",
+     "from": "MNQZ3",
+     "to": "MNQH4"
+    },
+    {
+     "day": "2024-03-12",
+     "from": "MNQH4",
+     "to": "MNQM4"
+    },
+    {
+     "day": "2024-06-18",
+     "from": "MNQM4",
+     "to": "MNQU4"
+    },
+    {
+     "day": "2024-09-17",
+     "from": "MNQU4",
+     "to": "MNQZ4"
+    },
+    {
+     "day": "2024-12-17",
+     "from": "MNQZ4",
+     "to": "MNQH5"
+    },
+    {
+     "day": "2025-03-18",
+     "from": "MNQH5",
+     "to": "MNQM5"
+    },
+    {
+     "day": "2025-06-17",
+     "from": "MNQM5",
+     "to": "MNQU5"
+    },
+    {
+     "day": "2025-09-16",
+     "from": "MNQU5",
+     "to": "MNQZ5"
+    }
+   ],
+   "n_rolls": 16,
+   "roll_spacing_days": [
+    91,
+    91,
+    98
+   ],
+   "excluded": {
+    "2022-01-17": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-02-21": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-05-30": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-06-20": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-09-05": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-11-24": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2022-11-25": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-01-16": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-02-20": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-04-07": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-05-29": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-06-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-07-03": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-09-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-11-23": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2023-11-24": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-01-15": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-02-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-05-27": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-06-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-07-03": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-09-02": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-11-28": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-11-29": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2024-12-24": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-01-09": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-01-20": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-02-17": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-05-26": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-06-19": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-07-03": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-07-04": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-09-01": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-11-27": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ],
+    "2025-11-28": [
+     "fewer than 60% of regular-session bars (half day or outage)"
+    ]
+   },
+   "excluded_ordinals": [
+    738172,
+    738207,
+    738305,
+    738326,
+    738340,
+    738403,
+    738483,
+    738484,
+    738536,
+    738571,
+    738617,
+    738669,
+    738690,
+    738704,
+    738705,
+    738767,
+    738847,
+    738848,
+    738900,
+    738935,
+    739033,
+    739056,
+    739070,
+    739071,
+    739131,
+    739218,
+    739219,
+    739244,
+    739260,
+    739271,
+    739299,
+    739397,
+    739421,
+    739435,
+    739436,
+    739495,
+    739582,
+    739583
+   ],
+   "bad_tick_days": 0,
+   "median_adr_points": 237.125
+  }
+ },
+ "noise": {
+  "MES": {
+   "symbol": "MES",
+   "screen_days": 498,
+   "median_1min_range_usd": 12.5,
+   "p90_1min_range_usd": 25.0,
+   "median_adr_usd": 299.03125,
+   "round_turn_cost_usd": 4.0,
+   "stops": [
+    {
+     "stop_adr": 0.15,
+     "median_stop_usd": 45.0,
+     "p95_stop_usd": 70.0,
+     "stop_in_median_1min_ranges": 3.6,
+     "cost_share_of_stop": 0.08888888888888889,
+     "days_tradable_at_200": 1.0,
+     "median_contracts_at_200": 4.0,
+     "days_tradable_at_300": 1.0,
+     "median_contracts_at_300": 6.0,
+     "days_tradable_at_400": 1.0,
+     "median_contracts_at_400": 8.0
+    },
+    {
+     "stop_adr": 0.25,
+     "median_stop_usd": 75.0,
+     "p95_stop_usd": 117.5,
+     "stop_in_median_1min_ranges": 6.0,
+     "cost_share_of_stop": 0.05333333333333334,
+     "days_tradable_at_200": 1.0,
+     "median_contracts_at_200": 2.0,
+     "days_tradable_at_300": 1.0,
+     "median_contracts_at_300": 3.0,
+     "days_tradable_at_400": 1.0,
+     "median_contracts_at_400": 5.0
+    },
+    {
+     "stop_adr": 0.35,
+     "median_stop_usd": 105.0,
+     "p95_stop_usd": 165.0,
+     "stop_in_median_1min_ranges": 8.4,
+     "cost_share_of_stop": 0.0380952380952381,
+     "days_tradable_at_200": 1.0,
+     "median_contracts_at_200": 1.0,
+     "days_tradable_at_300": 1.0,
+     "median_contracts_at_300": 2.0,
+     "days_tradable_at_400": 1.0,
+     "median_contracts_at_400": 3.0
+    }
+   ],
+   "infeasible": false
+  },
+  "M2K": {
+   "symbol": "M2K",
+   "screen_days": 498,
+   "median_1min_range_usd": 6.5000000000009095,
+   "p90_1min_range_usd": 15.0,
+   "median_adr_usd": 177.67500000000018,
+   "round_turn_cost_usd": 2.5,
+   "stops": [
+    {
+     "stop_adr": 0.15,
+     "median_stop_usd": 26.5,
+     "p95_stop_usd": 43.0,
+     "stop_in_median_1min_ranges": 4.076923076922506,
+     "cost_share_of_stop": 0.09433962264150944,
+     "days_tradable_at_200": 1.0,
+     "median_contracts_at_200": 7.0,
+     "days_tradable_at_300": 1.0,
+     "median_contracts_at_300": 10.0,
+     "days_tradable_at_400": 1.0,
+     "median_contracts_at_400": 14.0
+    },
+    {
+     "stop_adr": 0.25,
+     "median_stop_usd": 44.5,
+     "p95_stop_usd": 71.82499999999999,
+     "stop_in_median_1min_ranges": 6.846153846152888,
+     "cost_share_of_stop": 0.056179775280898875,
+     "days_tradable_at_200": 1.0,
+     "median_contracts_at_200": 4.0,
+     "days_tradable_at_300": 1.0,
+     "median_contracts_at_300": 6.0,
+     "days_tradable_at_400": 1.0,
+     "median_contracts_at_400": 8.0
+    },
+    {
+     "stop_adr": 0.35,
+     "median_stop_usd": 62.0,
+     "p95_stop_usd": 100.5,
+     "stop_in_median_1min_ranges": 9.538461538460204,
+     "cost_share_of_stop": 0.04032258064516129,
+     "days_tradable_at_200": 1.0,
+     "median_contracts_at_200": 3.0,
+     "days_tradable_at_300": 1.0,
+     "median_contracts_at_300": 4.0,
+     "days_tradable_at_400": 1.0,
+     "median_contracts_at_400": 6.0
+    }
+   ],
+   "infeasible": false
+  },
+  "MYM": {
+   "symbol": "MYM",
+   "screen_days": 498,
+   "median_1min_range_usd": 8.0,
+   "p90_1min_range_usd": 17.5,
+   "median_adr_usd": 216.3,
+   "round_turn_cost_usd": 2.5,
+   "stops": [
+    {
+     "stop_adr": 0.15,
+     "median_stop_usd": 32.5,
+     "p95_stop_usd": 46.5,
+     "stop_in_median_1min_ranges": 4.0625,
+     "cost_share_of_stop": 0.07692307692307693,
+     "days_tradable_at_200": 1.0,
+     "median_contracts_at_200": 5.0,
+     "days_tradable_at_300": 1.0,
+     "median_contracts_at_300": 8.0,
+     "days_tradable_at_400": 1.0,
+     "median_contracts_at_400": 11.0
+    },
+    {
+     "stop_adr": 0.25,
+     "median_stop_usd": 54.0,
+     "p95_stop_usd": 77.32499999999999,
+     "stop_in_median_1min_ranges": 6.75,
+     "cost_share_of_stop": 0.046296296296296294,
+     "days_tradable_at_200": 1.0,
+     "median_contracts_at_200": 3.0,
+     "days_tradable_at_300": 1.0,
+     "median_contracts_at_300": 5.0,
+     "days_tradable_at_400": 1.0,
+     "median_contracts_at_400": 7.0
+    },
+    {
+     "stop_adr": 0.35,
+     "median_stop_usd": 75.75,
+     "p95_stop_usd": 108.0,
+     "stop_in_median_1min_ranges": 9.46875,
+     "cost_share_of_stop": 0.033003300330033,
+     "days_tradable_at_200": 1.0,
+     "median_contracts_at_200": 2.0,
+     "days_tradable_at_300": 1.0,
+     "median_contracts_at_300": 3.0,
+     "days_tradable_at_400": 1.0,
+     "median_contracts_at_400": 5.0
+    }
+   ],
+   "infeasible": false
+  },
+  "MCL": {
+   "symbol": "MCL",
+   "screen_days": 516,
+   "median_1min_range_usd": 9.999999999999432,
+   "p90_1min_range_usd": 21.999999999999886,
+   "median_adr_usd": 224.9750000000001,
+   "round_turn_cost_usd": 3.5,
+   "stops": [
+    {
+     "stop_adr": 0.15,
+     "median_stop_usd": 34.0,
+     "p95_stop_usd": 63.0,
+     "stop_in_median_1min_ranges": 3.400000000000193,
+     "cost_share_of_stop": 0.10294117647058823,
+     "days_tradable_at_200": 1.0,
+     "median_contracts_at_200": 5.0,
+     "days_tradable_at_300": 1.0,
+     "median_contracts_at_300": 8.0,
+     "days_tradable_at_400": 1.0,
+     "median_contracts_at_400": 10.0
+    },
+    {
+     "stop_adr": 0.25,
+     "median_stop_usd": 56.0,
+     "p95_stop_usd": 106.0,
+     "stop_in_median_1min_ranges": 5.6000000000003185,
+     "cost_share_of_stop": 0.0625,
+     "days_tradable_at_200": 1.0,
+     "median_contracts_at_200": 3.0,
+     "days_tradable_at_300": 1.0,
+     "median_contracts_at_300": 5.0,
+     "days_tradable_at_400": 1.0,
+     "median_contracts_at_400": 6.0
+    },
+    {
+     "stop_adr": 0.35,
+     "median_stop_usd": 79.0,
+     "p95_stop_usd": 148.0,
+     "stop_in_median_1min_ranges": 7.900000000000449,
+     "cost_share_of_stop": 0.04430379746835443,
+     "days_tradable_at_200": 1.0,
+     "median_contracts_at_200": 2.0,
+     "days_tradable_at_300": 1.0,
+     "median_contracts_at_300": 3.0,
+     "days_tradable_at_400": 1.0,
+     "median_contracts_at_400": 4.0
+    }
+   ],
+   "infeasible": false
+  },
+  "MNQ": {
+   "symbol": "MNQ",
+   "screen_days": 498,
+   "median_1min_range_usd": 20.0,
+   "p90_1min_range_usd": 43.0,
+   "median_adr_usd": 496.1375,
+   "round_turn_cost_usd": 2.5,
+   "stops": [
+    {
+     "stop_adr": 0.15,
+     "median_stop_usd": 74.5,
+     "p95_stop_usd": 123.5,
+     "stop_in_median_1min_ranges": 3.725,
+     "cost_share_of_stop": 0.03355704697986577,
+     "days_tradable_at_200": 1.0,
+     "median_contracts_at_200": 2.0,
+     "days_tradable_at_300": 1.0,
+     "median_contracts_at_300": 3.0,
+     "days_tradable_at_400": 1.0,
+     "median_contracts_at_400": 5.0
+    },
+    {
+     "stop_adr": 0.25,
+     "median_stop_usd": 124.0,
+     "p95_stop_usd": 205.5,
+     "stop_in_median_1min_ranges": 6.2,
+     "cost_share_of_stop": 0.020161290322580645,
+     "days_tradable_at_200": 0.9221311475409836,
+     "median_contracts_at_200": 1.0,
+     "days_tradable_at_300": 1.0,
+     "median_contracts_at_300": 2.0,
+     "days_tradable_at_400": 1.0,
+     "median_contracts_at_400": 3.0
+    },
+    {
+     "stop_adr": 0.35,
+     "median_stop_usd": 173.5,
+     "p95_stop_usd": 287.825,
+     "stop_in_median_1min_ranges": 8.675,
+     "cost_share_of_stop": 0.01440922190201729,
+     "days_tradable_at_200": 0.6782786885245902,
+     "median_contracts_at_200": 1.0,
+     "days_tradable_at_300": 0.9877049180327869,
+     "median_contracts_at_300": 1.0,
+     "days_tradable_at_400": 1.0,
+     "median_contracts_at_400": 2.0
+    }
+   ],
+   "infeasible": false
+  }
+ }
+}

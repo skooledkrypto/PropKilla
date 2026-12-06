@@ -67,10 +67,16 @@ def build_continuous(
         raise RollError("no data")
     df = df[~df["symbol"].str.contains("-", regex=False)].sort_index(kind="stable")  # drop calendar spreads
     df = df.assign(_day=cal.trading_day_ordinals(df.index))
-    ref_year = df.index[0].year
+    # One-digit contract years (MESZ6) are resolved against each contract's OWN last bar: a contract cannot
+    # expire before it stops trading. Resolving against the first year of the data put 2026 and 2027
+    # contracts in 2016 and 2017 on a 5-year download, and the series stopped rolling in December 2025.
+    last_ts = df.groupby("symbol").apply(lambda g: g.index.max())
 
     def key(sym):
-        _, y, m = parse_contract(sym, ref_year)
+        t = last_ts[sym]
+        _, y, m = parse_contract(sym, t.year)
+        while y * 12 + m < t.year * 12 + t.month - 1:      # expiry before its own last bar: wrong decade
+            y += 10
         return y * 12 + m
 
     symbols = sorted(df["symbol"].unique(), key=key)
