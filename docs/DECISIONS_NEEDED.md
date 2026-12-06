@@ -281,6 +281,28 @@ Connor was away and said: take the more conservative option, log it here, contin
 22. **The Stage A baseline is random direction at the setup's own entry times**, not random entry times. It isolates
     the direction call, which is what the setup claims to add.
 
+### Data (Part 3)
+23. **Bought all five markets at 5 years.** Fresh estimates came to $52.21 for what was not already owned, under the
+    $56 pre-approval, so the MCL 3-year fallback was not needed. Nothing was bought twice (the M2K month from
+    2026-12-02 was skipped).
+24. **Bad-day rules.** A research day is excluded if it has fewer than 60% of its regular-session bars, a hole of more
+    than 30 minutes inside the regular session, or a bad tick (a one-bar jump of more than half an average day's
+    range that is 80% undone within 2 bars). The thresholds were set before looking at any strategy result. Effects:
+    38 or 39 days per index micro (almost all exchange half days) and 1 for MCL. MCL's half days keep 73% of its
+    regular session, so they stay in.
+25. **2025-04-07 was excluded on M2K, MYM and MCL by the bad-tick rule, but it was a real news whipsaw, not bad
+    data.** The rule was applied as written rather than adjusted by hand. One day; it stays in for MES and MNQ.
+26. **Data checks ran on research days only.** Holdout bars were not checked for quality; that is deferred until
+    Connor opens the holdout. Two mechanical things did touch the whole files: building the roll-adjusted series,
+    and one summary line Claude printed after rebuilding it (bar count, last date and lowest adjusted price per
+    market). No strategy, return or signal was computed on holdout bars.
+27. **Roll bug fixed, series rebuilt from the stored contracts (no new download).** One-digit contract years were
+    resolved against the first year of the data, so on a 5-year file the series stopped rolling after the December
+    2025 contract. A regression test was added. The affected stretch was inside the holdout period.
+28. **Spend ledger repaired.** Claude ran a `git stash` while the download was still writing the ledger, which split
+    the purchase records across two copies. The ledger was rebuilt from both and checked: 6 one-minute purchases,
+    $52.92 spent in total, $9.07 of credits left. Connor should compare with the Databento portal.
+
 ## Previously failed (from the old bot; full evidence in `docs/PRIOR_BOT_REVIEW.md`)
 
 These are kept out of the first research run. `config/strategies.yaml` lists them under `previously_failed` and the

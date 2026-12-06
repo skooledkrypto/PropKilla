@@ -12,9 +12,9 @@ in `docs/DECISIONS_NEEDED.md` ("Made during unattended run 2026-12-05"), continu
 **Checkpoint (resume from the first line not done):**
 - Part 1 (decisions logged, FastPass profile, simulator, gates, tests): DONE
 - Part 2 (idea bank audit, mined ideas, pre-registration commit): DONE
-- Part 3 (data purchase, checks, MNQ noise check): not started
-- Part 4 (funnel stages A, B, C, V): not started
-- Part 5 (morning report): not started
+- Part 3 (data purchase 52.21 USD, checks, MNQ noise check: feasible): DONE
+- Part 4 Stage A: RUNNING (started 2026-12-05 night). Stages B, C, V: not started
+- Part 5 (morning report): generator written (research/overnight_report.py); report not written
 
 **How to resume:** `uv run python -m research.funnel --stage all` skips stages that already have a result file in
 `research/runs/2026-12-05/`. Never re-run a finished stage with different rules; gates and the trial budget are

@@ -254,7 +254,13 @@ def signal_day_frac(run: Run, sym: str, p: dict) -> float:
 def stage_a(run: Run) -> list[dict]:
     R, rows = run.rules, []
     run.ensure_cross()
+    partial = run.load("stage_A_partial") or {}      # per-market checkpoint: a restart never repeats a finished market
     for sym in run.cfg["instruments"]:
+        if sym in partial:
+            rows += partial[sym]
+            run.log(f"[{sym}] stage A: loaded from the checkpoint")
+            continue
+        n0 = len(rows)
         d = run.data(sym)
         bars, days = d["screen"], d["screen_days"]
         mid = days[len(days) // 2]
@@ -304,6 +310,8 @@ def stage_a(run: Run) -> list[dict]:
         run.log(f"[{sym}] stage A: {len(specs)} setups tested, {len(all_specs) - len(specs)} dropped by the activity "
                 f"pre-check ({run.trials} trials used)")
         run.save("sharpes", run.sharpes)
+        partial[sym] = rows[n0:]
+        run.save("stage_A_partial", partial)
 
     # ---- selection (pre-registered)
     tested = [r for r in rows if not r["precheck_dropped"]]
