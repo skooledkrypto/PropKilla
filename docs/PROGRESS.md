@@ -2,23 +2,35 @@
 
 If a session restarts: read this file, then `docs/RESEARCH_REPORT_2026-12-02.md`.
 
-## Recap for the next session (session 5: unattended run of 2026-12-05, IN PROGRESS)
+## Recap for the next session (written 2026-12-06, end of session 5: unattended run)
 
-**The halt of 2026-12-02 is LIFTED (Connor, 2026-12-05). The real-data lock is true.** Connor ordered one
-unattended run: FastPass 50K EOD only, 5 markets (MES, M2K, MYM, MCL, MNQ), full funnel, morning report in
-`docs/RESEARCH_REPORT_2026-12-06.md`. He answers no questions during the run: take the conservative option, log it
-in `docs/DECISIONS_NEEDED.md` ("Made during unattended run 2026-12-05"), continue.
+If a session restarts: read this recap, then `docs/RESEARCH_REPORT_2026-12-06.md`.
 
-**Checkpoint (resume from the first line not done):**
-- Part 1 (decisions logged, FastPass profile, simulator, gates, tests): DONE
-- Part 2 (idea bank audit, mined ideas, pre-registration commit): DONE
-- Part 3 (data purchase 52.21 USD, checks, MNQ noise check: feasible): DONE
-- Part 4 Stage A: RUNNING (started 2026-12-05 night). Stages B, C, V: not started
-- Part 5 (morning report): generator written (research/overnight_report.py); report not written
+**Where things stand:** Connor lifted the halt on 2026-12-05 and ordered one unattended run on TradeDay FastPass
+50K End of Day. It is finished. **Nothing passed.** The real-data lock is true. The holdout has never been opened.
 
-**How to resume:** `uv run python -m research.funnel --stage all` skips stages that already have a result file in
-`research/runs/2026-12-05/`. Never re-run a finished stage with different rules; gates and the trial budget are
-fixed. The holdout is never loaded.
+| Part | Status | Where |
+|---|---|---|
+| 1. Decisions logged; FastPass profile from Connor's numbers; close-only drawdown; risk sizing; speed, activity and recency gates | Done | `CLAUDE.md`, `config/firms/tradeday_fastpass_50k_eod.yaml`, `config/thresholds.yaml`, `sim/prop_sim.py` |
+| 2. Idea bank audit, mined ideas, pre-registration | Done, committed before any real-data result | `research/IDEA_BANK.md` |
+| 3. Data: 5 years of 1-minute bars for MES, M2K, MYM, MCL, MNQ ($52.21); checks; MNQ noise check (feasible) | Done | `docs/DATA_SPEND.md`, `docs/DATA_CHECKS_2026-12-05.md` |
+| 4. Funnel on real data, stages A, B, C and validation | Done: 171 variants run, 2 advanced from A, 1 reached validation, 0 winners | `research/runs/2026-12-05/` |
+| 5. Morning report | Done | `docs/RESEARCH_REPORT_2026-12-06.md` |
+
+**Numbers to remember:** 323 lifetime trials used on this dataset (`research/trial_ledger_real.json`, never reset;
+677 of this run's budget unused). $52.92 of Databento credits spent in total, $9.07 left (expire about 2027-01-13).
+0 Python tests pass.
+
+**Waiting on Connor:**
+1. Read the report. Sections 8 (what Claude decided without him) and 9 (housekeeping) need him.
+2. Choose a next step (report section 10): ask TradeDay the two rule questions; run the deferred and new idea
+   families with the trials left; reconsider the 21-day speed gate; or stop.
+3. Housekeeping: rotate the old Tradovate secret; fix line 1 of `.env` (a text line with no `=`); compare the
+   ledger with the Databento portal; back the repo up to a private GitHub repo (steps in the report) and copy
+   `data/store/` somewhere safe.
+
+**Do not** add ideas to the menu and re-run without Connor: the menu was pre-registered and run once. Do not open
+the holdout: no finalist qualifies.
 
 ## Benchmark (2026-12-01, end of session 3, commit `f2f1f4f`)
 
@@ -50,6 +62,7 @@ and no `.env` are out of date: see the recap and benchmark above.
 | 2 | 2026-12-01 | Connor: strategy first, TradeDay automation confirmed, firm questions deferred. Built strict/generous readings of four unknown TradeDay rules (config, simulator, report, flag). Fixed a simulator bug: an account that reached the target before the minimum trading days stopped one day short and timed out, which understated pass rates on any plan with a minimum-days rule. Added a real-data research lock and a 1/3/5-year Databento cost estimate. 114 Python tests pass. Full synthetic run: 92 s, 0 of 90 rows meet the gates under either reading. |
 | 3 | 2026-12-01 | Committed session 2. Databento key verified; spend guard built; M2K one-month test download ($0.12) found and fixed a roll bug (tail of every download switched to the thin back month; thin serial months now skipped). Cost estimates for 1/3/5 years. Old bot NinjaKing reviewed: no evaluation passed, backtests had look-ahead and no costs, execution bridge failed repeatedly; one secret found in its git history (names only in the review). Connor's message left gates, EV gate, flat-by times and the spend cap blank, so those were not logged as decided. |
 | 4 | 2026-12-02 | Overnight run instruction (FastPass 50K EOD only). Official FastPass rules fetched and profiled; simulator now models the 5 x $150 payout rule, cycle consistency, payout cap and reserve. Feasibility screen on real daily bars ($0.60): 4 of 40 products pass at 1 contract. Idea bank pre-registered (19 setups, 17 filter states, 16 exits, 1,000-trial budget). Staged-composition funnel built and run end to end on synthetic data (no-edge: 0 of 68 setups advance; planted edge: found, and still refused as a winner on fewer than 200 out-of-sample trades). Real-data research did not start: budget, years and split were blank and the lock is Connor's. |
+| 5 | 2026-12-05/06 | Unattended run ordered by Connor (halt lifted). FastPass 50K EOD profile rebuilt from his numbers: close-only drawdown with an information column for intraday dips, risk-based sizing ($200/$300/$400), funded size scaling, 21-day speed gate, activity floor, recency gate. Idea bank audited and pre-registered (26 setups, 46 variants, 21 filter states, 18 exits). Bought 5 years of 1-minute data for 5 markets ($52.21). Found and fixed a roll bug (series stopped rolling after December 2025). Funnel on real data: 171 variants, 2 beat random direction, 1 reached validation and lost money out of sample. Nothing passed. 323 trials used. Holdout not opened. |
 
 ## Final summary (autonomous build session, 2026-12-01)
 

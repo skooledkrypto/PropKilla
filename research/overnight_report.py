@@ -156,7 +156,7 @@ def build(config_path: str, blocked: str | None = None) -> str:
     L += ["## 2. Data bought, cost, data issues, MNQ noise check", ""]
     L += _spend_lines() + ["", "Every purchase is listed in `docs/DATA_SPEND.md`. Full data checks: `docs/DATA_CHECKS_2026-12-05.md`.", ""]
     if dc:
-        L += ["| Market | Research days | Screening | Validation | Excluded bad days | Holdout (locked, not read) | Rolls | Bad-tick days |",
+        L += ["| Market | Research days | Screening | Validation | Excluded bad days | Holdout (locked, not read) | Rolls in the research days | Bad-tick days |",
               "|---|---|---|---|---|---|---|---|"]
         for s, r in dc["checks"].items():
             m = (meta or {}).get("instruments", {}).get(s, {})
@@ -302,7 +302,7 @@ def build(config_path: str, blocked: str | None = None) -> str:
               f"- **Deflated Sharpe:** {num(v['dsr'].get('dsr'))} with {v['dsr'].get('n_trials')} lifetime trials. **PBO:** {num(v['pbo'].get('pbo'))}.",
               f"- **Look-ahead check (bars and breadth inputs):** {'passed' if v['lookahead_ok'] else 'FAILED'}."]
         if v.get("eval_size_only"):
-            X += ["- **FLAG: works only at evaluation size.** At the funded size limits it loses money or rarely reaches a payout."]
+            X += ["- **FLAG: does not work at the funded size limits** (it loses money there or rarely reaches a payout)."]
         if v["generous_only"]:
             X += ["- **FLAG: passes only if the drawdown floor locks at the starting balance.**"]
         X += ["", "| Gate (strict reading) | Met? |", "|---|---|"]

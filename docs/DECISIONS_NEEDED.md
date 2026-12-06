@@ -303,6 +303,16 @@ Connor was away and said: take the more conservative option, log it here, contin
     the purchase records across two copies. The ledger was rebuilt from both and checked: 6 one-minute purchases,
     $52.92 spent in total, $9.07 of credits left. Connor should compare with the Databento portal.
 
+### Research and report (Parts 4 and 5)
+29. **No LuxAlgo cross-check was run**, because no strategy met the gates. Running it needs `pnpm install` in the
+    reference repo (third-party packages from the internet), which was not worth doing for a strategy that lost
+    money out of sample.
+30. **Stage A was restarted once** to run it detached with a per-market checkpoint (the first launch would have
+    been cut off by a 10-minute limit). Trials are recorded by content, so nothing was counted twice and no rule
+    changed between the two launches.
+31. **Nothing was done with the 677 unused trials.** The pre-registered menu was run once, as registered. Adding
+    ideas after seeing results would have broken the pre-registration, so the deferred list waits for Connor.
+
 ## Previously failed (from the old bot; full evidence in `docs/PRIOR_BOT_REVIEW.md`)
 
 These are kept out of the first research run. `config/strategies.yaml` lists them under `previously_failed` and the

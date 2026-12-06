@@ -141,6 +141,7 @@ Clone references into `reference/` (shallow, `--depth 1`). Read them for pattern
 | 2026-12-05 | Split: last 20% of days locked holdout; the rest 50/50 screening then walk-forward validation | Connor |
 | 2026-12-05 | Trial budget stays 1,000 across all 5 markets (sizing variants count). The trial count is cumulative across all sessions on this dataset and never reset; the Deflated Sharpe uses the lifetime total (`research/trial_ledger_real.json`) | Connor |
 | 2026-12-05 | Choices Claude made during the unattended run are listed in `docs/DECISIONS_NEEDED.md` under "Made during unattended run 2026-12-05". They are Claude's conservative picks, not Connor's decisions, and Connor can overturn any of them | Connor's instruction: take the conservative option, log it, continue |
+| 2026-12-06 | Result of the unattended run (not a decision): nothing passed. 171 setup variants on 5 markets, 2 beat random direction, 1 reached validation and lost money out of sample. 323 lifetime trials used; holdout not opened; $52.21 spent on data, $9.07 of credits left. Report: `docs/RESEARCH_REPORT_2026-12-06.md` | Claude's note |
 
 ## Safety rules for Claude
 - Never place orders. Connor enables strategies himself.
