@@ -19,7 +19,7 @@ If a session restarts: read this recap, then `docs/RESEARCH_REPORT_2026-12-06.md
 
 **Numbers to remember:** 323 lifetime trials used on this dataset (`research/trial_ledger_real.json`, never reset;
 677 of this run's budget unused). $52.92 of Databento credits spent in total, $9.07 left (expire about 2027-01-13).
-0 Python tests pass.
+160 Python tests pass.
 
 **Waiting on Connor:**
 1. Read the report. Sections 8 (what Claude decided without him) and 9 (housekeeping) need him.
