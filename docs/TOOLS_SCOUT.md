@@ -4,6 +4,13 @@ Checked 2026-12-06 from public pages only. Nothing was installed, cloned or run.
 recommendations for Connor, not decisions. "Trial cost" means how many strategy variants the tool would
 effectively test against the lifetime budget (1,000 total, 570 used, 430 left).
 
+**Update at the end of Round 3 (same day):** the numbers in this file are from the start of Round 3. After Round
+3 the lifetime count is 718 trials (282 left), three rounds have found no edge in 510 setup-market tests, and
+$3.68 of Databento credits remain. No verdict changes; the trial arguments get stronger. The expected-best
+table below was checked against the project's own function (`validation.stats.expected_max_sharpe`): 3.09 at
+570 trials, 3.16 at 718, 3.26 at 1,000, 4.03 at 20,000, 4.87 at 1,000,000. Drafted by a research sub-agent from
+public pages and reviewed by Claude; the "not verified" list at the end still stands.
+
 ## Summary
 
 | Tool | Verdict | Money cost | Trial cost | Main risk |

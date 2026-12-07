@@ -1,0 +1,106 @@
+{
+ "symbol": "M2K",
+ "schema": "tbbo",
+ "contract": "M2K.v.0",
+ "window": [
+  "2025-08-01",
+  "2025-11-01"
+ ],
+ "ticks": 2582449,
+ "tick_days": 66,
+ "rth_days": 66,
+ "frequency_days": 61,
+ "first_frequency_day": "2025-08-08",
+ "side_share": {
+  "A": 0.5043638809517632,
+  "B": 0.4956190809576491,
+  "N": 1.703809058765536e-05
+ },
+ "aggressor_orders": 2355792,
+ "prints_per_order": 1.096212653748718,
+ "order_size_quantiles": {
+  "0.5": 1.0,
+  "0.9": 3.0,
+  "0.99": 10.0,
+  "0.999": 39.0
+ },
+ "large_threshold_range": [
+  10.0,
+  13.0
+ ],
+ "receive_lag_seconds": {
+  "median": 0.000274455,
+  "p99": 0.00914791304,
+  "max": 1.733414823
+ },
+ "late_prints": 53,
+ "late_share": 2.0523154571493957e-05,
+ "bad_quotes_share": 0.0006838469994954188,
+ "price_vs_quote_agrees_with_side": 0.999951982744767,
+ "volume_check": {
+  "bars": 86847,
+  "bars_equal_volume": 0.9851923497645284,
+  "tick_volume": 4236809.0,
+  "bar_volume": 4261924.0,
+  "days": 66,
+  "days_within_10pct": 65,
+  "mismatch_days": [
+   739510
+  ]
+ },
+ "rth_minute_summary": {
+  "bars": 25543,
+  "volume_mean": 123.46384528050739,
+  "trades_mean": 75.39020475276983,
+  "abs_delta_mean": 28.361977841287242,
+  "abs_delta_ratio_median": 0.2222222222222222,
+  "bars_with_large_trade": 0.36060760286575577,
+  "spread_ticks_mean": 1.2131540798491973,
+  "top_size_median": 3.0,
+  "abs_book_imb_mean": 0.0903151608924491,
+  "bars_without_ticks": 0.0003523470226676585
+ },
+ "session_cum_delta_abs_at_close_median": 1162.5,
+ "signal_frequency": {
+  "delta_divergence": {
+   "signal_bars_per_day": 2.0,
+   "days_with_signal": 0.7868852459016393,
+   "trades_per_day_cap3": 1.639344262295082,
+   "trades_per_day_cap1": 0.7868852459016393,
+   "long_share": 0.375
+  },
+  "absorption": {
+   "signal_bars_per_day": 0.39344262295081966,
+   "days_with_signal": 0.2786885245901639,
+   "trades_per_day_cap3": 0.39344262295081966,
+   "trades_per_day_cap1": 0.2786885245901639,
+   "long_share": 0.5395590142671854
+  },
+  "level_imbalance": {
+   "signal_bars_per_day": 1.8360655737704918,
+   "days_with_signal": 0.36065573770491804,
+   "trades_per_day_cap3": 0.8524590163934426,
+   "trades_per_day_cap1": 0.36065573770491804,
+   "long_share": 0.4406779661016949
+  },
+  "flow_breakout": {
+   "signal_bars_per_day": 9.524590163934427,
+   "days_with_signal": 1.0,
+   "trades_per_day_cap3": 2.9672131147540983,
+   "trades_per_day_cap1": 1.0,
+   "long_share": 0.5129087779690189
+  },
+  "book_pressure": {
+   "signal_bars_per_day": 2.442622950819672,
+   "days_with_signal": 0.7704918032786885,
+   "trades_per_day_cap3": 1.8032786885245902,
+   "trades_per_day_cap1": 0.7704918032786885,
+   "long_share": 0.40131578947368424
+  }
+ },
+ "degraded_days_reported_by_databento": [
+  "2025-09-17",
+  "2025-09-24"
+ ],
+ "note": "Frequency only. No trade was simulated and no forward price was read. Not a strategy result."
+}

@@ -426,6 +426,45 @@ any of them.
 71. **Stage A fixed exits:** as registered in Rounds 1 and 2 for the old candidates; stop 0.50 ADR with an equal
     target for the two open-entry ideas (`streak_rev`, `d_a12`).
 
+### Track A: research
+72. **Nothing was added after Stage A.** One candidate advanced; 148 of the 250 trials were used. The other 102 were
+    not spent on new ideas or on the near-misses (four candidates had lift between 1.4 and 1.8 standard errors).
+73. **No book was built.** The one component that reached validation failed 4 of its 8 gates. A book from rejects
+    was not built, not even as an illustration.
+74. **An information column was added to component validation:** the Deflated Sharpe with the textbook no-skill
+    spread of trial Sharpes. It is never a gate. Added before the real run.
+75. **No removal tests for components.** A component has no filters, and the exit menu already contains the
+    hold-to-close exits that a "target removed" test would run.
+
+### Track B: order flow
+76. **Pilot market: M2K, not MNQ.** Connor's example was 1 to 2 months of MNQ. That costs 1 to 7 for 
+    (5 to 0 for );  buys about one week. Three months of M2K  cost .39: 66 trading days with
+    quotes, which serves the two stated purposes (prove the pipeline, estimate signal frequency) far better per
+    dollar. Connor may have wanted MNQ regardless; the price table lets him decide.
+77. **Schema: ** (every trade plus the best bid and ask before it), so book imbalance and microprice could be
+    built and tested. 67% dearer than .
+78. **Pilot window 2025-08-01 to 2025-10-31:** the most recent three full months before the holdout (which starts
+    2025-12-02). No holdout-period data was bought or read.
+79. **Spent .39 of the  allowed.** .68 of credits remain. The pilot was above the  ask-first limit; the
+    instruction pre-approved up to . A hard  cap on all tick purchases was added to the loader.
+80. **Symbology: the lead-month continuous contract ()**, not the parent symbol (cheaper, no spreads).
+81. **Causality rule for ticks:** a print belongs to the bar in which it was received, not the bar of its exchange
+    timestamp (53 of 2.58 million prints differ).
+82. **Large trade = an aggressor order at or above the 99th percentile of order sizes over the previous 5 sessions**
+    (at least 5 contracts), with prints of one timestamp and side merged into one order.
+83. **Signal frequencies were counted without reading any price outcome.** No backtest touched the pilot.
+84. **Extra free estimates were fetched** beyond the four schemas asked for: the pre-holdout research window, and
+    the full-size contracts (RTY, YM, CL, ES, NQ). No cost.
+85. **The draft order-flow idea bank is a draft:** 7 setups, 15 variants, 135 trials for M2K, MYM and MCL (225 with
+    the full-size "leader" variant). Not registered, not run.
+
+### Tools scout and references
+86. **Sub-agents were used for read-only research** (tools scout; order-flow references and cloning three public
+    repos into ). They made no purchases and no Databento calls. Their text was reviewed, not
+    re-verified line by line.
+87. **Repos cloned into :** greysun/Orderflow (MIT), nkaz001/hftbacktest (MIT),
+    databento/databento-python (Apache-2.0). Licences are recorded in . No code copied.
+
 ## Previously failed (from the old bot; full evidence in `docs/PRIOR_BOT_REVIEW.md`)
 
 These are kept out of the first research run. `config/strategies.yaml` lists them under `previously_failed` and the

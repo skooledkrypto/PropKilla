@@ -153,3 +153,43 @@ Ordered by how much they matter.
   beyond the 8 registered configurations, so better settings may exist; searching for them would cost trials.
 - **Trial caps allow one full run per family (two for cross-market and ML).** A second survivor in a family is
   reported as "passed Stage A, not started" and is not tested further in this round.
+
+
+## Added in the Round 3 unattended run (2026-12-06)
+
+- **A book's overlapping trades are merged with their worst excursions added.** The simulator has no per-minute
+  equity path for each trade, so trades open at the same time are treated as if all were at their worst point
+  together. This overstates the drawdown risk of a book. No book was built in Round 3, so no result depends on it.
+- **The Deflated Sharpe bar is very high and partly a cost artefact.** The benchmark is the best Sharpe expected
+  from 718 no-skill trials, scaled by the spread of trial Sharpes. That spread (0.079 per day) is wide because many
+  high-frequency trials lose heavily to costs. The resulting bar is a daily Sharpe of 0.25 (about 4.0 a year). With
+  the textbook no-skill spread it would be about 0.14 a day (2.3 a year). The gate was not changed; the alternative
+  is reported as an information column. Which spread to use is Connor's decision (report, section 6).
+- **Long-only ideas cannot be tested by the Time Machine baseline.** Random direction with the same share of longs
+  is identical to a long-only rule, so the lift is always zero. The turn-of-the-month idea was dropped for this
+  reason. A second baseline (same trade on all other days) would be needed.
+- **Low-frequency components have few trades.** Fourteen of the 138 Stage A tests had fewer than 80 screening
+  trades and could not be judged at all.
+- **EIA setup:** standard Wednesdays only, release time assumed 09:30 CT; 39 holiday-moved weeks left out.
+- **Order-flow pilot is one market for three months** (M2K, 2025-08-01 to 2025-10-31). MNQ, the market Connor
+  named, costs about 1 a month for , over the  cap. Frequencies measured on M2K may not carry to other
+  markets.
+- **Databento marked 2025-09-17 and 2025-09-24 as degraded quality** in the pilot. They were kept; the pilot draws
+  no conclusions.
+- **Tick volume and bar volume disagree on one pilot day (2025-09-16)** and on 1.5% of bars: the bars roll on our
+  own volume rule, the ticks on Databento's  rule (the previous day's volume), one day apart at the September
+  roll. A real order-flow round should build bars and ticks from the same contract series.
+- **Top-of-book features are sampled only at trade times** ( gives the quote just before each trade), not
+  continuously.  would fix that at 2 to 4 times the cost.
+- **M2K top of book is thin:** median 3 contracts at the best bid or ask at trade times, mean spread 1.2 ticks.
+  The cost model (1 tick of slippage per side at any size) is optimistic for orders of 10 or more M2K contracts.
+  The same check has not been done for the other markets (no tick data).
+- **"Same exchange timestamp and side = one aggressor order"** is a heuristic for large-trade detection; Databento
+  documents it in an equities example, not for CME.
+- **NinjaTrader order-flow features have not been built or run.** The feasibility note is from documentation. Trade
+  counts, large-trade grouping and book sizes may differ from the research numbers; a parity check is required.
+- **Sub-agent research:**  and the Round 3 section of  were drafted
+  by research sub-agents from public pages. Their own "not verified" lists stand.
+- **python-dotenv warns "could not parse statement starting at line 1"** on every Databento call: line 1 of 
+  is still a text line with no  (Round 1 housekeeping, Connor). The key is read correctly.
+
