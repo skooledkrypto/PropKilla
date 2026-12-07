@@ -196,3 +196,11 @@ Ordered by how much they matter.
   commands (all failed with "command not found"; two Markdown files were opened as scripts and stopped at their
   first lines). Nothing was changed or sent anywhere; the damaged text was rewritten. Long text is now written
   with the file tools only.
+
+## Added in Round 4 (2026-12-07)
+
+- **FRED timed out** (two attempts, 30 and 90 seconds) when the 10-year yield was requested. The Treasury's own yearly files were used instead (`data/external.py`). Skipped, not retried.
+- **Two-leg pairs are approximations.** Stops are checked at bar opens and closes and filled at the stop level; the "+$1 commission" stress adds $1 per pair unit, not per contract; the book (Stage K) cannot hold a pair and stops with an error if one ever survives. None of this mattered in Round 4: every pair lost before costs.
+- **Overnight and Sunday-evening trades use the daytime 1-tick slippage.** Optimistic. Relevant to the Sunday-gap near-miss, which failed anyway.
+- **The outside daily files are not versioned.** They were downloaded on 2026-12-07 into `data/store/external/` (gitignored). A later download can differ if the source revises a value.
+

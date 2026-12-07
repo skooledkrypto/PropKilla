@@ -1,0 +1,71 @@
+{
+ "trials_used": 80,
+ "lifetime_trials": 798,
+ "trial_budget": 142,
+ "stage_caps": {
+  "A": 70,
+  "C": 60,
+  "K": 12
+ },
+ "stage_trials": {
+  "A": {
+   "A": 70
+  },
+  "C": {
+   "C": 10
+  }
+ },
+ "source": "databento",
+ "finished": "2026-12-07T12:11:48",
+ "trial_sharpe_std": 0.08111117280768086,
+ "instruments": {
+  "MES": {
+   "screen_days": 498,
+   "valid_days": 498,
+   "excluded_days": 38,
+   "holdout_days": 259
+  },
+  "M2K": {
+   "screen_days": 498,
+   "valid_days": 497,
+   "excluded_days": 39,
+   "holdout_days": 259
+  },
+  "MYM": {
+   "screen_days": 498,
+   "valid_days": 497,
+   "excluded_days": 39,
+   "holdout_days": 259
+  },
+  "MCL": {
+   "screen_days": 516,
+   "valid_days": 516,
+   "excluded_days": 1,
+   "holdout_days": 258
+  },
+  "MNQ": {
+   "screen_days": 498,
+   "valid_days": 498,
+   "excluded_days": 38,
+   "holdout_days": 259
+  },
+  "MNQ_MES": {
+   "screen_days": 498,
+   "valid_days": 498,
+   "excluded_days": 0,
+   "holdout_days": 259
+  },
+  "MYM_MES": {
+   "screen_days": 498,
+   "valid_days": 497,
+   "excluded_days": 0,
+   "holdout_days": 259
+  },
+  "M2K_MES": {
+   "screen_days": 498,
+   "valid_days": 497,
+   "excluded_days": 0,
+   "holdout_days": 259
+  }
+ }
+}

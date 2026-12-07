@@ -1,8 +1,37 @@
 # PROGRESS
 
-If a session restarts: read this file, then `docs/RESEARCH_REPORT_ROUND3_2026-12-06.md`.
+If a session restarts: read this file, then `docs/RESEARCH_REPORT_ROUND4_2026-12-07.md`.
 
-## Recap for the next session (written 2026-12-06, end of session 7: Round 3 unattended run)
+## Recap for the next session (written 2026-12-07, end of session 8: Round 4)
+
+If a session restarts: read this recap, then `docs/RESEARCH_REPORT_ROUND4_2026-12-07.md`.
+
+**Where things stand:** on 2026-12-07 Connor said "Exhaust all free strategy options before giving up." Claude
+ran Round 4: 70 pre-registered tests of ideas the earlier rounds could not test (overnight drift, turn of the
+month, expiry week, daily trend sign, free VIX and Treasury-yield data, the Sunday-reopen gap, two-leg index
+pairs). **Nothing passed. No component survived, so no book was built.** The holdout has never been opened.
+
+- 1 of 70 advanced (MYM, follow the Sunday-reopen gap); it failed 6 of 8 component gates on validation data.
+- Four rounds in total: 580 setup-market tests, 7 with lift of 2 standard errors (chance predicts about 13), none
+  held up on validation data.
+- Claude's judgement: the free strategy options on this data are exhausted.
+
+**Numbers to remember:** 798 lifetime trials used (202 left of 1,000). $3.68 of Databento credits left (expire
+about 2027-01-13); $58.31 spent on data in total; no evaluation bought. 239 Python tests pass.
+
+**Waiting on Connor:**
+1. Read the Round 4 report (short). Section 5 lists what is left.
+2. Choose: stop (Claude's recommendation), or one capped attempt with order-flow data (about $150 for 2 years of
+   `tbbo` on M2K, MYM and MCL; 135 of the 202 remaining trials; NinjaTrader parity check first).
+3. Items 88 to 98 in `docs/DECISIONS_NEEDED.md` are Claude's readings of the one-line instruction; correct any.
+4. Still open from before: the Deflated Sharpe method question, the M2K slippage model, and the Round 1
+   housekeeping (rotate the old Tradovate secret, fix line 1 of `.env`, compare the ledger with the Databento
+   portal, back up the repo).
+
+**Do not** re-tune any near-miss (noise-area breakout, `yld_shock`, `d_trend`, `wk_gap_go`), run the draft
+order-flow idea bank, buy data, or open the holdout without Connor.
+
+## Earlier recap (end of session 7: Round 3 unattended run)
 
 If a session restarts: read this recap, then `docs/RESEARCH_REPORT_ROUND3_2026-12-06.md`.
 
@@ -128,6 +157,7 @@ and no `.env` are out of date: see the recap and benchmark above.
 | 5 | 2026-12-05/06 | Unattended run ordered by Connor (halt lifted). FastPass 50K EOD profile rebuilt from his numbers: close-only drawdown with an information column for intraday dips, risk-based sizing ($200/$300/$400), funded size scaling, 21-day speed gate, activity floor, recency gate. Idea bank audited and pre-registered (26 setups, 46 variants, 21 filter states, 18 exits). Bought 5 years of 1-minute data for 5 markets ($52.21). Found and fixed a roll bug (series stopped rolling after December 2025). Funnel on real data: 171 variants, 2 beat random direction, 1 reached validation and lost money out of sample. Nothing passed. 323 trials used. Holdout not opened. |
 | 6 | 2026-12-06 | Round 2 unattended run. Intraday dip to the floor made a hard fail; 39-day speed gate; 1 trade/day activity gate. Funnel made menu-driven with per-family trial caps. 21 new setups pre-registered (cross-market, cross-sectional, sessions, noise area, regime switch, periodicity, ML walk-forward, Kronos). 201 tests on real data: 3 with lift of 2 standard errors, 2 advanced, 1 reached validation and failed 4 gates and the stress test. Nothing passed. 247 trials used (570 lifetime). Holdout not opened. |
 | 7 | 2026-12-06 | Round 3 unattended run. Track A: activity gate moved to the book; 138 pre-registered tests of low-frequency setups (105 never-run candidates from Rounds 1 and 2, 33 new); 1 advanced, 0 survived validation, no book built; book simulator written and tested. Track B: free cost estimates for 4 tick schemas; pilot of 3 months of M2K tbbo for $5.39; order-flow pipeline with a look-ahead test; draft order-flow idea bank (not run); NinjaScript feasibility note. Tools scout: nothing to use now. 148 trials used (718 lifetime). Holdout not opened. |
+| 8 | 2026-12-07 | Round 4 ("exhaust all free strategy options"). 70 pre-registered tests of ideas not testable before: timing baselines for long-only rules, free VIX and Treasury-yield data, clock exits, two-leg pairs. 1 advanced (MYM Sunday-gap follow), 0 survived validation, no book. 80 trials used (798 lifetime). Nothing spent. Holdout not opened. |
 
 ## Final summary (autonomous build session, 2026-12-01)
 

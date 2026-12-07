@@ -1,0 +1,6 @@
+{
+ "possible": false,
+ "reason": "no component met every component gate, so no book was built (a book is never built from rejected components)",
+ "components": [],
+ "winner": false
+}

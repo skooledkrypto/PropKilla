@@ -1,0 +1,28 @@
+warning: in the working copy of 'research/IDEA_BANK_ROUND4.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'research/round4_run.py', LF will be replaced by CRLF the next time Git touches it
+37acf71 Round 4 pre-registration: the last free ideas (70 tests), fixed before any result
+exit 0
+[MES] 1293 days: 498 screening, 498 validation, 38 excluded, 259 holdout (locked, not loaded)
+[MNQ] 1293 days: 498 screening, 498 validation, 38 excluded, 259 holdout (locked, not loaded)
+[MYM] 1293 days: 498 screening, 497 validation, 39 excluded, 259 holdout (locked, not loaded)
+[M2K] 1293 days: 498 screening, 497 validation, 39 excluded, 259 holdout (locked, not loaded)
+[MCL] 1291 days: 516 screening, 516 validation, 1 excluded, 258 holdout (locked, not loaded)
+[MES] stage A: 15 tests (15 trials used)
+[M2K] stage A: 15 tests (30 trials used)
+[MYM] stage A: 15 tests (45 trials used)
+[MCL] stage A: 4 tests (49 trials used)
+[MNQ] stage A: 15 tests (64 trials used)
+[MNQ_MES] pair of 2 MNQ against 3 MES: 498 screening days, 498 validation days
+[MNQ_MES] stage A: 2 tests (66 trials used)
+[MYM_MES] pair of 3 MYM against 2 MES: 498 screening days, 497 validation days
+[MYM_MES] stage A: 2 tests (68 trials used)
+[M2K_MES] pair of 3 M2K against 1 MES: 498 screening days, 497 validation days
+[M2K_MES] stage A: 2 tests (70 trials used)
+stage A: 70 rows, 1 advance, 70 of 142 trials used, 230s
+[MYM] stage C wk_gap_go: exit {'kind': 'bracket', 'stop': 0.25, 'rr': 2.0}, plateau Sharpe 0.05932416449019054 (80 trials)
+stage C: 1 rows, 1 advance, 80 of 142 trials used, 3s
+[MYM] stage V wk_gap_go: OOS trades 98, net -239, validation z 0.06248708713831221, DSR 2.435046252847607e-10, gates not met
+stage V: 1 rows, 0 advance, 80 of 142 trials used, 14s
+stage K: 1 rows, 0 advance, 80 of 142 trials used, 0s
+
+[exited with code 0]

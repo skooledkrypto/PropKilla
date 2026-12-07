@@ -766,5 +766,103 @@
   "d5bf098490a9e24d",
   "d61e761167fecdc6",
   "e69b0cddc6dcc96c"
+ ],
+ "databento/2026-12-07-round4/stageA/M2K": [
+  "0ed99682a480533e",
+  "19eb6ad0fe6c7d73",
+  "2ec91ad545ac66b7",
+  "31a05da899cdbd57",
+  "4730fa483944c28d",
+  "4786a8755deab546",
+  "4d81e110b0b635db",
+  "4e5bae417b0cb248",
+  "689e42f9ea769e6f",
+  "97c6152e87cfd602",
+  "99990ffec0dc89c0",
+  "ad58299418429e7a",
+  "c4bf6f2056d798e7",
+  "db8a0b28497c22f4",
+  "df7fbeb0018a20e7"
+ ],
+ "databento/2026-12-07-round4/stageA/M2K_MES": [
+  "598cae3cb92b8cfe",
+  "e31741d54e2b50dd"
+ ],
+ "databento/2026-12-07-round4/stageA/MCL": [
+  "0ed99682a480533e",
+  "2ec91ad545ac66b7",
+  "99990ffec0dc89c0",
+  "df7fbeb0018a20e7"
+ ],
+ "databento/2026-12-07-round4/stageA/MES": [
+  "0ed99682a480533e",
+  "19eb6ad0fe6c7d73",
+  "2ec91ad545ac66b7",
+  "31a05da899cdbd57",
+  "4730fa483944c28d",
+  "4786a8755deab546",
+  "4d81e110b0b635db",
+  "4e5bae417b0cb248",
+  "689e42f9ea769e6f",
+  "97c6152e87cfd602",
+  "99990ffec0dc89c0",
+  "ad58299418429e7a",
+  "c4bf6f2056d798e7",
+  "db8a0b28497c22f4",
+  "df7fbeb0018a20e7"
+ ],
+ "databento/2026-12-07-round4/stageA/MNQ": [
+  "0ed99682a480533e",
+  "19eb6ad0fe6c7d73",
+  "2ec91ad545ac66b7",
+  "31a05da899cdbd57",
+  "4730fa483944c28d",
+  "4786a8755deab546",
+  "4d81e110b0b635db",
+  "4e5bae417b0cb248",
+  "689e42f9ea769e6f",
+  "97c6152e87cfd602",
+  "99990ffec0dc89c0",
+  "ad58299418429e7a",
+  "c4bf6f2056d798e7",
+  "db8a0b28497c22f4",
+  "df7fbeb0018a20e7"
+ ],
+ "databento/2026-12-07-round4/stageA/MNQ_MES": [
+  "598cae3cb92b8cfe",
+  "e31741d54e2b50dd"
+ ],
+ "databento/2026-12-07-round4/stageA/MYM": [
+  "0ed99682a480533e",
+  "19eb6ad0fe6c7d73",
+  "2ec91ad545ac66b7",
+  "31a05da899cdbd57",
+  "4730fa483944c28d",
+  "4786a8755deab546",
+  "4d81e110b0b635db",
+  "4e5bae417b0cb248",
+  "689e42f9ea769e6f",
+  "97c6152e87cfd602",
+  "99990ffec0dc89c0",
+  "ad58299418429e7a",
+  "c4bf6f2056d798e7",
+  "db8a0b28497c22f4",
+  "df7fbeb0018a20e7"
+ ],
+ "databento/2026-12-07-round4/stageA/MYM_MES": [
+  "598cae3cb92b8cfe",
+  "e31741d54e2b50dd"
+ ],
+ "databento/2026-12-07-round4/stageC/MYM": [
+  "12134f16d933fb81",
+  "4af9b8fd7c1ddd61",
+  "62b1c47d770fda76",
+  "9666449453da6c5d",
+  "c447c7c2b88c6175",
+  "df7fbeb0018a20e7",
+  "e49f9347c15cb5b0",
+  "e4c75a9b189865e4",
+  "f404b6cedfa85775",
+  "ff49ecfc719b79e0"
  ]
 }
