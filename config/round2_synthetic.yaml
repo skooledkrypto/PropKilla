@@ -1,0 +1,54 @@
+# Plumbing run of the Round 2 funnel on synthetic no-edge data (no real data, no lifetime ledger).
+# The menu, the selection rules and the trial caps below are pre-registered in research/IDEA_BANK_ROUND2.md.
+# Nothing here changes after Stage A starts.
+run_dir: research/runs/synthetic_round2
+menu: round2                           # research/round2.py
+firm: tradeday_fastpass_50k_eod        # the only gate profile (Connor)
+data:
+  source: synthetic
+  synthetic: {start: "2021-01-04", days: 420, seed: 11, open_drive: 0.0}
+instruments: [MES, M2K, MYM, MCL, MNQ]
+related:                               # "same rules on a related instrument" stress group
+  - [MES, MNQ, MYM, M2K]
+breadth_group: [MES, MNQ, MYM, M2K]
+split:                                 # Connor: last 20% locked holdout; the rest 50/50 screening / validation
+  screen: 0.40
+  validate: 0.40
+  holdout: 0.20
+trial_budget: 677                      # Connor: the remaining 677 of the lifetime 1,000. Never raised.
+family_budget:                         # caps per idea family, all stages together; sum = 652 (25 of the 677 stay unused); not transferable
+  xmkt: 142                            # 1. cross-market: Stage A 52 + 2 full runs of 45
+  xsec: 90                             # 2. cross-sectional ranking: 45 + 1 run
+  sess: 85                             # 3. sessions: 40 + 1 run
+  event: 0                             # 4. scheduled events: no standalone setup (see the idea bank); filter only
+  imom: 55                             # 5. intraday momentum: 10 + 1 run
+  regime: 65                           # 6. regime switching: 20 + 1 run
+  ml: 130                              # 8. machine learning: 40 + 2 runs (Connor's cap is 150)
+  kronos: 30                           # 9. Kronos: 8 + 1 short run of 21 (Connor's cap)
+  other: 55                            # 10. other documented effects: 10 + 1 run
+rules:                                 # the Round 1 selection rules, unchanged
+  baseline_seeds: 30                   # random-direction replays per setup (Stage A)
+  a_min_trades: 150
+  a_min_z: 2.0                         # lift over matched random direction, in standard errors
+  a_neighbour_z: 1.0                   # a neighbouring variant must also show lift (plateau)
+  a_max_advance: 8
+  b_min_trades: 100
+  b_max_advance: 6
+  reference_risk_usd: 300              # per-trade risk used for screening scores in Stages B and C
+  v_folds: 4
+  path_trials: 45                      # trials one Stage A survivor needs to finish: B 11 + C 28 + D 6. A survivor only
+                                       # starts if its family's cap still has this much room
+  short_path: {kronos: 21}             # Kronos: no filters, 16 exits, 3 risk sizes, 2 removal tests
+risk_grid:                             # sizing and daily risk rules tested in Stage C: 12 combinations
+  risk_per_trade_usd: [200, 300, 400]  # Connor
+  daily_profit_cap_usd: [null, 1350]   # 1350 = 45% of the $3,000 target (the consistency rule)
+  daily_loss_stop: [null]
+  payout_reserve: [0, 1000]
+prop_sim:
+  n_sims_screen: 100
+  n_sims_final: 300
+  horizon_days: 39                     # Connor's SPEED GATE: not passed by trading day 39 = fail
+  funded_horizon_days: 60              # Connor
+  info_horizon_days: 120               # information only (never a gate)
+  block_days: 1
+  seed: 2026

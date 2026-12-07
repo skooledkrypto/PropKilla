@@ -335,6 +335,46 @@ Connor was away. Each item is Claude's conservative pick, not Connor's decision.
 38. **The live kill switch (C#) was not changed.** It already treats an end-of-day account as failed the moment
     equity reaches the floor intraday (it has no close-only mode), so it was already on the strict side.
 
+### Part 2: idea bank (all fixed before any Round 2 result)
+39. **Ideas that cannot average 1 trade a day were dropped before testing, as instructed.** That removed every
+    standalone event trade (CPI, jobs report, FOMC, EIA), the opening-gap study and the last-half-hour trade. The
+    event family is tested only as the filter `event:avoid`. If Connor wants those ideas tested, the activity gate
+    has to allow a book of several low-frequency setups (a Round 3 question).
+40. **Two items on Connor's Round 2 list were already Round 1 setups and were NOT retested** (his rule: closed, no
+    retests): the Globex range breakout/fade at the US open (`on_break`, `on_fade`) and the first 30 minutes
+    predicting the last 30 (`tod_mom`).
+41. **"Mid-session continuation" was dropped as a tweak** of Round 1's `ts_mom` and `extreme_fade`. The intraday
+    momentum family is represented by the noise-area breakout only.
+42. **Trial allocation: 652 of the 677 allocated, 25 left unused.** Each family got its Stage A cost plus whole runs
+    of 45 trials (2 runs for cross-market and ML, 1 for the others). ML was given 130, under Connor's cap of 150.
+    A Stage A survivor starts only if its family can pay for its whole run. Unused trials are not moved between
+    families.
+43. **Kronos short run.** A cap of 30 cannot pay for a full run after 8 Stage A trials, so a Kronos survivor would
+    get no filters, 16 exits, 3 risk sizes and 2 removal tests (21 trials).
+44. **The random baseline is "same entry bars, random direction"** (as in Round 1), not random entry times. It keeps
+    time of day, volatility and trade count identical, so it is the stricter test of the signal's direction.
+45. **Stage A fixed exit:** stop 0.25 ADR with an equal target (Round 1's), except a 0.10 ADR stop for the six ideas
+    whose horizon is minutes. Chosen before any result.
+46. **Cross-market: one leg only, index micros only.** MCL is not in family 1. Two-leg spread trades were not built.
+47. **Event calendars:** FOMC from federalreserve.gov, CPI and jobs reports from the BLS yearly schedules
+    (cross-checked with ALFRED), EIA days from the EIA archive index. EIA release times before 2026 could not be
+    verified, so the whole day is the event. Cancelled October 2025 reports have no row.
+48. **Stage B filter menu cut to 8 states** (event, persistence x2, time of day x3, volatility x2) to keep one full
+    run at 45 trials. Time-of-day and volatility filters existed in Round 1; applying them to new setups is a new
+    combination, not a retest.
+49. **ML:** one model type (scikit-learn gradient boosting, added as a free dependency), 8 configurations, signal =
+    top/bottom 15% of earlier out-of-sample predictions. No hyper-parameter search beyond the 8.
+50. **Kronos:** PyTorch and the Kronos-mini weights are downloaded once from PyPI and HuggingFace (free, public,
+    nothing about this project is sent) and run on this PC. Skip rule: over 2 hours projected for the screening
+    forecasts = skipped.
+51. **Overnight entries (sessions family) use the same 1 tick of slippage** as daytime entries. Optimistic for thin
+    hours; flagged wherever a sessions result is reported.
+52. **The `persist` filter uses a variance ratio** instead of the Hurst exponent of the nautilus_trader example
+    (same idea, simpler to compute and to port to NinjaScript).
+53. **`asia_fade` buffer rule fixed before registration.** A signal count on real data (no P&L) showed the first
+    version of the 0.05 buffer could almost never fire; it was redefined (price must have closed beyond the range
+    by the buffer earlier in the session) before the idea bank was committed.
+
 ## Previously failed (from the old bot; full evidence in `docs/PRIOR_BOT_REVIEW.md`)
 
 These are kept out of the first research run. `config/strategies.yaml` lists them under `previously_failed` and the

@@ -18,6 +18,7 @@ LOCK: real data needs real_data_research_confirmed: true in config/research.yaml
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import json
 import sys
 import time
@@ -42,6 +43,47 @@ from validation.pbo import pbo_cscv
 from validation.variants import VariantLedger, variant_hash
 
 STAGES = ("A", "B", "C", "V")
+
+
+class MenuR1:
+    """The Round 1 menu (research/compose.py) behind the interface the funnel uses. Round 2: research/round2.py."""
+    name, strategy = "round1", "composed"
+    exits = cp.MENU_EXITS
+    label = staticmethod(cp.label)
+
+    def stage_a(self, sym):
+        return [("round1", cp.spec(s, v)) for s, (variants, _) in cp.MENU_SETUPS.items() for v in variants]
+
+    def family(self, setup):
+        return "round1"
+
+    def offered(self, setup, params, sym):
+        return True
+
+    def spec(self, *a, **k):
+        return cp.spec(*a, **k)
+
+    def filters(self, sym, index_symbols):
+        return cp.filters_for(sym, index_symbols)
+
+    def exit_neighbours(self, k):
+        return exit_neighbours(k)
+
+    def prepare(self, run):
+        cp.CROSS.clear()
+        for s in run.index_group:
+            cp.CROSS[s] = cp.session_move(run.data(s)["research"])
+
+    @contextmanager
+    def cut(self, t_end):
+        keep = dict(cp.CROSS)
+        try:
+            for k_, v_ in keep.items():
+                cp.CROSS[k_] = v_[v_.index <= t_end]
+            yield
+        finally:
+            cp.CROSS.clear()
+            cp.CROSS.update(keep)
 
 
 class Locked(RuntimeError):
@@ -99,6 +141,15 @@ class Run:
         self.excluded = json.loads(resolve(ex).read_text(encoding="utf-8")) if ex and resolve(ex).exists() else {}
         self._data: dict[str, dict] = {}
         self.sharpes: list[float] = self.load("sharpes") or []
+        # Sharpe ratios of trials from earlier rounds on this dataset: the Deflated Sharpe uses the lifetime spread
+        self.prior_sharpes: list[float] = [x for f in self.cfg.get("prior_sharpes", []) for x in json.loads(resolve(f).read_text(encoding="utf-8"))]
+        if self.cfg.get("menu", "round1") == "round2":
+            from research.round2 import MENU
+            self.M = MENU
+        else:
+            self.M = MenuR1()
+        self.family_budget: dict = self.cfg.get("family_budget") or {}
+        self.family_used: dict = self.load("family_trials") or {}
         self.index_group = [s for s in self.cfg.get("breadth_group", []) if s in self.cfg["instruments"]]
 
     # ------------------------------------------------------------------ files
@@ -148,24 +199,40 @@ class Run:
         return out
 
     def ensure_cross(self) -> None:
-        """Fill the breadth proxy (compose.CROSS) from the research data of the index micros. No holdout."""
-        cp.CROSS.clear()
-        for s in self.index_group:
-            cp.CROSS[s] = cp.session_move(self.data(s)["research"])
+        """Fill the cross-market data the menu needs from RESEARCH data only. No holdout."""
+        self.M.prepare(self)
 
     # ------------------------------------------------------------------ trial accounting
-    def count(self, stage: str, sym: str, param_sets: list[dict]) -> None:
+    def count(self, stage: str, sym: str, param_sets: list[dict], family: str | None = None, soft: bool = False) -> bool:
+        """Record trials. Refuses (raises, or returns False if soft) when the run budget or the family's
+        pre-registered cap would be exceeded; nothing is recorded in that case."""
         before = self.ledger.total(self.source)
         key = self.ledger.key(self.source, f"stage{stage}", sym)
         new = {variant_hash(p) for p in param_sets} - set(self.ledger.data.get(key, []))
+        msg = None
         if before + len(new) > int(self.cfg["trial_budget"]):
-            raise BudgetExceeded(f"stage {stage} on {sym} needs {len(new)} more trials; {before} of "
-                                 f"{self.cfg['trial_budget']} are used. The budget is fixed for this run.")
+            msg = (f"stage {stage} on {sym} needs {len(new)} more trials; {before} of "
+                   f"{self.cfg['trial_budget']} are used. The budget is fixed for this run.")
+        elif family is not None and self.family_budget:
+            used = sum(self.family_used.get(family, {}).values())
+            if used + len(new) > int(self.family_budget.get(family, 0)):
+                msg = (f"family {family}: stage {stage} on {sym} needs {len(new)} more trials; {used} of its cap of "
+                       f"{self.family_budget.get(family, 0)} are used. Caps were fixed before Stage A.")
+        if msg:
+            if soft:
+                self.log("TRIAL CAP: " + msg)
+                return False
+            raise BudgetExceeded(msg)
+        if family is not None:
+            fu = self.family_used.setdefault(family, {})
+            fu[stage] = fu.get(stage, 0) + len(new)
+            self.save("family_trials", self.family_used)
         self.ledger.record(self.source, f"stage{stage}", sym, param_sets)
         self.ledger.save()
         if self.lifetime is not None:
             self.lifetime.record(self.source, f"{self.dir.name}/stage{stage}", sym, param_sets)
             self.lifetime.save()
+        return True
 
     @property
     def trials(self) -> int:
@@ -176,8 +243,8 @@ class Run:
         return self.lifetime.total(self.source) if self.lifetime is not None else self.trials
 
     # ------------------------------------------------------------------ backtest + prop sim helpers
-    def bt(self, sym: str, which: str, params: dict, costs=None, strategy: str = "composed") -> pd.DataFrame:
-        d = self.data(sym)
+    def bt(self, sym: str, which: str, params: dict, costs=None, strategy: str | None = None) -> pd.DataFrame:
+        d, strategy = self.data(sym), strategy or self.M.strategy
         return run_backtest(d[which], build_strategy(strategy, params, self.instruments[sym]), costs or d["costs"],
                             d["engine"]).trades
 
@@ -247,7 +314,7 @@ def signal_day_frac(run: Run, sym: str, p: dict) -> float:
     """Upper bound on trades per screening day from the raw entry signals: the mean over days of
     min(signal bars that day, max trades per day). No trade is simulated and no P&L is seen."""
     bars = run.data(sym)["screen"]
-    strat = build_strategy("composed", p, run.instruments[sym])
+    strat = build_strategy(run.M.strategy, p, run.instruments[sym])
     strat.prepare(bars)
     _, counts = np.unique(bars.day[strat.candidates()], return_counts=True)
     return float(np.minimum(counts, int(p["max_trades_per_day"])).sum() / max(len(run.data(sym)["screen_days"]), 1))
@@ -267,24 +334,27 @@ def stage_a(run: Run) -> list[dict]:
         d = run.data(sym)
         bars, days = d["screen"], d["screen_days"]
         mid = days[len(days) // 2]
-        all_specs = [cp.spec(s, v) for s, (variants, _) in cp.MENU_SETUPS.items() for v in variants]
+        menu_a = run.M.stage_a(sym)
+        fam_of = {variant_hash(p): fam for fam, p in menu_a}
+        all_specs = [p for _, p in menu_a]
         # activity pre-check: a setup whose raw signal fires on too few days cannot meet the activity floor
         specs = []
         for p in all_specs:
             f = signal_day_frac(run, sym, p)
             if f < run.act_min:
-                rows.append({"instrument": sym, "setup": p["setup"], "setup_params": p["setup_params"], **tstats(pd.DataFrame(), days),
+                rows.append({"instrument": sym, "family": fam_of[variant_hash(p)], "setup": p["setup"], "setup_params": p["setup_params"], **tstats(pd.DataFrame(), days),
                              "signal_days": f, "precheck_dropped": True, "base_gross_exp": None, "lift": None, "z": None,
                              "lift_h1": None, "lift_h2": None, "base_target_first": None,
                              "killed_by": [f"pre-check: at most {f:.2f} trades a day from its signals, below the activity gate (not run, not a trial)"]})
             else:
-                p["_sig"] = f
-                specs.append(p)
-        sig = [p.pop("_sig") for p in specs]
-        run.count("A", sym, specs)
+                specs.append((p, f))
+        sig = [f for _, f in specs]
+        specs = [p for p, _ in specs]
+        for fam in sorted({fam_of[variant_hash(p)] for p in specs}):
+            run.count("A", sym, [p for p in specs if fam_of[variant_hash(p)] == fam], fam)
         for p, f in zip(specs, sig):
             tr = run.bt(sym, "screen", p)
-            row = {"instrument": sym, "setup": p["setup"], "setup_params": p["setup_params"], **tstats(tr, days),
+            row = {"instrument": sym, "family": fam_of[variant_hash(p)], "setup": p["setup"], "setup_params": p["setup_params"], **tstats(tr, days),
                    "signal_days": f, "precheck_dropped": False}
             run.sharpes.append(st.sharpe(st.daily_pnl(tr, days)))
             if len(tr) >= 20:
@@ -296,7 +366,7 @@ def stage_a(run: Run) -> list[dict]:
                     sides = np.where(rng.random(len(idx)) < p_long, 1, -1).tolist()
                     rp = {"qty": 1, "entry_start": "rth_start", "entry_end": "rth_end",
                           "max_trades_per_day": p["max_trades_per_day"], "bars_idx": idx.tolist(), "sides": sides,
-                          "exit": cp.STAGE_A_EXIT}
+                          "exit": p["exit"]}
                     bt_ = run.bt(sym, "screen", rp, strategy="replay")
                     base.append(float(bt_["gross_pnl"].mean()))
                     base_tf.append(float((bt_["exit_reason"] == "target").mean()))
@@ -334,20 +404,31 @@ def stage_a(run: Run) -> list[dict]:
         me = json.dumps(r["setup_params"], sort_keys=True)
         sibs = [z for (i, s, v), z in zmap.items() if i == r["instrument"] and s == r["setup"] and v != me]
         if not sibs:    # one-variant setups: the neighbour is the same setup on a related instrument
-            sibs = [z for (i, s, v), z in zmap.items() if s == r["setup"] and i in run.group(r["instrument"])]
+            sibs = [z for (i, s, v), z in zmap.items() if s == r["setup"] and i != r["instrument"]
+                    and (i in run.group(r["instrument"]) or not run.group(r["instrument"]))]
         r["neighbour_z"] = max(sibs) if sibs else None
         if not sibs or max(sibs) < R["a_neighbour_z"]:
             why.append("no neighbour with lift (not a plateau)")
         r["killed_by"] = why
     ok = sorted([r for r in tested if not r["killed_by"]], key=lambda r: -r["z"])
-    seen, n_adv = set(), 0
+    seen, n_adv, reserved = set(), 0, {}
+    path, short = int(R.get("path_trials", 0)), R.get("short_path") or {}
     for r in ok:
         k = (r["instrument"], r["setup"])
+        fam = r.get("family")
         if k in seen:
             r["killed_by"] = ["a better variant of the same setup advanced"]
         elif n_adv >= R["a_max_advance"]:
             r["killed_by"] = [f"outside the top {R['a_max_advance']} by z"]
         else:
+            if run.family_budget and path:      # a survivor starts only if its family can pay for its whole path
+                need = int(short.get(fam, path))
+                room = int(run.family_budget.get(fam, 0)) - sum(run.family_used.get(fam, {}).values()) - reserved.get(fam, 0)
+                if room < need:
+                    r["killed_by"] = [f"passed Stage A, but the family's trial cap has no room for another full run "
+                                      f"({room} left, {need} needed): not started, not a winner"]
+                    continue
+                reserved[fam] = reserved.get(fam, 0) + need
             seen.add(k)
             n_adv += 1
     for r in rows:
@@ -371,12 +452,17 @@ def stage_b(run: Run) -> list[dict]:
     R, out = run.rules, []
     run.ensure_cross()
     for a in [r for r in run.load("stage_A") if r["advance"]]:
-        sym, base_p = a["instrument"], cp.spec(a["setup"], a["setup_params"])
+        sym, base_p = a["instrument"], run.M.spec(a["setup"], a["setup_params"])
+        fam = run.M.family(a["setup"])
         base = _score(run, sym, base_p)
         singles = []
-        menu = cp.filters_for(sym, run.index_group)
-        specs = [cp.spec(a["setup"], a["setup_params"], [f]) for f in menu]
-        run.count("B", sym, specs)
+        menu = [] if fam in (R.get("short_path") or {}) else run.M.filters(sym, run.index_group)   # short path: no filters
+        specs = [run.M.spec(a["setup"], a["setup_params"], [f]) for f in menu]
+        if not run.count("B", sym, specs, fam, soft=True):
+            out.append({"instrument": sym, "family": fam, "setup": a["setup"], "setup_params": a["setup_params"], "base": base,
+                        "singles": [], "pairs": [], "chosen_filters": [], "chosen": {**base, "filters": []},
+                        "rejected_for_activity": 0, "killed_by": ["family trial cap reached before Stage B (not completed)"]})
+            continue
         ok = lambda s: bool(s["trades"] >= R["b_min_trades"] and (s["active"] or 0) >= run.act_min)
         for f, p in zip(menu, specs):
             s = _score(run, sym, p)
@@ -389,17 +475,17 @@ def stage_b(run: Run) -> list[dict]:
         top = list(best_per_family.values())[:3]
         pair_specs = [[top[i]["filters"][0], top[j]["filters"][0]] for i in range(len(top)) for j in range(i + 1, len(top))]
         pairs = []
-        if pair_specs:
-            run.count("B", sym, [cp.spec(a["setup"], a["setup_params"], f) for f in pair_specs])
+        if pair_specs and not run.count("B", sym, [run.M.spec(a["setup"], a["setup_params"], f) for f in pair_specs], fam, soft=True):
+            pair_specs = []
         for f in pair_specs:
-            s = _score(run, sym, cp.spec(a["setup"], a["setup_params"], f))
+            s = _score(run, sym, run.M.spec(a["setup"], a["setup_params"], f))
             s.update(filters=f, enough=ok(s))
             pairs.append(s)
         cands = [{**base, "filters": []}] + [s for s in singles + pairs if s["enough"] and s.get("helps", True)]
         cands = [c for c in cands if c["ev"] is not None]
         best = max(cands, key=lambda c: (c["ev"], -len(c["filters"])))
         killed = [] if best["net_exp"] > 0 else ["no profit after costs with any allowed filter"]
-        out.append({"instrument": sym, "setup": a["setup"], "setup_params": a["setup_params"], "base": base,
+        out.append({"instrument": sym, "family": fam, "setup": a["setup"], "setup_params": a["setup_params"], "base": base,
                     "singles": singles, "pairs": pairs, "chosen_filters": best["filters"], "chosen": best,
                     "rejected_for_activity": sum(1 for s in singles + pairs if (s["active"] or 0) < run.act_min),
                     "killed_by": killed})
@@ -451,19 +537,24 @@ def stage_c(run: Run) -> list[dict]:
     for b in [r for r in run.load("stage_B") if r["advance"]]:
         sym = b["instrument"]
         d = run.data(sym)
-        specs = [cp.spec(b["setup"], b["setup_params"], b["chosen_filters"], ex) for ex in cp.MENU_EXITS]
-        run.count("C", sym, specs)
-        exits = [{"exit": ex, **_score(run, sym, p)} for ex, p in zip(cp.MENU_EXITS, specs)]
+        fam, EX = run.M.family(b["setup"]), run.M.exits
+        specs = [run.M.spec(b["setup"], b["setup_params"], b["chosen_filters"], ex) for ex in EX]
+        if not run.count("C", sym, specs, fam, soft=True):
+            out.append({"instrument": sym, "family": fam, "setup": b["setup"], "setup_params": b["setup_params"],
+                        "filters": b["chosen_filters"], "exits": [], "risk": [], "chosen_risk": None, "chosen_exit": None,
+                        "killed_by": ["family trial cap reached before Stage C (not completed)"]})
+            continue
+        exits = [{"exit": ex, **_score(run, sym, p)} for ex, p in zip(EX, specs)]
         for k, e in enumerate(exits):
             e["active_ok"] = bool((e["active"] or 0) >= run.act_min)
-            nb = [exits[j]["ev"] for j in exit_neighbours(k) if exits[j]["ev"] is not None]
+            nb = [exits[j]["ev"] for j in run.M.exit_neighbours(k) if exits[j]["ev"] is not None]
             e["plateau_ev"] = None if e["ev"] is None or not nb or not e["active_ok"] else min(e["ev"], float(np.mean(nb)))
         ranked = [k for k in np.argsort([-(e["plateau_ev"] if e["plateau_ev"] is not None else -1e18) for e in exits])]
         k = int(ranked[0])
         chosen = exits[k]
-        row = {"instrument": sym, "setup": b["setup"], "setup_params": b["setup_params"], "filters": b["chosen_filters"],
+        row = {"instrument": sym, "family": fam, "setup": b["setup"], "setup_params": b["setup_params"], "filters": b["chosen_filters"],
                "exits": exits, "chosen_exit": chosen["exit"], "exit_index": k, "exit_plateau_ev": chosen["plateau_ev"],
-               "neighbour_exits": [cp.MENU_EXITS[j] for j in exit_neighbours(k)], "killed_by": []}
+               "neighbour_exits": [EX[j] for j in run.M.exit_neighbours(k)], "killed_by": []}
         if chosen["plateau_ev"] is None:
             row["killed_by"].append("no exit meets the activity floor on a plateau")
             row.update(risk=[], chosen_risk=None)
@@ -472,7 +563,13 @@ def stage_c(run: Run) -> list[dict]:
         # ---- sizing and daily risk rules (prop simulator overlay) on the chosen exit
         tr = run.bt(sym, "screen", specs[k])
         grid = risk_grid(run, sym)
-        run.count("C", sym, [{**specs[k], "risk": g} for g in grid])
+        if fam in (run.rules.get("short_path") or {}):     # short path: the three risk sizes only
+            grid = [g for g in grid if g["daily_profit_cap_usd"] is None and g["daily_loss_stop"] is None and not g["payout_reserve"]]
+        if not run.count("C", sym, [{**specs[k], "risk": g} for g in grid], fam, soft=True):
+            row["killed_by"].append("family trial cap reached before the sizing grid (not completed)")
+            row.update(risk=[], chosen_risk=None)
+            out.append(row)
+            continue
         risk = []
         for g in grid:
             r = run.prop(tr, d["screen_days"], sym, g)
@@ -541,7 +638,8 @@ def stage_v(run: Run) -> list[dict]:
     run.ensure_cross()
     P = run.cfg["prop_sim"]
     n_final, info_h = int(P["n_sims_final"]), int(P.get("info_horizon_days", 0))
-    sr_std = float(np.std(run.sharpes, ddof=1)) if len(run.sharpes) > 1 else None
+    all_sr = run.prior_sharpes + run.sharpes          # every trial ever run on this dataset
+    sr_std = float(np.std(all_sr, ddof=1)) if len(all_sr) > 1 else None
     for c in [r for r in run.load("stage_C") if r["advance"]]:
         sym = c["instrument"]
         d = run.data(sym)
@@ -551,7 +649,8 @@ def stage_v(run: Run) -> list[dict]:
         ov = {k: risk[k] for k in RISK_KEYS}
         rk, e_lim, f_lim = float(risk["risk_per_trade_usd"]), run.eval_limit(sym), run.funded_limit(sym)
         on_valid = lambda tr: tr[tr["trading_day"].isin(vset)].reset_index(drop=True)
-        mk0 = lambda ex, filters, delay=0: cp.spec(c["setup"], c["setup_params"], filters, ex, delay)
+        mk0 = lambda ex, filters, delay=0: run.M.spec(c["setup"], c["setup_params"], filters, ex, delay)
+        fam = run.M.family(c["setup"])
 
         # ---- Stage D removal tests: one component out at a time, fixed Stage C choice, validation days
         def measure(tr, overlay=ov):
@@ -568,7 +667,11 @@ def stage_v(run: Run) -> list[dict]:
         if ex["kind"] != "session":
             feature = {"bracket": "profit target", "trail": "trailing stop", "time": "time stop"}[ex["kind"]]
             d_specs.append((f"{feature} (stop and end-of-session exit only)", None, mk0({"kind": "session", "stop": ex["stop"]}, c["filters"])))
-        run.count("D", sym, [p for _, _, p in d_specs] + [{**mk0(ex, c["filters"]), "risk": "none"}])
+        if not run.count("D", sym, [p for _, _, p in d_specs] + [{**mk0(ex, c["filters"]), "risk": "none"}], fam, soft=True):
+            out.append({"instrument": sym, "family": fam, "setup": c["setup"], "setup_params": c["setup_params"], "filters": c["filters"],
+                        "exit": ex, "risk": risk, "label": run.M.label(mk0(ex, c["filters"])), "winner": False,
+                        "not_completed": "family trial cap reached before validation"})
+            continue
         drop = []
         for name, f, p in d_specs:
             m = measure(run.bt(sym, "research", p))
@@ -585,7 +688,7 @@ def stage_v(run: Run) -> list[dict]:
         base_p = mk(ex)
         full = full0 if not drop else run.bt(sym, "research", base_p)
         if drop:
-            run.count("D", sym, [base_p])
+            run.count("D", sym, [base_p], fam, soft=True)
             removal.append({"removed": "FINAL: " + ", ".join(f"{a}:{b}" for a, b in drop) + " dropped (not worse without)",
                             **measure(full)})
 
@@ -614,20 +717,14 @@ def stage_v(run: Run) -> list[dict]:
         # first from this instrument's bars, then also from the other instruments' series used by the breadth filter
         cut = d["research_days"][: int(len(d["research_days"]) * 0.6)]
         cut_bars = d["research"].slice_days(cut)
-        strat = lambda: build_strategy("composed", base_p, run.instruments[sym])
+        strat = lambda: build_strategy(run.M.strategy, base_p, run.instruments[sym])
         a = full[full["trading_day"].isin(set(cut.tolist()))].reset_index(drop=True)
         short = run_backtest(cut_bars, strat(), d["costs"], d["engine"]).trades
         lookahead_ok = _same_trades(a, short)
-        keep_cross = dict(cp.CROSS)
-        try:
-            t_end = cut_bars.index[-1]
-            for k_, v_ in keep_cross.items():
-                cp.CROSS[k_] = v_[v_.index <= t_end]
-            short2 = run_backtest(cut_bars, strat(), d["costs"], d["engine"]).trades
+        with run.M.cut(cut_bars.index[-1]):
+            cut_bars2 = d["research"].slice_days(cut)          # a fresh object, so nothing cached is reused
+            short2 = run_backtest(cut_bars2, strat(), d["costs"], d["engine"]).trades
             lookahead_ok = lookahead_ok and _same_trades(a, short2)
-        finally:
-            cp.CROSS.clear()
-            cp.CROSS.update(keep_cross)
 
         # ---- stress (fixed choice, validation days, at evaluation size)
         costs = d["costs"]
@@ -645,6 +742,8 @@ def stage_v(run: Run) -> list[dict]:
                        "ok": bool(dv.iloc[:-k5].sum() > 0)})
         rel_ok = []
         for other in run.group(sym):
+            if not run.M.offered(c["setup"], c["setup_params"], other):
+                continue
             do = run.data(other)
             t = run.bt(other, "research", base_p)
             add(f"same rules on {other}", t[t["trading_day"].isin(set(do["valid_days"].tolist()))], other)
@@ -660,7 +759,7 @@ def stage_v(run: Run) -> list[dict]:
 
         # ---- statistics (Deflated Sharpe with the lifetime trial count)
         dsr = st.deflated_sharpe(daily.to_numpy(), n_trials=run.lifetime_trials, trial_sharpe_std=sr_std)
-        etr = [run.bt(sym, "research", mk(e)) for e in cp.MENU_EXITS]
+        etr = [run.bt(sym, "research", mk(e)) for e in run.M.exits]
         mat = np.column_stack([st.daily_pnl(t, d["research_days"]).to_numpy() for t in etr])
         pbo = pbo_cscv(mat, n_blocks=10)
         sized_net = float(z_eval["net_pnl"].sum())
@@ -669,8 +768,8 @@ def stage_v(run: Run) -> list[dict]:
         funded_net = float(z_fund["net_pnl"].sum())
         eval_size_only = bool(funded_net <= 0 or (strict.funded_clip_rate > 0.25 and strict.funded_any_payout_rate < 0.5))
         out.append({
-            "instrument": sym, "setup": c["setup"], "setup_params": c["setup_params"], "filters": filters,
-            "filters_dropped": drop, "exit": ex, "risk": risk, "label": cp.label(base_p), "folds": folds,
+            "instrument": sym, "family": fam, "setup": c["setup"], "setup_params": c["setup_params"], "filters": filters,
+            "filters_dropped": drop, "exit": ex, "risk": risk, "label": run.M.label(base_p), "folds": folds,
             "oos": {**summary, "net_at_eval_size": sized_net, "net_at_funded_size": funded_net,
                     "avg_size_eval": float(z_eval["size"].mean()) if len(z_eval) else None,
                     "avg_size_funded": float(z_fund["size"].mean()) if len(z_fund) else None,
@@ -696,6 +795,7 @@ def stage_v(run: Run) -> list[dict]:
     run.save("stage_V", out)
     run.save("meta", {"trials_used": run.trials, "lifetime_trials": run.lifetime_trials, "trial_budget": run.cfg["trial_budget"],
                       "source": run.source, "finished": datetime.now().isoformat(timespec="seconds"), "trial_sharpe_std": sr_std,
+                      "family_trials": run.family_used, "family_budget": run.family_budget,
                       "instruments": {s: {"screen_days": int(len(run.data(s)["screen_days"])),
                                           "valid_days": int(len(run.data(s)["valid_days"])),
                                           "excluded_days": int(run.data(s)["n_excluded"]),

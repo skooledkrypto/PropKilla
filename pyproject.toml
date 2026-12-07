@@ -13,10 +13,18 @@ dependencies = [
     "tzdata>=2024.1",
     "requests>=2.32",
     "databento>=0.40",
+    "scikit-learn>=1.9.1",
 ]
 
 [dependency-groups]
 dev = ["pytest>=8"]
+kronos = [
+    "einops>=0.8.2",
+    "huggingface-hub>=2.6.0",
+    "safetensors>=0.8.0",
+    "torch>=2.15.0",
+    "tqdm>=4.70.1",
+]
 
 [tool.uv]
 package = false
