@@ -1,6 +1,6 @@
 # CONNOR TODO
 
-Ordered by what unblocks the most. Run commands from `C:\Users\conno\PropKilla` in PowerShell.
+Ordered by what unblocks the most. Run commands from the PropKilla folder in PowerShell.
 Claude made no purchases, created no accounts, stored no credentials and connected to no broker or firm.
 
 ## 0. Five-minute check that everything works (no accounts needed)

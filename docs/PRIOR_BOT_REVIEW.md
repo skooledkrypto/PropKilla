@@ -178,10 +178,10 @@ Credentials were read from environment variables. `reference/NinjaKing` is exclu
 
 | What | File | Variable | Status |
 |---|---|---|---|
-| **64-character secret literal** | `data/tradovate_client.py` line 154 **at commit `b60e4fc` (2026-05-03)** | `sec` | Removed from the current file but still in the old repo's git history. The old repo has a GitHub remote, so treat it as exposed: **rotate the Tradovate API secret** |
-| Prop account identifier | `config.py` line 16 (tracked since `0273969`) | `PROP_FIRM_ACCOUNT` | Literal. An identifier, not a login |
-| Partial account prefix | `staging/v12_bundle/DEPLOY_V12.md` step 10 | (text) | Partial identifier (not re-checked) |
-| App and device identifiers | `data/tradovate_client.py` lines 32-34, 183, 197 | `APP_ID`, `APP_VERSION`, `DEVICE_ID`, `deviceId` | Literals. Low sensitivity |
+| **64-character secret literal** | (location withheld; in an old commit of the old repo) | `sec` | Removed from the current file but still in the old repo's git history. The old repo has a GitHub remote, so treat it as exposed: **rotate the Tradovate API secret** |
+| Prop account identifier | (location withheld) | `PROP_FIRM_ACCOUNT` | Literal. An identifier, not a login |
+| Partial account prefix | (location withheld) | (text) | Partial identifier (not re-checked) |
+| App and device identifiers | (location withheld) | `APP_ID`, `APP_VERSION`, `DEVICE_ID`, `deviceId` | Literals. Low sensitivity |
 | Trade database | `logs/ninjakng.db` | n/a | Holds trades and balances. The account identifier string was not found in it |
 
 Environment variable names the old bot used (rotate any that are still live and were ever shared):
