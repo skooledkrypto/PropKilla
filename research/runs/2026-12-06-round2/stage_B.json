@@ -1,0 +1,486 @@
+[
+ {
+  "instrument": "MES",
+  "family": "ml",
+  "setup": "ml",
+  "setup_params": {
+   "fs": "cross",
+   "h": 30,
+   "model": "deep"
+  },
+  "base": {
+   "trades": 932,
+   "gross_exp": 0.401019313304721,
+   "net_exp": -1.098980686695279,
+   "net": -1024.25,
+   "target_first": 0.509656652360515,
+   "stop_first": 0.48605150214592274,
+   "neither": 0.0042918454935622075,
+   "win_rate": 0.5107296137339056,
+   "active": 1.8714859437751004,
+   "trades_per_day": 1.8714859437751004,
+   "ev": -54.141285,
+   "pass_rate": 0.1025,
+   "avg_qty": 9.80578637714563,
+   "sharpe": -0.04804687748228889
+  },
+  "singles": [
+   {
+    "trades": 798,
+    "gross_exp": 0.15194235588972432,
+    "net_exp": -1.3480576441102756,
+    "net": -1075.75,
+    "target_first": 0.5075187969924813,
+    "stop_first": 0.487468671679198,
+    "neither": 0.005012531328320746,
+    "win_rate": 0.5087719298245614,
+    "active": 1.6024096385542168,
+    "trades_per_day": 1.6024096385542168,
+    "ev": -60.64545,
+    "pass_rate": 0.0975,
+    "avg_qty": 9.82451382457997,
+    "sharpe": -0.05455397774329413,
+    "filters": [
+     [
+      "event",
+      "avoid"
+     ]
+    ],
+    "enough": true,
+    "helps": false
+   },
+   {
+    "trades": 302,
+    "gross_exp": -3.69205298013245,
+    "net_exp": -5.19205298013245,
+    "net": -1568.0,
+    "target_first": 0.4271523178807947,
+    "stop_first": 0.5662251655629139,
+    "neither": 0.0066225165562913135,
+    "win_rate": 0.4271523178807947,
+    "active": 0.606425702811245,
+    "trades_per_day": 0.606425702811245,
+    "ev": -98.83120875,
+    "pass_rate": 0.0025,
+    "avg_qty": 9.425488599348535,
+    "sharpe": -0.11784115261584424,
+    "filters": [
+     [
+      "persist",
+      "trend"
+     ]
+    ],
+    "enough": false,
+    "helps": false
+   },
+   {
+    "trades": 701,
+    "gross_exp": 0.08202567760342368,
+    "net_exp": -1.4179743223965764,
+    "net": -994.0,
+    "target_first": 0.5092724679029957,
+    "stop_first": 0.48502139800285304,
+    "neither": 0.005706134094151216,
+    "win_rate": 0.5121255349500713,
+    "active": 1.4076305220883534,
+    "trades_per_day": 1.4076305220883534,
+    "ev": -75.52083375,
+    "pass_rate": 0.0675,
+    "avg_qty": 9.92013933685976,
+    "sharpe": -0.05672514780023849,
+    "filters": [
+     [
+      "persist",
+      "revert"
+     ]
+    ],
+    "enough": true,
+    "helps": false
+   },
+   {
+    "trades": 560,
+    "gross_exp": -0.453125,
+    "net_exp": -1.953125,
+    "net": -1093.75,
+    "target_first": 0.49642857142857144,
+    "stop_first": 0.5035714285714286,
+    "neither": 0.0,
+    "win_rate": 0.49642857142857144,
+    "active": 1.1244979919678715,
+    "trades_per_day": 1.1244979919678715,
+    "ev": -89.544705,
+    "pass_rate": 0.03,
+    "avg_qty": 9.98948200869909,
+    "sharpe": -0.06856584879348919,
+    "filters": [
+     [
+      "tod",
+      "morning"
+     ]
+    ],
+    "enough": true,
+    "helps": false
+   },
+   {
+    "trades": 568,
+    "gross_exp": -0.9419014084507042,
+    "net_exp": -2.441901408450704,
+    "net": -1387.0,
+    "target_first": 0.4859154929577465,
+    "stop_first": 0.5140845070422535,
+    "neither": 0.0,
+    "win_rate": 0.4859154929577465,
+    "active": 1.140562248995984,
+    "trades_per_day": 1.140562248995984,
+    "ev": -93.3974875,
+    "pass_rate": 0.025,
+    "avg_qty": 9.789530910220565,
+    "sharpe": -0.0868414723132969,
+    "filters": [
+     [
+      "tod",
+      "midday"
+     ]
+    ],
+    "enough": true,
+    "helps": false
+   },
+   {
+    "trades": 546,
+    "gross_exp": -3.5805860805860807,
+    "net_exp": -5.08058608058608,
+    "net": -2774.0,
+    "target_first": 0.43223443223443225,
+    "stop_first": 0.5384615384615384,
+    "neither": 0.02930402930402931,
+    "win_rate": 0.43956043956043955,
+    "active": 1.0963855421686748,
+    "trades_per_day": 1.0963855421686748,
+    "ev": -98.06824125,
+    "pass_rate": 0.0075,
+    "avg_qty": 9.781848541400649,
+    "sharpe": -0.16198578091539206,
+    "filters": [
+     [
+      "tod",
+      "afternoon"
+     ]
+    ],
+    "enough": true,
+    "helps": false
+   },
+   {
+    "trades": 159,
+    "gross_exp": -0.06289308176100629,
+    "net_exp": -1.5628930817610063,
+    "net": -248.5,
+    "target_first": 0.5094339622641509,
+    "stop_first": 0.49056603773584906,
+    "neither": 0.0,
+    "win_rate": 0.5094339622641509,
+    "active": 0.3192771084337349,
+    "trades_per_day": 0.3192771084337349,
+    "ev": -98.7320775,
+    "pass_rate": 0.0025,
+    "avg_qty": 7.070362903225806,
+    "sharpe": -0.021794478394460262,
+    "filters": [
+     [
+      "vol",
+      "high"
+     ]
+    ],
+    "enough": false,
+    "helps": false
+   },
+   {
+    "trades": 773,
+    "gross_exp": 0.4964424320827943,
+    "net_exp": -1.0035575679172057,
+    "net": -775.75,
+    "target_first": 0.5097024579560155,
+    "stop_first": 0.4851228978007762,
+    "neither": 0.005174644243208237,
+    "win_rate": 0.5109961190168176,
+    "active": 1.5522088353413654,
+    "trades_per_day": 1.5522088353413654,
+    "ev": -65.01049375,
+    "pass_rate": 0.0875,
+    "avg_qty": 10.404449553692183,
+    "sharpe": -0.043042346098333434,
+    "filters": [
+     [
+      "vol",
+      "low"
+     ]
+    ],
+    "enough": true,
+    "helps": false
+   }
+  ],
+  "pairs": [],
+  "chosen_filters": [],
+  "chosen": {
+   "trades": 932,
+   "gross_exp": 0.401019313304721,
+   "net_exp": -1.098980686695279,
+   "net": -1024.25,
+   "target_first": 0.509656652360515,
+   "stop_first": 0.48605150214592274,
+   "neither": 0.0042918454935622075,
+   "win_rate": 0.5107296137339056,
+   "active": 1.8714859437751004,
+   "trades_per_day": 1.8714859437751004,
+   "ev": -54.141285,
+   "pass_rate": 0.1025,
+   "avg_qty": 9.80578637714563,
+   "sharpe": -0.04804687748228889,
+   "filters": []
+  },
+  "rejected_for_activity": 2,
+  "killed_by": [
+   "no profit after costs with any allowed filter"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "family": "imom",
+  "setup": "noise_break",
+  "setup_params": {
+   "mult": 1.0
+  },
+  "base": {
+   "trades": 601,
+   "gross_exp": 14.268718801996672,
+   "net_exp": 12.768718801996672,
+   "net": 7674.0,
+   "target_first": 0.47254575707154745,
+   "stop_first": 0.36938435940099834,
+   "neither": 0.1580698835274542,
+   "win_rate": 0.56738768718802,
+   "active": 1.2068273092369477,
+   "trades_per_day": 1.2068273092369477,
+   "ev": 75.40245999999999,
+   "pass_rate": 0.185,
+   "avg_qty": 1.9106688266604952,
+   "sharpe": 0.10706910165425855
+  },
+  "singles": [
+   {
+    "trades": 531,
+    "gross_exp": 14.573446327683616,
+    "net_exp": 13.073446327683616,
+    "net": 6942.0,
+    "target_first": 0.4651600753295669,
+    "stop_first": 0.3672316384180791,
+    "neither": 0.16760828625235408,
+    "win_rate": 0.568738229755179,
+    "active": 1.0662650602409638,
+    "trades_per_day": 1.0662650602409638,
+    "ev": -9.998707500000009,
+    "pass_rate": 0.1075,
+    "avg_qty": 1.9159379587668348,
+    "sharpe": 0.10219305177379645,
+    "filters": [
+     [
+      "event",
+      "avoid"
+     ]
+    ],
+    "enough": true,
+    "helps": false
+   },
+   {
+    "trades": 222,
+    "gross_exp": 9.727477477477477,
+    "net_exp": 8.227477477477477,
+    "net": 1826.5,
+    "target_first": 0.4864864864864865,
+    "stop_first": 0.3963963963963964,
+    "neither": 0.11711711711711709,
+    "win_rate": 0.5540540540540541,
+    "active": 0.4457831325301205,
+    "trades_per_day": 0.4457831325301205,
+    "ev": -96.00939,
+    "pass_rate": 0.0075,
+    "avg_qty": 1.9095389968106697,
+    "sharpe": 0.043211539248782925,
+    "filters": [
+     [
+      "persist",
+      "trend"
+     ]
+    ],
+    "enough": false,
+    "helps": false
+   },
+   {
+    "trades": 359,
+    "gross_exp": 19.318941504178273,
+    "net_exp": 17.818941504178273,
+    "net": 6397.0,
+    "target_first": 0.4456824512534819,
+    "stop_first": 0.31754874651810583,
+    "neither": 0.23676880222841235,
+    "win_rate": 0.5710306406685237,
+    "active": 0.7208835341365462,
+    "trades_per_day": 0.7208835341365462,
+    "ev": -74.7015375,
+    "pass_rate": 0.0325,
+    "avg_qty": 1.9341541755888652,
+    "sharpe": 0.12568229587586296,
+    "filters": [
+     [
+      "persist",
+      "revert"
+     ]
+    ],
+    "enough": false,
+    "helps": false
+   },
+   {
+    "trades": 348,
+    "gross_exp": 4.373563218390805,
+    "net_exp": 2.8735632183908044,
+    "net": 1000.0,
+    "target_first": 0.5028735632183908,
+    "stop_first": 0.46264367816091956,
+    "neither": 0.03448275862068961,
+    "win_rate": 0.5172413793103449,
+    "active": 0.6987951807228916,
+    "trades_per_day": 0.6987951807228916,
+    "ev": -87.4254425,
+    "pass_rate": 0.0275,
+    "avg_qty": 1.940783279984937,
+    "sharpe": 0.01756682246038933,
+    "filters": [
+     [
+      "tod",
+      "morning"
+     ]
+    ],
+    "enough": false,
+    "helps": false
+   },
+   {
+    "trades": 296,
+    "gross_exp": 7.226351351351352,
+    "net_exp": 5.726351351351352,
+    "net": 1695.0,
+    "target_first": 0.4527027027027027,
+    "stop_first": 0.39864864864864863,
+    "neither": 0.14864864864864874,
+    "win_rate": 0.5337837837837838,
+    "active": 0.5943775100401606,
+    "trades_per_day": 0.5943775100401606,
+    "ev": -95.0221725,
+    "pass_rate": 0.0075,
+    "avg_qty": 1.947431432303004,
+    "sharpe": 0.03609933625900744,
+    "filters": [
+     [
+      "tod",
+      "midday"
+     ]
+    ],
+    "enough": false,
+    "helps": false
+   },
+   {
+    "trades": 232,
+    "gross_exp": 30.907327586206897,
+    "net_exp": 29.407327586206897,
+    "net": 6822.5,
+    "target_first": 0.3448275862068966,
+    "stop_first": 0.14655172413793102,
+    "neither": 0.5086206896551724,
+    "win_rate": 0.6163793103448276,
+    "active": 0.46586345381526106,
+    "trades_per_day": 0.46586345381526106,
+    "ev": -97.2766875,
+    "pass_rate": 0.0025,
+    "avg_qty": 1.880716515130954,
+    "sharpe": 0.19249816830100966,
+    "filters": [
+     [
+      "tod",
+      "afternoon"
+     ]
+    ],
+    "enough": false,
+    "helps": false
+   },
+   {
+    "trades": 79,
+    "gross_exp": 20.50632911392405,
+    "net_exp": 19.00632911392405,
+    "net": 1501.5,
+    "target_first": 0.4430379746835443,
+    "stop_first": 0.35443037974683544,
+    "neither": 0.20253164556962033,
+    "win_rate": 0.5822784810126582,
+    "active": 0.15863453815261044,
+    "trades_per_day": 0.15863453815261044,
+    "ev": -99.0,
+    "pass_rate": 0.0,
+    "avg_qty": 1.4702594810379241,
+    "sharpe": 0.051499646614361544,
+    "filters": [
+     [
+      "vol",
+      "high"
+     ]
+    ],
+    "enough": false,
+    "helps": false
+   },
+   {
+    "trades": 457,
+    "gross_exp": 12.898249452954047,
+    "net_exp": 11.398249452954047,
+    "net": 5209.0,
+    "target_first": 0.474835886214442,
+    "stop_first": 0.36323851203501095,
+    "neither": 0.1619256017505471,
+    "win_rate": 0.5667396061269147,
+    "active": 0.9176706827309237,
+    "trades_per_day": 0.9176706827309237,
+    "ev": -3.5974874999999997,
+    "pass_rate": 0.1275,
+    "avg_qty": 2.0735778607511532,
+    "sharpe": 0.09124243214851518,
+    "filters": [
+     [
+      "vol",
+      "low"
+     ]
+    ],
+    "enough": false,
+    "helps": false
+   }
+  ],
+  "pairs": [],
+  "chosen_filters": [],
+  "chosen": {
+   "trades": 601,
+   "gross_exp": 14.268718801996672,
+   "net_exp": 12.768718801996672,
+   "net": 7674.0,
+   "target_first": 0.47254575707154745,
+   "stop_first": 0.36938435940099834,
+   "neither": 0.1580698835274542,
+   "win_rate": 0.56738768718802,
+   "active": 1.2068273092369477,
+   "trades_per_day": 1.2068273092369477,
+   "ev": 75.40245999999999,
+   "pass_rate": 0.185,
+   "avg_qty": 1.9106688266604952,
+   "sharpe": 0.10706910165425855,
+   "filters": []
+  },
+  "rejected_for_activity": 7,
+  "killed_by": [],
+  "advance": true
+ }
+]

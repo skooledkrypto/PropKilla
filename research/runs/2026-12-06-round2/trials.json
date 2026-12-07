@@ -209,5 +209,25 @@
   "fdc581f33d341e8f",
   "fedc72ac8c87cebf",
   "ff78936f216abf23"
+ ],
+ "databento/stageB/MES": [
+  "00fd9baa6e248e97",
+  "15d5553e1d76a196",
+  "2e7fbd04facc57ca",
+  "6fdcf98f8328aa03",
+  "738079d768222ad9",
+  "a9597a4d6461b8da",
+  "dcd2ad98d467db01",
+  "ec55a434eef4e2ee"
+ ],
+ "databento/stageB/MNQ": [
+  "80934d12669a4f07",
+  "8b3bf7b7a5dbb77f",
+  "8ea01fceaa2124c5",
+  "d4aced93d2b52e13",
+  "d4b6440f4a926f43",
+  "e829d861e03ca335",
+  "eee364161884440f",
+  "facd3a6d1aa863f3"
  ]
 }
