@@ -304,6 +304,8 @@ def stage_v(run: Run) -> list[dict]:
 
 
 def _meta(run: Run, sr_std=None) -> None:
+    all_sr = run.prior_sharpes + run.sharpes
+    sr_std = float(np.std(all_sr, ddof=1)) if len(all_sr) > 1 else None
     run.save("meta", {"trials_used": run.trials, "lifetime_trials": run.lifetime_trials, "trial_budget": run.cfg["trial_budget"],
                       "stage_caps": run.cfg["stage_caps"], "stage_trials": run.family_used, "source": run.source,
                       "finished": datetime.now().isoformat(timespec="seconds"), "trial_sharpe_std": sr_std,

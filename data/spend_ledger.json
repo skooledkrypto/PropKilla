@@ -458,5 +458,15 @@
   "rows": 3473927,
   "cost_usd": 16.580793485045,
   "note": "5y 1-minute, unattended run 2026-12-05 (Connor pre-approved up to $56 total)"
+ },
+ {
+  "when": "2026-12-07T05:30:29+00:00",
+  "symbol": "M2K",
+  "schema": "tbbo",
+  "start": "2025-08-01",
+  "end": "2025-11-01",
+  "rows": 2582449,
+  "cost_usd": 5.387408435345,
+  "note": "order-flow pilot, M2K.v.0 (Round 3 Track B; Connor's cap $8)"
  }
 ]

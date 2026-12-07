@@ -1,0 +1,5131 @@
+[
+ {
+  "instrument": "MES",
+  "source": "r1",
+  "setup": "vwap_pullback",
+  "setup_params": {
+   "trend_min": 90
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 291,
+  "gross_exp": -1.443298969072165,
+  "net_exp": -2.943298969072165,
+  "net": -856.5,
+  "target_first": 0.4329896907216495,
+  "stop_first": 0.45017182130584193,
+  "neither": 0.11683848797250856,
+  "win_rate": 0.5120274914089347,
+  "active": 0.5843373493975904,
+  "trades_per_day": 0.5843373493975904,
+  "base_gross_exp": -1.4377147766323026,
+  "lift": -0.005584192439862301,
+  "z": -0.0009539918856185026,
+  "base_target_first": 0.43264604810996565,
+  "p_long": 0.4570446735395189,
+  "lift_h1": -1.4233963344788085,
+  "lift_h2": 1.2213686227861489,
+  "neighbour_z": 0.6180953120384338,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1",
+  "setup": "gap_fade",
+  "setup_params": {
+   "gap": 0.25
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 266,
+  "gross_exp": -9.30921052631579,
+  "net_exp": -10.80921052631579,
+  "net": -2875.25,
+  "target_first": 0.45112781954887216,
+  "stop_first": 0.5451127819548872,
+  "neither": 0.003759398496240629,
+  "win_rate": 0.45112781954887216,
+  "active": 0.5341365461847389,
+  "trades_per_day": 0.5341365461847389,
+  "base_gross_exp": -3.6964285714285716,
+  "lift": -5.612781954887218,
+  "z": -0.9140975841923304,
+  "base_target_first": 0.47844611528822056,
+  "p_long": 0.5225563909774437,
+  "lift_h1": -12.034340659340659,
+  "lift_h2": 0.5254726890756305,
+  "neighbour_z": -0.41530119242509705,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1",
+  "setup": "gap_go",
+  "setup_params": {
+   "gap": 0.25
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 266,
+  "gross_exp": 5.921052631578948,
+  "net_exp": 4.421052631578948,
+  "net": 1176.0,
+  "target_first": 0.5300751879699248,
+  "stop_first": 0.46616541353383456,
+  "neither": 0.003759398496240629,
+  "win_rate": 0.5338345864661654,
+  "active": 0.5341365461847389,
+  "trades_per_day": 0.5341365461847389,
+  "base_gross_exp": -2.5675125313283207,
+  "lift": 8.488565162907268,
+  "z": 1.381379549833685,
+  "base_target_first": 0.4855889724310776,
+  "p_long": 0.4774436090225564,
+  "lift_h1": 15.202127915943706,
+  "lift_h2": 2.071189001916556,
+  "neighbour_z": 0.28719636894245454,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1",
+  "setup": "pdh_break",
+  "setup_params": {},
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 243,
+  "gross_exp": -3.8631687242798356,
+  "net_exp": -5.363168724279835,
+  "net": -1303.25,
+  "target_first": 0.45267489711934156,
+  "stop_first": 0.4897119341563786,
+  "neither": 0.057613168724279906,
+  "win_rate": 0.4773662551440329,
+  "active": 0.4879518072289157,
+  "trades_per_day": 0.4879518072289157,
+  "base_gross_exp": -2.4152949245541837,
+  "lift": -1.4478737997256519,
+  "z": -0.20903644771545052,
+  "base_target_first": 0.4540466392318245,
+  "p_long": 0.5061728395061729,
+  "lift_h1": -5.334705075445816,
+  "lift_h2": 2.669532212689777,
+  "neighbour_z": 1.440834948727147,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1",
+  "setup": "nr_break",
+  "setup_params": {
+   "box_min": 30,
+   "k": 0.12
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 343,
+  "gross_exp": -1.348396501457726,
+  "net_exp": -2.848396501457726,
+  "net": -977.0,
+  "target_first": 0.34110787172011664,
+  "stop_first": 0.3177842565597668,
+  "neither": 0.34110787172011664,
+  "win_rate": 0.49854227405247814,
+  "active": 0.6887550200803213,
+  "trades_per_day": 0.6887550200803213,
+  "base_gross_exp": -2.7216752135471407,
+  "lift": 1.3732787120894148,
+  "z": 0.2622406406066484,
+  "base_target_first": 0.3158993392466912,
+  "p_long": 0.6005830903790087,
+  "lift_h1": -3.505458932794323,
+  "lift_h2": 5.843183593435409,
+  "neighbour_z": 1.4991977909561296,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1",
+  "setup": "nr_break",
+  "setup_params": {
+   "box_min": 60,
+   "k": 0.18
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 286,
+  "gross_exp": 5.410839160839161,
+  "net_exp": 3.910839160839161,
+  "net": 1118.5,
+  "target_first": 0.36363636363636365,
+  "stop_first": 0.3006993006993007,
+  "neither": 0.3356643356643357,
+  "win_rate": 0.513986013986014,
+  "active": 0.5742971887550201,
+  "trades_per_day": 0.5742971887550201,
+  "base_gross_exp": -3.0983342887303067,
+  "lift": 8.509173449569467,
+  "z": 1.4991977909561296,
+  "base_target_first": 0.31049732026357496,
+  "p_long": 0.5804195804195804,
+  "lift_h1": 10.848334288730307,
+  "lift_h2": 5.929216641671483,
+  "neighbour_z": 0.2622406406066484,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1",
+  "setup": "open_drive",
+  "setup_params": {
+   "k": 0.08
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 259,
+  "gross_exp": -9.633204633204633,
+  "net_exp": -11.133204633204633,
+  "net": -2883.5,
+  "target_first": 0.4362934362934363,
+  "stop_first": 0.5521235521235521,
+  "neither": 0.01158301158301156,
+  "win_rate": 0.44015444015444016,
+  "active": 0.5200803212851406,
+  "trades_per_day": 0.5200803212851406,
+  "base_gross_exp": -2.5366795366795363,
+  "lift": -7.096525096525097,
+  "z": -0.926882054830328,
+  "base_target_first": 0.48223938223938234,
+  "p_long": 0.5791505791505791,
+  "lift_h1": -9.738711088320464,
+  "lift_h2": -4.514847180877716,
+  "neighbour_z": -0.7063334555124224,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1",
+  "setup": "open_drive",
+  "setup_params": {
+   "k": 0.12
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 158,
+  "gross_exp": -7.0886075949367084,
+  "net_exp": -8.58860759493671,
+  "net": -1357.0,
+  "target_first": 0.44936708860759494,
+  "stop_first": 0.5443037974683544,
+  "neither": 0.006329113924050667,
+  "win_rate": 0.45569620253164556,
+  "active": 0.3172690763052209,
+  "trades_per_day": 0.3172690763052209,
+  "base_gross_exp": -1.0461497890295357,
+  "lift": -6.042457805907173,
+  "z": -0.7063334555124224,
+  "base_target_first": 0.4894514767932489,
+  "p_long": 0.6075949367088608,
+  "lift_h1": -5.397302591922846,
+  "lift_h2": -6.77479615691641,
+  "neighbour_z": -0.926882054830328,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1",
+  "setup": "climax_fade",
+  "setup_params": {
+   "k": 4.0
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 377,
+  "gross_exp": -6.087533156498674,
+  "net_exp": -7.587533156498674,
+  "net": -2860.5,
+  "target_first": 0.35278514588859416,
+  "stop_first": 0.40583554376657827,
+  "neither": 0.2413793103448275,
+  "win_rate": 0.46419098143236076,
+  "active": 0.7570281124497992,
+  "trades_per_day": 0.7570281124497992,
+  "base_gross_exp": -2.665381900388346,
+  "lift": -3.422151256110328,
+  "z": -0.8290634461333558,
+  "base_target_first": 0.3658273951684565,
+  "p_long": 0.5411140583554377,
+  "lift_h1": -11.276059541053094,
+  "lift_h2": -0.14476847555150352,
+  "neighbour_z": -0.1688294548351021,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1",
+  "setup": "clv_pressure",
+  "setup_params": {
+   "win": 60
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 138,
+  "gross_exp": 2.753623188405797,
+  "net_exp": 1.2536231884057971,
+  "net": 173.0,
+  "target_first": 0.427536231884058,
+  "stop_first": 0.4057971014492754,
+  "neither": 0.16666666666666663,
+  "win_rate": 0.5507246376811594,
+  "active": 0.27710843373493976,
+  "trades_per_day": 0.27710843373493976,
+  "base_gross_exp": -0.4474637681159422,
+  "lift": 3.2010869565217392,
+  "z": 0.39302397462050914,
+  "base_target_first": 0.4118357487922705,
+  "p_long": 0.6086956521739131,
+  "lift_h1": 9.409727919059337,
+  "lift_h2": -0.6701832907075873,
+  "neighbour_z": 0.17653578676642648,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1",
+  "setup": "wick_reject",
+  "setup_params": {
+   "n": 24,
+   "wick": 0.6
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 363,
+  "gross_exp": -4.696969696969697,
+  "net_exp": -6.196969696969697,
+  "net": -2249.5,
+  "target_first": 0.33884297520661155,
+  "stop_first": 0.38292011019283745,
+  "neither": 0.278236914600551,
+  "win_rate": 0.4325068870523416,
+  "active": 0.7289156626506024,
+  "trades_per_day": 0.7289156626506024,
+  "base_gross_exp": -2.995389314964127,
+  "lift": -1.7015803820055702,
+  "z": -0.3451567242155852,
+  "base_target_first": 0.3431537963792006,
+  "p_long": 0.5316804407713499,
+  "lift_h1": -5.228748616070355,
+  "lift_h2": 0.6444718837714665,
+  "neighbour_z": 0.058231677686578456,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1",
+  "setup": "burst_go",
+  "setup_params": {
+   "k": 2.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 136,
+  "gross_exp": 5.689338235294118,
+  "net_exp": 4.189338235294118,
+  "net": 569.75,
+  "target_first": 0.4485294117647059,
+  "stop_first": 0.36764705882352944,
+  "neither": 0.18382352941176472,
+  "win_rate": 0.5220588235294118,
+  "active": 0.27309236947791166,
+  "trades_per_day": 0.27309236947791166,
+  "base_gross_exp": -2.041360294117647,
+  "lift": 7.7306985294117645,
+  "z": 0.9527014965328741,
+  "base_target_first": 0.39632352941176474,
+  "p_long": 0.34558823529411764,
+  "lift_h1": 17.964437217194572,
+  "lift_h2": -1.6382171706710853,
+  "neighbour_z": 0.641717484676822,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1",
+  "setup": "burst_go",
+  "setup_params": {
+   "k": 3.0
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 53,
+  "gross_exp": 10.61320754716981,
+  "net_exp": 9.11320754716981,
+  "net": 483.0,
+  "target_first": 0.4716981132075472,
+  "stop_first": 0.32075471698113206,
+  "neither": 0.20754716981132076,
+  "win_rate": 0.5660377358490566,
+  "active": 0.10642570281124498,
+  "trades_per_day": 0.10642570281124498,
+  "base_gross_exp": 2.116352201257862,
+  "lift": 8.49685534591195,
+  "z": 0.641717484676822,
+  "base_target_first": 0.4226415094339622,
+  "p_long": 0.3584905660377358,
+  "lift_h1": 15.335570875665216,
+  "lift_h2": 1.9114255765199157,
+  "neighbour_z": 0.9527014965328741,
+  "killed_by": [
+   "fewer than 80 trades",
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1s",
+  "setup": "gap_fade",
+  "setup_params": {
+   "gap": 0.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 124,
+  "gross_exp": -6.875,
+  "net_exp": -8.375,
+  "net": -1038.5,
+  "target_first": 0.45161290322580644,
+  "stop_first": 0.5483870967741935,
+  "neither": 0.0,
+  "win_rate": 0.45161290322580644,
+  "active": 0.24899598393574296,
+  "trades_per_day": 0.24899598393574296,
+  "base_gross_exp": -2.7365591397849456,
+  "lift": -4.138440860215054,
+  "z": -0.41530119242509705,
+  "base_target_first": 0.4827956989247311,
+  "p_long": 0.5725806451612904,
+  "lift_h1": -7.471774193548388,
+  "lift_h2": -0.3453374119391923,
+  "neighbour_z": -0.9140975841923304,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1s",
+  "setup": "gap_go",
+  "setup_params": {
+   "gap": 0.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 124,
+  "gross_exp": 4.949596774193548,
+  "net_exp": 3.4495967741935485,
+  "net": 427.75,
+  "target_first": 0.5403225806451613,
+  "stop_first": 0.4596774193548387,
+  "neither": 5.551115123125783e-17,
+  "win_rate": 0.5403225806451613,
+  "active": 0.24899598393574296,
+  "trades_per_day": 0.24899598393574296,
+  "base_gross_exp": 2.2604166666666665,
+  "lift": 2.6891801075268815,
+  "z": 0.28719636894245454,
+  "base_target_first": 0.5169354838709677,
+  "p_long": 0.4274193548387097,
+  "lift_h1": 6.697916666666668,
+  "lift_h2": -1.8724856321839078,
+  "neighbour_z": 1.381379549833685,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1s",
+  "setup": "extreme_fade",
+  "setup_params": {
+   "k": 0.75
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 194,
+  "gross_exp": -8.253865979381443,
+  "net_exp": -9.753865979381443,
+  "net": -1892.25,
+  "target_first": 0.3556701030927835,
+  "stop_first": 0.4536082474226804,
+  "neither": 0.19072164948453602,
+  "win_rate": 0.44329896907216493,
+  "active": 0.3895582329317269,
+  "trades_per_day": 0.3895582329317269,
+  "base_gross_exp": -0.6670962199312714,
+  "lift": -7.5867697594501715,
+  "z": -1.0653880596957253,
+  "base_target_first": 0.40927835051546396,
+  "p_long": 0.5567010309278351,
+  "lift_h1": -6.124570446735396,
+  "lift_h2": -8.852134549299498,
+  "neighbour_z": -0.23689557449787033,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r1s",
+  "setup": "extreme_fade",
+  "setup_params": {
+   "k": 1.0
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 96,
+  "gross_exp": -4.53125,
+  "net_exp": -6.03125,
+  "net": -579.0,
+  "target_first": 0.375,
+  "stop_first": 0.4791666666666667,
+  "neither": 0.14583333333333331,
+  "win_rate": 0.4895833333333333,
+  "active": 0.1927710843373494,
+  "trades_per_day": 0.1927710843373494,
+  "base_gross_exp": -2.467013888888889,
+  "lift": -2.064236111111111,
+  "z": -0.23689557449787033,
+  "base_target_first": 0.4131944444444445,
+  "p_long": 0.6041666666666666,
+  "lift_h1": -4.378224206349206,
+  "lift_h2": -0.26446759259259256,
+  "neighbour_z": -1.0653880596957253,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r2",
+  "setup": "x_leader",
+  "setup_params": {
+   "leader": "MNQ",
+   "k": 1
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.1,
+   "rr": 1.0
+  },
+  "trades": 272,
+  "gross_exp": -3.5018382352941178,
+  "net_exp": -5.001838235294118,
+  "net": -1360.5,
+  "target_first": 0.4411764705882353,
+  "stop_first": 0.5588235294117647,
+  "neither": 0.0,
+  "win_rate": 0.4411764705882353,
+  "active": 0.5461847389558233,
+  "trades_per_day": 0.5461847389558233,
+  "base_gross_exp": -3.263407833616966,
+  "lift": -0.23843040167715168,
+  "z": -0.10004503398379072,
+  "base_target_first": 0.45300795632966356,
+  "p_long": 0.4742647058823529,
+  "lift_h1": 0.10806802779172342,
+  "lift_h2": -0.44960991786232407,
+  "neighbour_z": -0.14158531550511544,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r2",
+  "setup": "x_leader",
+  "setup_params": {
+   "leader": "MNQ",
+   "k": 3
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.1,
+   "rr": 1.0
+  },
+  "trades": 227,
+  "gross_exp": -3.2048458149779737,
+  "net_exp": -4.704845814977974,
+  "net": -1068.0,
+  "target_first": 0.44052863436123346,
+  "stop_first": 0.5594713656387665,
+  "neither": 0.0,
+  "win_rate": 0.44052863436123346,
+  "active": 0.45582329317269077,
+  "trades_per_day": 0.45582329317269077,
+  "base_gross_exp": -2.8542104475730246,
+  "lift": -0.35063536740494916,
+  "z": -0.14158531550511544,
+  "base_target_first": 0.45665739481887246,
+  "p_long": 0.4581497797356828,
+  "lift_h1": -0.16545247377529027,
+  "lift_h2": -0.47006491474581624,
+  "neighbour_z": -0.10004503398379072,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r2",
+  "setup": "x_div_fade",
+  "setup_params": {
+   "near": 0.05
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 60,
+  "gross_exp": -8.333333333333334,
+  "net_exp": -9.833333333333334,
+  "net": -590.0,
+  "target_first": 0.4,
+  "stop_first": 0.5,
+  "neither": 0.09999999999999998,
+  "win_rate": 0.4666666666666667,
+  "active": 0.12048192771084337,
+  "trades_per_day": 0.12048192771084337,
+  "base_gross_exp": -2.4043549905838044,
+  "lift": -5.928978342749529,
+  "z": -0.49858342911383235,
+  "base_target_first": 0.42961393596986824,
+  "p_long": 0.48333333333333334,
+  "lift_h1": -5.970645009416195,
+  "lift_h2": -5.908145009416195,
+  "neighbour_z": -9,
+  "killed_by": [
+   "fewer than 80 trades",
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r2",
+  "setup": "x_div_fade",
+  "setup_params": {
+   "near": 0.1
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 5,
+  "gross_exp": 2.0,
+  "net_exp": 0.5,
+  "net": 2.5,
+  "target_first": 0.4,
+  "stop_first": 0.4,
+  "neither": 0.19999999999999996,
+  "win_rate": 0.6,
+  "active": 0.010040160642570281,
+  "trades_per_day": 0.010040160642570281,
+  "base_gross_exp": null,
+  "lift": null,
+  "z": null,
+  "base_target_first": null,
+  "lift_h1": null,
+  "lift_h2": null,
+  "neighbour_z": -0.49858342911383235,
+  "killed_by": [
+   "fewer than 80 trades",
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r2",
+  "setup": "xs_mom",
+  "setup_params": {
+   "look": 90
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 371,
+  "gross_exp": -1.0680592991913747,
+  "net_exp": -2.5680592991913747,
+  "net": -952.75,
+  "target_first": 0.3611859838274933,
+  "stop_first": 0.38005390835579517,
+  "neither": 0.2587601078167115,
+  "win_rate": 0.49595687331536387,
+  "active": 0.7449799196787149,
+  "trades_per_day": 0.7449799196787149,
+  "base_gross_exp": -2.1264299677035527,
+  "lift": 1.058370668512178,
+  "z": 0.23179373487171945,
+  "base_target_first": 0.36043903742016953,
+  "p_long": 0.5309973045822103,
+  "lift_h1": 9.661395002668588,
+  "lift_h2": -4.337385821770131,
+  "neighbour_z": null,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r2",
+  "setup": "xs_rev",
+  "setup_params": {
+   "look": 90
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 373,
+  "gross_exp": -2.6306970509383376,
+  "net_exp": -4.130697050938338,
+  "net": -1540.75,
+  "target_first": 0.3672922252010724,
+  "stop_first": 0.3780160857908847,
+  "neither": 0.2546916890080429,
+  "win_rate": 0.46380697050938335,
+  "active": 0.748995983935743,
+  "trades_per_day": 0.748995983935743,
+  "base_gross_exp": -2.2427503838717984,
+  "lift": -0.38794666706653924,
+  "z": -0.07858168071855115,
+  "base_target_first": 0.36100278717099776,
+  "p_long": 0.4691689008042895,
+  "lift_h1": -8.39518065061096,
+  "lift_h2": 4.704373190889342,
+  "neighbour_z": null,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r2",
+  "setup": "xs_voladj",
+  "setup_params": {
+   "look": 60
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 366,
+  "gross_exp": -1.3490437158469946,
+  "net_exp": -2.8490437158469946,
+  "net": -1042.75,
+  "target_first": 0.3743169398907104,
+  "stop_first": 0.3770491803278688,
+  "neither": 0.2486338797814207,
+  "win_rate": 0.48633879781420764,
+  "active": 0.7349397590361446,
+  "trades_per_day": 0.7349397590361446,
+  "base_gross_exp": -2.6520220450632532,
+  "lift": 1.3029783292162587,
+  "z": 0.23621085877760586,
+  "base_target_first": 0.36090475834019503,
+  "p_long": 0.5191256830601093,
+  "lift_h1": -0.7307904549367468,
+  "lift_h2": 2.882604569335098,
+  "neighbour_z": 1.0060831974262558,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r2",
+  "setup": "xs_voladj",
+  "setup_params": {
+   "look": 120
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 242,
+  "gross_exp": 6.461776859504132,
+  "net_exp": 4.961776859504132,
+  "net": 1200.75,
+  "target_first": 0.359504132231405,
+  "stop_first": 0.30991735537190085,
+  "neither": 0.33057851239669417,
+  "win_rate": 0.5454545454545454,
+  "active": 0.4859437751004016,
+  "trades_per_day": 0.4859437751004016,
+  "base_gross_exp": 0.5137741046831956,
+  "lift": 5.948002754820937,
+  "z": 1.0060831974262558,
+  "base_target_first": 0.34132231404958674,
+  "p_long": 0.5661157024793388,
+  "lift_h1": 18.464591279932186,
+  "lift_h2": -3.4847885974368187,
+  "neighbour_z": 0.23621085877760586,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "r2",
+  "setup": "noise_break",
+  "setup_params": {
+   "mult": 1.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 361,
+  "gross_exp": 9.684903047091412,
+  "net_exp": 8.184903047091412,
+  "net": 2954.75,
+  "target_first": 0.5013850415512465,
+  "stop_first": 0.3656509695290859,
+  "neither": 0.1329639889196676,
+  "win_rate": 0.5595567867036011,
+  "active": 0.7248995983935743,
+  "trades_per_day": 0.7248995983935743,
+  "base_gross_exp": -0.8717845080823384,
+  "lift": 10.55668755517375,
+  "z": 2.0743135923236884,
+  "base_target_first": 0.43361763050869456,
+  "p_long": 0.44321329639889195,
+  "lift_h1": 13.605702636737309,
+  "lift_h2": 7.812573981766549,
+  "neighbour_z": 1.4418726604515313,
+  "killed_by": [],
+  "advance": true
+ },
+ {
+  "instrument": "MES",
+  "source": "new",
+  "setup": "streak_rev",
+  "setup_params": {
+   "n": 3
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 120,
+  "gross_exp": -9.958333333333334,
+  "net_exp": -11.458333333333334,
+  "net": -1375.0,
+  "target_first": 0.35,
+  "stop_first": 0.38333333333333336,
+  "neither": 0.26666666666666666,
+  "win_rate": 0.48333333333333334,
+  "active": 0.24096385542168675,
+  "trades_per_day": 0.24096385542168675,
+  "base_gross_exp": -2.998263888888889,
+  "lift": -6.960069444444445,
+  "z": -0.3902739991486491,
+  "base_target_first": 0.3586111111111111,
+  "p_long": 0.5416666666666666,
+  "lift_h1": -27.2235103046595,
+  "lift_h2": 14.70085009578544,
+  "neighbour_z": 0.7093654291306914,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "new",
+  "setup": "streak_rev",
+  "setup_params": {
+   "n": 4
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 55,
+  "gross_exp": 19.40909090909091,
+  "net_exp": 17.90909090909091,
+  "net": 985.0,
+  "target_first": 0.38181818181818183,
+  "stop_first": 0.2909090909090909,
+  "neither": 0.32727272727272727,
+  "win_rate": 0.5818181818181818,
+  "active": 0.11044176706827309,
+  "trades_per_day": 0.11044176706827309,
+  "base_gross_exp": 0.6060606060606065,
+  "lift": 18.803030303030305,
+  "z": 0.7093654291306914,
+  "base_target_first": 0.3381818181818182,
+  "p_long": 0.5272727272727272,
+  "lift_h1": 5.902560083594566,
+  "lift_h2": 33.19201631701631,
+  "neighbour_z": -0.3902739991486491,
+  "killed_by": [
+   "fewer than 80 trades",
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "new",
+  "setup": "d_a12",
+  "setup_params": {
+   "k": 0.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 256,
+  "gross_exp": -5.4638671875,
+  "net_exp": -6.9638671875,
+  "net": -1782.75,
+  "target_first": 0.34765625,
+  "stop_first": 0.38671875,
+  "neither": 0.265625,
+  "win_rate": 0.4921875,
+  "active": 0.5140562248995983,
+  "trades_per_day": 0.5140562248995983,
+  "base_gross_exp": -2.74072265625,
+  "lift": -2.72314453125,
+  "z": -0.21283726429735422,
+  "base_target_first": 0.35572916666666665,
+  "p_long": 0.69140625,
+  "lift_h1": -10.17919921875,
+  "lift_h2": 4.73291015625,
+  "neighbour_z": -0.008853616366873873,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "new",
+  "setup": "d_a12",
+  "setup_params": {
+   "k": 0.75
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 178,
+  "gross_exp": -11.060393258426966,
+  "net_exp": -12.560393258426966,
+  "net": -2235.75,
+  "target_first": 0.33146067415730335,
+  "stop_first": 0.4044943820224719,
+  "neither": 0.2640449438202247,
+  "win_rate": 0.47191011235955055,
+  "active": 0.357429718875502,
+  "trades_per_day": 0.357429718875502,
+  "base_gross_exp": -10.922986891385767,
+  "lift": -0.13740636704119957,
+  "z": -0.008853616366873873,
+  "base_target_first": 0.33277153558052436,
+  "p_long": 0.6797752808988764,
+  "lift_h1": -10.585633798269404,
+  "lift_h2": 9.851558319957196,
+  "neighbour_z": -0.21283726429735422,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "new",
+  "setup": "pwh_break",
+  "setup_params": {},
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 122,
+  "gross_exp": 1.598360655737705,
+  "net_exp": 0.09836065573770492,
+  "net": 12.0,
+  "target_first": 0.48360655737704916,
+  "stop_first": 0.4426229508196721,
+  "neither": 0.07377049180327871,
+  "win_rate": 0.5245901639344263,
+  "active": 0.24497991967871485,
+  "trades_per_day": 0.24497991967871485,
+  "base_gross_exp": -1.837090163934426,
+  "lift": 3.435450819672131,
+  "z": 0.3239882352528789,
+  "base_target_first": 0.4453551912568307,
+  "p_long": 0.5163934426229508,
+  "lift_h1": -2.477425965097832,
+  "lift_h2": 9.545423497267759,
+  "neighbour_z": 0.6031169565111704,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "new",
+  "setup": "nday_break",
+  "setup_params": {
+   "n": 10
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 127,
+  "gross_exp": 1.0236220472440944,
+  "net_exp": -0.4763779527559055,
+  "net": -60.5,
+  "target_first": 0.48031496062992124,
+  "stop_first": 0.44881889763779526,
+  "neither": 0.07086614173228345,
+  "win_rate": 0.5118110236220472,
+  "active": 0.25502008032128515,
+  "trades_per_day": 0.25502008032128515,
+  "base_gross_exp": -5.485892388451442,
+  "lift": 6.509514435695537,
+  "z": 0.6948772276227978,
+  "base_target_first": 0.42650918635170587,
+  "p_long": 0.4881889763779528,
+  "lift_h1": 3.3137612409104586,
+  "lift_h2": 9.46316511572417,
+  "neighbour_z": 0.7321765556164638,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MES",
+  "source": "new",
+  "setup": "nday_break",
+  "setup_params": {
+   "n": 20
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 90,
+  "gross_exp": 6.583333333333333,
+  "net_exp": 5.083333333333333,
+  "net": 457.5,
+  "target_first": 0.5111111111111111,
+  "stop_first": 0.43333333333333335,
+  "neither": 0.05555555555555558,
+  "win_rate": 0.5444444444444444,
+  "active": 0.18072289156626506,
+  "trades_per_day": 0.18072289156626506,
+  "base_gross_exp": -1.5800925925925928,
+  "lift": 8.163425925925926,
+  "z": 0.7321765556164638,
+  "base_target_first": 0.452962962962963,
+  "p_long": 0.5111111111111111,
+  "lift_h1": 5.663425925925926,
+  "lift_h2": 10.663425925925926,
+  "neighbour_z": 0.6948772276227978,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r1",
+  "setup": "vwap_pullback",
+  "setup_params": {
+   "trend_min": 90
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 293,
+  "gross_exp": 1.5273037542668946,
+  "net_exp": 0.027303754266894503,
+  "net": 8.000000000200089,
+  "target_first": 0.4300341296928328,
+  "stop_first": 0.39590443686006827,
+  "neither": 0.174061433447099,
+  "win_rate": 0.5187713310580204,
+  "active": 0.5883534136546185,
+  "trades_per_day": 0.5883534136546185,
+  "base_gross_exp": -0.8100113765636024,
+  "lift": 2.337315130830497,
+  "z": 0.6180953120384338,
+  "base_target_first": 0.40091012514220703,
+  "p_long": 0.4778156996587031,
+  "lift_h1": 4.951390686909023,
+  "lift_h2": -0.22377240721941016,
+  "neighbour_z": 0.4461468259495752,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r1",
+  "setup": "gap_fade",
+  "setup_params": {
+   "gap": 0.25
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 242,
+  "gross_exp": -7.061983471073487,
+  "net_exp": -8.561983471073486,
+  "net": -2071.9999999997835,
+  "target_first": 0.4256198347107438,
+  "stop_first": 0.5702479338842975,
+  "neither": 0.004132231404958664,
+  "win_rate": 0.4297520661157025,
+  "active": 0.4859437751004016,
+  "trades_per_day": 0.4859437751004016,
+  "base_gross_exp": -1.4513085399440726,
+  "lift": -5.610674931129414,
+  "z": -1.2682113854955057,
+  "base_target_first": 0.484297520661157,
+  "p_long": 0.5413223140495868,
+  "lift_h1": -11.195243184192961,
+  "lift_h2": -0.46932638068995836,
+  "neighbour_z": 0.06766995978944734,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r1",
+  "setup": "gap_go",
+  "setup_params": {
+   "gap": 0.25
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 242,
+  "gross_exp": 4.9669421487608165,
+  "net_exp": 3.4669421487608165,
+  "net": 839.0000000001176,
+  "target_first": 0.5537190082644629,
+  "stop_first": 0.44214876033057854,
+  "neither": 0.004132231404958608,
+  "win_rate": 0.5537190082644629,
+  "active": 0.4859437751004016,
+  "trades_per_day": 0.4859437751004016,
+  "base_gross_exp": 0.0761019283752209,
+  "lift": 4.890840220385596,
+  "z": 1.1122700384181365,
+  "base_target_first": 0.5006887052341598,
+  "p_long": 0.45867768595041325,
+  "lift_h1": 9.47993255438399,
+  "lift_h2": 0.665961563688661,
+  "neighbour_z": 0.1416092691672672,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r1",
+  "setup": "pdh_break",
+  "setup_params": {},
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 268,
+  "gross_exp": 5.231343283582528,
+  "net_exp": 3.731343283582528,
+  "net": 1000.0000000001176,
+  "target_first": 0.5,
+  "stop_first": 0.4141791044776119,
+  "neither": 0.08582089552238809,
+  "win_rate": 0.5410447761194029,
+  "active": 0.5381526104417671,
+  "trades_per_day": 0.5381526104417671,
+  "base_gross_exp": -0.11380597014866911,
+  "lift": 5.345149253731197,
+  "z": 1.440834948727147,
+  "base_target_first": 0.45907960199004977,
+  "p_long": 0.48507462686567165,
+  "lift_h1": 10.264599620942668,
+  "lift_h2": 0.9800031532477779,
+  "neighbour_z": 0.2508996876163915,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r1",
+  "setup": "open_drive",
+  "setup_params": {
+   "k": 0.12
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 235,
+  "gross_exp": -1.9382978723395625,
+  "net_exp": -3.4382978723395623,
+  "net": -807.9999999997972,
+  "target_first": 0.4723404255319149,
+  "stop_first": 0.5191489361702127,
+  "neither": 0.008510638297872353,
+  "win_rate": 0.4723404255319149,
+  "active": 0.4718875502008032,
+  "trades_per_day": 0.4718875502008032,
+  "base_gross_exp": -1.3757446808502194,
+  "lift": -0.5625531914893431,
+  "z": -0.13330888748568737,
+  "base_target_first": 0.48340425531914893,
+  "p_long": 0.5276595744680851,
+  "lift_h1": 2.321199226305507,
+  "lift_h2": -3.1002553191488107,
+  "neighbour_z": 0.5371206460273196,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r1",
+  "setup": "clv_pressure",
+  "setup_params": {
+   "win": 60
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 278,
+  "gross_exp": -1.4316546762581202,
+  "net_exp": -2.93165467625812,
+  "net": -814.9999999997574,
+  "target_first": 0.3129496402877698,
+  "stop_first": 0.37050359712230213,
+  "neither": 0.31654676258992803,
+  "win_rate": 0.48201438848920863,
+  "active": 0.5582329317269076,
+  "trades_per_day": 0.5582329317269076,
+  "base_gross_exp": -0.3768682526894108,
+  "lift": -1.0547864235687094,
+  "z": -0.3110327589506301,
+  "base_target_first": 0.3395341488542018,
+  "p_long": 0.5467625899280576,
+  "lift_h1": 1.6181269939489313,
+  "lift_h2": -3.8860947102725802,
+  "neighbour_z": 0.39302397462050914,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r1",
+  "setup": "wick_reject",
+  "setup_params": {
+   "n": 24,
+   "wick": 0.6
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 335,
+  "gross_exp": -0.22089552238706128,
+  "net_exp": -1.7208955223870612,
+  "net": -576.4999999996655,
+  "target_first": 0.3044776119402985,
+  "stop_first": 0.2746268656716418,
+  "neither": 0.42089552238805966,
+  "win_rate": 0.5044776119402985,
+  "active": 0.6726907630522089,
+  "trades_per_day": 0.6726907630522089,
+  "base_gross_exp": -0.40036182612383764,
+  "lift": 0.17946630373677636,
+  "z": 0.058231677686578456,
+  "base_target_first": 0.28553263492557895,
+  "p_long": 0.5253731343283582,
+  "lift_h1": -4.685164489664413,
+  "lift_h2": 4.220033957272191,
+  "neighbour_z": -0.0024436534398765033,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r1",
+  "setup": "burst_go",
+  "setup_params": {
+   "k": 2.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 111,
+  "gross_exp": -4.076576576575829,
+  "net_exp": -5.576576576575829,
+  "net": -618.999999999917,
+  "target_first": 0.27927927927927926,
+  "stop_first": 0.36936936936936937,
+  "neither": 0.3513513513513513,
+  "win_rate": 0.4144144144144144,
+  "active": 0.22289156626506024,
+  "trades_per_day": 0.22289156626506024,
+  "base_gross_exp": -2.4144144144137685,
+  "lift": -1.6621621621620606,
+  "z": -0.3063411846128416,
+  "base_target_first": 0.2975975975975976,
+  "p_long": 0.43243243243243246,
+  "lift_h1": 3.1689598689598597,
+  "lift_h2": -6.407014157013947,
+  "neighbour_z": -0.47783266272091995,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r1",
+  "setup": "burst_go",
+  "setup_params": {
+   "k": 3.0
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 43,
+  "gross_exp": -2.058139534882695,
+  "net_exp": -3.558139534882695,
+  "net": -152.9999999999559,
+  "target_first": 0.3023255813953488,
+  "stop_first": 0.3488372093023256,
+  "neither": 0.3488372093023256,
+  "win_rate": 0.4186046511627907,
+  "active": 0.08634538152610442,
+  "trades_per_day": 0.08634538152610442,
+  "base_gross_exp": 1.8612403100782204,
+  "lift": -3.9193798449609156,
+  "z": -0.47783266272091995,
+  "base_target_first": 0.3364341085271319,
+  "p_long": 0.4418604651162791,
+  "lift_h1": 1.444315245478497,
+  "lift_h2": -7.781240310077293,
+  "neighbour_z": -0.3063411846128416,
+  "killed_by": [
+   "fewer than 80 trades",
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r1",
+  "setup": "orb_vol",
+  "setup_params": {
+   "vol_x": 1.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 193,
+  "gross_exp": 4.4818652849745995,
+  "net_exp": 2.9818652849746,
+  "net": 575.5000000000978,
+  "target_first": 0.5284974093264249,
+  "stop_first": 0.40932642487046633,
+  "neither": 0.06217616580310881,
+  "win_rate": 0.5699481865284974,
+  "active": 0.38755020080321284,
+  "trades_per_day": 0.38755020080321284,
+  "base_gross_exp": 0.1696027633856939,
+  "lift": 4.312262521588906,
+  "z": 0.8585967885211471,
+  "base_target_first": 0.47271157167530226,
+  "p_long": 0.46113989637305697,
+  "lift_h1": 3.8747010340833135,
+  "lift_h2": 4.615484955912957,
+  "neighbour_z": 0.34819349668377014,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r1",
+  "setup": "vwap_rev",
+  "setup_params": {
+   "z": 2.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 329,
+  "gross_exp": -4.814589665652499,
+  "net_exp": -6.3145896656525,
+  "net": -2077.4999999996726,
+  "target_first": 0.3829787234042553,
+  "stop_first": 0.46808510638297873,
+  "neither": 0.14893617021276595,
+  "win_rate": 0.45288753799392095,
+  "active": 0.6606425702811245,
+  "trades_per_day": 0.6606425702811245,
+  "base_gross_exp": -1.5602631284080317,
+  "lift": -3.2543265372444674,
+  "z": -0.9345459201436531,
+  "base_target_first": 0.41442032023416037,
+  "p_long": 0.5592705167173252,
+  "lift_h1": -6.230434546009449,
+  "lift_h2": 0.00612300102035257,
+  "neighbour_z": null,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r1s",
+  "setup": "gap_fade",
+  "setup_params": {
+   "gap": 0.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 90,
+  "gross_exp": -2.0999999999991257,
+  "net_exp": -3.5999999999991257,
+  "net": -323.99999999992133,
+  "target_first": 0.4666666666666667,
+  "stop_first": 0.5333333333333333,
+  "neither": 0.0,
+  "win_rate": 0.4666666666666667,
+  "active": 0.18072289156626506,
+  "trades_per_day": 0.18072289156626506,
+  "base_gross_exp": -2.599814814813894,
+  "lift": 0.4998148148147683,
+  "z": 0.06766995978944734,
+  "base_target_first": 0.47518518518518515,
+  "p_long": 0.5666666666666667,
+  "lift_h1": -3.730185185185192,
+  "lift_h2": 5.787314814814718,
+  "neighbour_z": -1.2682113854955057,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r1s",
+  "setup": "gap_go",
+  "setup_params": {
+   "gap": 0.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 90,
+  "gross_exp": 0.44444444444488657,
+  "net_exp": -1.0555555555551135,
+  "net": -94.99999999996021,
+  "target_first": 0.5222222222222223,
+  "stop_first": 0.4777777777777778,
+  "neither": -5.551115123125783e-17,
+  "win_rate": 0.5222222222222223,
+  "active": 0.18072289156626506,
+  "trades_per_day": 0.18072289156626506,
+  "base_gross_exp": -0.6181481481476693,
+  "lift": 1.062592592592556,
+  "z": 0.1416092691672672,
+  "base_target_first": 0.497037037037037,
+  "p_long": 0.43333333333333335,
+  "lift_h1": 4.368148148148169,
+  "lift_h2": -3.069351851851961,
+  "neighbour_z": 1.1122700384181365,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r1s",
+  "setup": "extreme_fade",
+  "setup_params": {
+   "k": 0.75
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 204,
+  "gross_exp": -0.9583333333323837,
+  "net_exp": -2.4583333333323836,
+  "net": -501.4999999998063,
+  "target_first": 0.4019607843137255,
+  "stop_first": 0.4166666666666667,
+  "neither": 0.1813725490196078,
+  "win_rate": 0.4852941176470588,
+  "active": 0.40963855421686746,
+  "trades_per_day": 0.40963855421686746,
+  "base_gross_exp": -1.033333333332488,
+  "lift": 0.0750000000001042,
+  "z": 0.01814428284760462,
+  "base_target_first": 0.401797385620915,
+  "p_long": 0.5637254901960784,
+  "lift_h1": 3.1503546099293667,
+  "lift_h2": -2.553030303030357,
+  "neighbour_z": 1.145654833161926,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r1s",
+  "setup": "extreme_fade",
+  "setup_params": {
+   "k": 1.0
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 95,
+  "gross_exp": 5.7526315789483835,
+  "net_exp": 4.2526315789483835,
+  "net": 404.0000000000964,
+  "target_first": 0.42105263157894735,
+  "stop_first": 0.3263157894736842,
+  "neither": 0.25263157894736843,
+  "win_rate": 0.5473684210526316,
+  "active": 0.19076305220883535,
+  "trades_per_day": 0.19076305220883535,
+  "base_gross_exp": -0.910701754384986,
+  "lift": 6.6633333333333695,
+  "z": 1.145654833161926,
+  "base_target_first": 0.370877192982456,
+  "p_long": 0.6210526315789474,
+  "lift_h1": 4.92260651629089,
+  "lift_h2": 8.042777226084013,
+  "neighbour_z": 0.01814428284760462,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r2",
+  "setup": "x_leader",
+  "setup_params": {
+   "leader": "MES",
+   "k": 1
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.1,
+   "rr": 1.0
+  },
+  "trades": 424,
+  "gross_exp": -0.7252358490560755,
+  "net_exp": -2.2252358490560757,
+  "net": -943.499999999776,
+  "target_first": 0.4858490566037736,
+  "stop_first": 0.5141509433962265,
+  "neither": -1.1102230246251565e-16,
+  "win_rate": 0.4858490566037736,
+  "active": 0.8514056224899599,
+  "trades_per_day": 0.8514056224899599,
+  "base_gross_exp": -0.6355432576402104,
+  "lift": -0.08969259141586516,
+  "z": -0.06479251065364779,
+  "base_target_first": 0.48935629561841265,
+  "p_long": 0.47641509433962265,
+  "lift_h1": -0.9192954520365576,
+  "lift_h2": 0.38833136172988697,
+  "neighbour_z": -0.6051956461982554,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r2",
+  "setup": "x_leader",
+  "setup_params": {
+   "leader": "MES",
+   "k": 3
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.1,
+   "rr": 1.0
+  },
+  "trades": 367,
+  "gross_exp": -1.4196185286097167,
+  "net_exp": -2.9196185286097167,
+  "net": -1071.499999999766,
+  "target_first": 0.4659400544959128,
+  "stop_first": 0.5258855585831063,
+  "neither": 0.008174386920980936,
+  "win_rate": 0.4659400544959128,
+  "active": 0.7369477911646586,
+  "trades_per_day": 0.7369477911646586,
+  "base_gross_exp": -0.6791064258516648,
+  "lift": -0.7405121027580519,
+  "z": -0.6051956461982554,
+  "base_target_first": 0.48190715842031334,
+  "p_long": 0.4904632152588556,
+  "lift_h1": -0.91753222960988,
+  "lift_h2": -0.6555709935025376,
+  "neighbour_z": -0.06479251065364779,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r2",
+  "setup": "x_div_fade",
+  "setup_params": {
+   "near": 0.1
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 162,
+  "gross_exp": -3.5586419753078897,
+  "net_exp": -5.058641975307889,
+  "net": -819.4999999998781,
+  "target_first": 0.3950617283950617,
+  "stop_first": 0.47530864197530864,
+  "neither": 0.12962962962962965,
+  "win_rate": 0.4567901234567901,
+  "active": 0.3253012048192771,
+  "trades_per_day": 0.3253012048192771,
+  "base_gross_exp": -0.6472566002221127,
+  "lift": -2.9113853750857768,
+  "z": -0.5451510456547668,
+  "base_target_first": 0.43323813617092494,
+  "p_long": 0.49382716049382713,
+  "lift_h1": 0.3139232668893668,
+  "lift_h2": -5.491632288665892,
+  "neighbour_z": 1.3059126495143294,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "r2",
+  "setup": "noise_break",
+  "setup_params": {
+   "mult": 1.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 363,
+  "gross_exp": 0.48622589531731114,
+  "net_exp": -1.013774104682689,
+  "net": -367.99999999981605,
+  "target_first": 0.4132231404958678,
+  "stop_first": 0.39669421487603307,
+  "neither": 0.1900826446280992,
+  "win_rate": 0.5151515151515151,
+  "active": 0.7289156626506024,
+  "trades_per_day": 0.7289156626506024,
+  "base_gross_exp": -1.4157088972442464,
+  "lift": 1.9019347925615575,
+  "z": 0.6032026089824726,
+  "base_target_first": 0.3929405870788563,
+  "p_long": 0.4297520661157025,
+  "lift_h1": 1.6442803258161232,
+  "lift_h2": 2.1417727270320417,
+  "neighbour_z": 2.0743135923236884,
+  "killed_by": [
+   "lift over random below z 2.0"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "new",
+  "setup": "streak_rev",
+  "setup_params": {
+   "n": 3
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 105,
+  "gross_exp": -1.6952380952371056,
+  "net_exp": -3.1952380952371056,
+  "net": -335.4999999998961,
+  "target_first": 0.4095238095238095,
+  "stop_first": 0.41904761904761906,
+  "neither": 0.17142857142857143,
+  "win_rate": 0.49523809523809526,
+  "active": 0.21084337349397592,
+  "trades_per_day": 0.21084337349397592,
+  "base_gross_exp": -0.18380952380868126,
+  "lift": -1.5114285714284244,
+  "z": -0.11150840880780838,
+  "base_target_first": 0.4152380952380953,
+  "p_long": 0.5523809523809524,
+  "lift_h1": -5.476567834680813,
+  "lift_h2": 2.5299633699634327,
+  "neighbour_z": 0.15163543803945795,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "new",
+  "setup": "streak_rev",
+  "setup_params": {
+   "n": 4
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 46,
+  "gross_exp": -1.684782608694441,
+  "net_exp": -3.1847826086944413,
+  "net": -146.4999999999443,
+  "target_first": 0.3695652173913043,
+  "stop_first": 0.41304347826086957,
+  "neither": 0.2173913043478261,
+  "win_rate": 0.5,
+  "active": 0.09236947791164658,
+  "trades_per_day": 0.09236947791164658,
+  "base_gross_exp": -4.5568840579700565,
+  "lift": 2.8721014492756156,
+  "z": 0.15163543803945795,
+  "base_target_first": 0.3789855072463768,
+  "p_long": 0.6086956521739131,
+  "lift_h1": 2.991666666667132,
+  "lift_h2": 2.7525362318840987,
+  "neighbour_z": -0.11150840880780838,
+  "killed_by": [
+   "fewer than 80 trades",
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "new",
+  "setup": "d_a12",
+  "setup_params": {
+   "k": 0.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 264,
+  "gross_exp": 9.481060606061417,
+  "net_exp": 7.981060606061419,
+  "net": 2107.0000000002146,
+  "target_first": 0.42803030303030304,
+  "stop_first": 0.3787878787878788,
+  "neither": 0.19318181818181823,
+  "win_rate": 0.5606060606060606,
+  "active": 0.5301204819277109,
+  "trades_per_day": 0.5301204819277109,
+  "base_gross_exp": -2.138383838382894,
+  "lift": 11.619444444444312,
+  "z": 1.611125442710792,
+  "base_target_first": 0.3880050505050505,
+  "p_long": 0.571969696969697,
+  "lift_h1": 18.46638383838366,
+  "lift_h2": 5.462124845577993,
+  "neighbour_z": 0.6917544077512382,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "new",
+  "setup": "d_a12",
+  "setup_params": {
+   "k": 0.75
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 166,
+  "gross_exp": 4.52108433735036,
+  "net_exp": 3.0210843373503606,
+  "net": 501.50000000015984,
+  "target_first": 0.4036144578313253,
+  "stop_first": 0.3795180722891566,
+  "neither": 0.21686746987951805,
+  "win_rate": 0.5421686746987951,
+  "active": 0.3333333333333333,
+  "trades_per_day": 0.3333333333333333,
+  "base_gross_exp": -1.0696787148585265,
+  "lift": 5.590763052208887,
+  "z": 0.6917544077512382,
+  "base_target_first": 0.38012048192771086,
+  "p_long": 0.5662650602409639,
+  "lift_h1": 6.551160196340918,
+  "lift_h2": 4.675561067800717,
+  "neighbour_z": 1.611125442710792,
+  "killed_by": [
+   "lift over random below z 2.0"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "new",
+  "setup": "pwh_break",
+  "setup_params": {},
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 118,
+  "gross_exp": -0.86440677966025,
+  "net_exp": -2.36440677966025,
+  "net": -278.9999999999095,
+  "target_first": 0.4322033898305085,
+  "stop_first": 0.4491525423728814,
+  "neither": 0.11864406779661019,
+  "win_rate": 0.4915254237288136,
+  "active": 0.23694779116465864,
+  "trades_per_day": 0.23694779116465864,
+  "base_gross_exp": -1.8977401129935363,
+  "lift": 1.0333333333332861,
+  "z": 0.16871578942504473,
+  "base_target_first": 0.4217514124293786,
+  "p_long": 0.5169491525423728,
+  "lift_h1": 0.5088512241053331,
+  "lift_h2": 1.6341037493580326,
+  "neighbour_z": 0.6031169565111704,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "new",
+  "setup": "nday_break",
+  "setup_params": {
+   "n": 10
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 137,
+  "gross_exp": 0.014598540146312355,
+  "net_exp": -1.4854014598536875,
+  "net": -203.4999999999552,
+  "target_first": 0.43795620437956206,
+  "stop_first": 0.43795620437956206,
+  "neither": 0.12408759124087587,
+  "win_rate": 0.5255474452554745,
+  "active": 0.2751004016064257,
+  "trades_per_day": 0.2751004016064257,
+  "base_gross_exp": -2.2081508515809345,
+  "lift": 2.222749391727247,
+  "z": 0.4046285735447144,
+  "base_target_first": 0.421654501216545,
+  "p_long": 0.44525547445255476,
+  "lift_h1": 2.0588971202379733,
+  "lift_h2": 2.379579423009837,
+  "neighbour_z": 0.12778216614332796,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "M2K",
+  "source": "new",
+  "setup": "nday_break",
+  "setup_params": {
+   "n": 20
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 97,
+  "gross_exp": 0.8969072164950962,
+  "net_exp": -0.6030927835049038,
+  "net": -58.49999999997567,
+  "target_first": 0.4639175257731959,
+  "stop_first": 0.4329896907216495,
+  "neither": 0.1030927835051546,
+  "win_rate": 0.5360824742268041,
+  "active": 0.19477911646586346,
+  "trades_per_day": 0.19477911646586346,
+  "base_gross_exp": 0.12508591065342953,
+  "lift": 0.7718213058416666,
+  "z": 0.12778216614332796,
+  "base_target_first": 0.45360824742268047,
+  "p_long": 0.4329896907216495,
+  "lift_h1": -2.593835910653055,
+  "lift_h2": 4.068791640367109,
+  "neighbour_z": 0.4046285735447144,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r1",
+  "setup": "vwap_pullback",
+  "setup_params": {
+   "trend_min": 90
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 288,
+  "gross_exp": -7.434027777777778,
+  "net_exp": -8.934027777777779,
+  "net": -2573.0,
+  "target_first": 0.3888888888888889,
+  "stop_first": 0.5104166666666666,
+  "neither": 0.10069444444444453,
+  "win_rate": 0.4513888888888889,
+  "active": 0.5783132530120482,
+  "trades_per_day": 0.5783132530120482,
+  "base_gross_exp": -2.122511574074074,
+  "lift": -5.311516203703704,
+  "z": -1.3125093949785476,
+  "base_target_first": 0.4322916666666667,
+  "p_long": 0.4965277777777778,
+  "lift_h1": -8.678240305625174,
+  "lift_h2": -2.4226497162485066,
+  "neighbour_z": -0.13441387692614662,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r1",
+  "setup": "vwap_pullback",
+  "setup_params": {
+   "trend_min": 60
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 296,
+  "gross_exp": -2.126689189189189,
+  "net_exp": -3.626689189189189,
+  "net": -1073.5,
+  "target_first": 0.44256756756756754,
+  "stop_first": 0.46621621621621623,
+  "neither": 0.09121621621621623,
+  "win_rate": 0.4966216216216216,
+  "active": 0.5943775100401606,
+  "trades_per_day": 0.5943775100401606,
+  "base_gross_exp": -1.524831081081081,
+  "lift": -0.601858108108108,
+  "z": -0.13441387692614662,
+  "base_target_first": 0.4415540540540542,
+  "p_long": 0.5202702702702703,
+  "lift_h1": -4.24659749034749,
+  "lift_h2": 2.6690618503118504,
+  "neighbour_z": -1.3125093949785476,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r1",
+  "setup": "gap_fade",
+  "setup_params": {
+   "gap": 0.25
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 260,
+  "gross_exp": -4.990384615384615,
+  "net_exp": -6.490384615384615,
+  "net": -1687.5,
+  "target_first": 0.45384615384615384,
+  "stop_first": 0.5384615384615384,
+  "neither": 0.007692307692307776,
+  "win_rate": 0.45384615384615384,
+  "active": 0.5220883534136547,
+  "trades_per_day": 0.5220883534136547,
+  "base_gross_exp": -0.46878205128205136,
+  "lift": -4.5216025641025634,
+  "z": -0.8832135932731252,
+  "base_target_first": 0.49294871794871803,
+  "p_long": 0.5230769230769231,
+  "lift_h1": -5.020503663003662,
+  "lift_h2": -3.9395512820512817,
+  "neighbour_z": -0.2748342756775258,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r1",
+  "setup": "gap_go",
+  "setup_params": {
+   "gap": 0.25
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 260,
+  "gross_exp": 3.4346153846153844,
+  "net_exp": 1.9346153846153846,
+  "net": 503.0,
+  "target_first": 0.5269230769230769,
+  "stop_first": 0.4653846153846154,
+  "neither": 0.007692307692307665,
+  "win_rate": 0.5346153846153846,
+  "active": 0.5220883534136547,
+  "trades_per_day": 0.5220883534136547,
+  "base_gross_exp": -0.325,
+  "lift": 3.7596153846153846,
+  "z": 0.7145308110433567,
+  "base_target_first": 0.4946153846153847,
+  "p_long": 0.47692307692307695,
+  "lift_h1": 5.292857142857143,
+  "lift_h2": 1.9708333333333332,
+  "neighbour_z": 0.33866013296666814,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r1",
+  "setup": "pdh_break",
+  "setup_params": {},
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 255,
+  "gross_exp": -1.396078431372549,
+  "net_exp": -2.896078431372549,
+  "net": -738.5,
+  "target_first": 0.4549019607843137,
+  "stop_first": 0.4627450980392157,
+  "neither": 0.08235294117647063,
+  "win_rate": 0.4980392156862745,
+  "active": 0.5120481927710844,
+  "trades_per_day": 0.5120481927710844,
+  "base_gross_exp": 0.45339869281045747,
+  "lift": -1.8494771241830064,
+  "z": -0.36579798019570303,
+  "base_target_first": 0.4649673202614379,
+  "p_long": 0.5019607843137255,
+  "lift_h1": -5.0133986928104575,
+  "lift_h2": 1.1927551533433887,
+  "neighbour_z": 1.440834948727147,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r1",
+  "setup": "nr_break",
+  "setup_params": {
+   "box_min": 60,
+   "k": 0.18
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 323,
+  "gross_exp": 2.986068111455108,
+  "net_exp": 1.4860681114551084,
+  "net": 480.0,
+  "target_first": 0.3591331269349845,
+  "stop_first": 0.3188854489164087,
+  "neither": 0.32198142414860687,
+  "win_rate": 0.5046439628482973,
+  "active": 0.6485943775100401,
+  "trades_per_day": 0.6485943775100401,
+  "base_gross_exp": -0.2523653709649989,
+  "lift": 3.238433482420107,
+  "z": 0.8074899405014039,
+  "base_target_first": 0.3327434710063156,
+  "p_long": 0.5634674922600619,
+  "lift_h1": 5.837891686754473,
+  "lift_h2": 0.927803967456227,
+  "neighbour_z": 1.4991977909561296,
+  "killed_by": [
+   "lift over random below z 2.0"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r1",
+  "setup": "open_drive",
+  "setup_params": {
+   "k": 0.12
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 212,
+  "gross_exp": -9.25,
+  "net_exp": -10.75,
+  "net": -2279.0,
+  "target_first": 0.419811320754717,
+  "stop_first": 0.5707547169811321,
+  "neither": 0.009433962264150941,
+  "win_rate": 0.419811320754717,
+  "active": 0.42570281124497994,
+  "trades_per_day": 0.42570281124497994,
+  "base_gross_exp": -1.8317610062893084,
+  "lift": -7.418238993710691,
+  "z": -1.6114101792737228,
+  "base_target_first": 0.47861635220125787,
+  "p_long": 0.5943396226415094,
+  "lift_h1": -13.618734043215643,
+  "lift_h2": -1.7763471018187995,
+  "neighbour_z": 0.5371206460273196,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r1",
+  "setup": "clv_pressure",
+  "setup_params": {
+   "win": 60
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 199,
+  "gross_exp": -3.5653266331658293,
+  "net_exp": -5.065326633165829,
+  "net": -1008.0,
+  "target_first": 0.3316582914572864,
+  "stop_first": 0.40703517587939697,
+  "neither": 0.2613065326633166,
+  "win_rate": 0.46733668341708545,
+  "active": 0.39959839357429716,
+  "trades_per_day": 0.39959839357429716,
+  "base_gross_exp": -2.4809882747068674,
+  "lift": -1.0843383584589619,
+  "z": -0.2319820129981292,
+  "base_target_first": 0.35544388609715255,
+  "p_long": 0.5477386934673367,
+  "lift_h1": 1.4388830115489728,
+  "lift_h2": -3.38920403298544,
+  "neighbour_z": 0.39302397462050914,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r1",
+  "setup": "burst_go",
+  "setup_params": {
+   "k": 2.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 137,
+  "gross_exp": -1.0583941605839415,
+  "net_exp": -2.5583941605839415,
+  "net": -350.5,
+  "target_first": 0.39416058394160586,
+  "stop_first": 0.39416058394160586,
+  "neither": 0.21167883211678834,
+  "win_rate": 0.4744525547445255,
+  "active": 0.2751004016064257,
+  "trades_per_day": 0.2751004016064257,
+  "base_gross_exp": -0.08345498783454983,
+  "lift": -0.9749391727493917,
+  "z": -0.1603593070982351,
+  "base_target_first": 0.3961070559610705,
+  "p_long": 0.40145985401459855,
+  "lift_h1": -2.5698783454987835,
+  "lift_h2": 0.9544227297700337,
+  "neighbour_z": -0.3298514692598112,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r1",
+  "setup": "burst_go",
+  "setup_params": {
+   "k": 3.0
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 61,
+  "gross_exp": -1.1147540983606556,
+  "net_exp": -2.6147540983606556,
+  "net": -159.5,
+  "target_first": 0.4098360655737705,
+  "stop_first": 0.39344262295081966,
+  "neither": 0.19672131147540983,
+  "win_rate": 0.47540983606557374,
+  "active": 0.12248995983935743,
+  "trades_per_day": 0.12248995983935743,
+  "base_gross_exp": 1.8909836065573773,
+  "lift": -3.005737704918033,
+  "z": -0.3298514692598112,
+  "base_target_first": 0.42459016393442633,
+  "p_long": 0.39344262295081966,
+  "lift_h1": -0.3597336065573773,
+  "lift_h2": -5.925466365178067,
+  "neighbour_z": -0.1603593070982351,
+  "killed_by": [
+   "fewer than 80 trades",
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r1",
+  "setup": "orb_vol",
+  "setup_params": {
+   "vol_x": 1.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 263,
+  "gross_exp": 1.9771863117870723,
+  "net_exp": 0.47718631178707227,
+  "net": 125.5,
+  "target_first": 0.5057034220532319,
+  "stop_first": 0.4714828897338403,
+  "neither": 0.022813688212927785,
+  "win_rate": 0.5209125475285171,
+  "active": 0.5281124497991968,
+  "trades_per_day": 0.5281124497991968,
+  "base_gross_exp": 1.3076679340937896,
+  "lift": 0.6695183776932827,
+  "z": 0.13244771213342738,
+  "base_target_first": 0.5001267427122941,
+  "p_long": 0.49809885931558934,
+  "lift_h1": 5.971093127853114,
+  "lift_h2": -3.324334600760456,
+  "neighbour_z": 0.8585967885211471,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r1s",
+  "setup": "gap_fade",
+  "setup_params": {
+   "gap": 0.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 102,
+  "gross_exp": -3.0980392156862746,
+  "net_exp": -4.598039215686274,
+  "net": -469.0,
+  "target_first": 0.46078431372549017,
+  "stop_first": 0.5392156862745098,
+  "neither": 1.1102230246251565e-16,
+  "win_rate": 0.46078431372549017,
+  "active": 0.20481927710843373,
+  "trades_per_day": 0.20481927710843373,
+  "base_gross_exp": -0.9047385620915033,
+  "lift": -2.1933006535947714,
+  "z": -0.2748342756775258,
+  "base_target_first": 0.49444444444444446,
+  "p_long": 0.5588235294117647,
+  "lift_h1": 3.7473311546840957,
+  "lift_h2": -8.876511437908496,
+  "neighbour_z": -0.8832135932731252,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r1s",
+  "setup": "gap_go",
+  "setup_params": {
+   "gap": 0.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 102,
+  "gross_exp": 2.5980392156862746,
+  "net_exp": 1.0980392156862746,
+  "net": 112.0,
+  "target_first": 0.5392156862745098,
+  "stop_first": 0.46078431372549017,
+  "neither": 5.551115123125783e-17,
+  "win_rate": 0.5392156862745098,
+  "active": 0.20481927710843373,
+  "trades_per_day": 0.20481927710843373,
+  "base_gross_exp": -0.47532679738562095,
+  "lift": 3.0733660130718956,
+  "z": 0.33866013296666814,
+  "base_target_first": 0.49379084967320264,
+  "p_long": 0.4411764705882353,
+  "lift_h1": -2.8672657952069716,
+  "lift_h2": 9.756576797385621,
+  "neighbour_z": 0.7145308110433567,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r1s",
+  "setup": "extreme_fade",
+  "setup_params": {
+   "k": 0.75
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 184,
+  "gross_exp": -2.7717391304347827,
+  "net_exp": -4.271739130434782,
+  "net": -786.0,
+  "target_first": 0.40217391304347827,
+  "stop_first": 0.42391304347826086,
+  "neither": 0.17391304347826086,
+  "win_rate": 0.483695652173913,
+  "active": 0.36947791164658633,
+  "trades_per_day": 0.36947791164658633,
+  "base_gross_exp": -1.7285326086956523,
+  "lift": -1.0432065217391304,
+  "z": -0.18721439876997753,
+  "base_target_first": 0.39909420289855063,
+  "p_long": 0.532608695652174,
+  "lift_h1": -1.2772145177411292,
+  "lift_h2": -0.8333230614074403,
+  "neighbour_z": -0.1788662101608447,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r1s",
+  "setup": "extreme_fade",
+  "setup_params": {
+   "k": 1.0
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 89,
+  "gross_exp": -1.8651685393258426,
+  "net_exp": -3.365168539325843,
+  "net": -299.5,
+  "target_first": 0.4157303370786517,
+  "stop_first": 0.43820224719101125,
+  "neither": 0.14606741573033705,
+  "win_rate": 0.48314606741573035,
+  "active": 0.178714859437751,
+  "trades_per_day": 0.178714859437751,
+  "base_gross_exp": -0.3543071161048688,
+  "lift": -1.5108614232209738,
+  "z": -0.1788662101608447,
+  "base_target_first": 0.4194756554307116,
+  "p_long": 0.5842696629213483,
+  "lift_h1": -6.13458177278402,
+  "lift_h2": 3.2179434797412325,
+  "neighbour_z": -0.18721439876997753,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r2",
+  "setup": "x_leader",
+  "setup_params": {
+   "leader": "MES",
+   "k": 1
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.1,
+   "rr": 1.0
+  },
+  "trades": 170,
+  "gross_exp": -0.5147058823529411,
+  "net_exp": -2.014705882352941,
+  "net": -342.5,
+  "target_first": 0.48823529411764705,
+  "stop_first": 0.5117647058823529,
+  "neither": 0.0,
+  "win_rate": 0.48823529411764705,
+  "active": 0.3413654618473896,
+  "trades_per_day": 0.3413654618473896,
+  "base_gross_exp": -1.0887133078083304,
+  "lift": 0.5740074254553893,
+  "z": 0.3157151609410295,
+  "base_target_first": 0.4752523494604944,
+  "p_long": 0.4176470588235294,
+  "lift_h1": 2.96371330780833,
+  "lift_h2": -0.7294685103734877,
+  "neighbour_z": 0.6569177380413376,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r2",
+  "setup": "x_leader",
+  "setup_params": {
+   "leader": "MES",
+   "k": 3
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.1,
+   "rr": 1.0
+  },
+  "trades": 147,
+  "gross_exp": 1.6666666666666667,
+  "net_exp": 0.16666666666666666,
+  "net": 24.5,
+  "target_first": 0.5374149659863946,
+  "stop_first": 0.46258503401360546,
+  "neither": -5.551115123125783e-17,
+  "win_rate": 0.5374149659863946,
+  "active": 0.29518072289156627,
+  "trades_per_day": 0.29518072289156627,
+  "base_gross_exp": 0.013999161308358972,
+  "lift": 1.6526675053583078,
+  "z": 0.6569177380413376,
+  "base_target_first": 0.5036669462305471,
+  "p_long": 0.4013605442176871,
+  "lift_h1": 5.043693146383949,
+  "lift_h2": -0.20347284551888528,
+  "neighbour_z": 0.3157151609410295,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r2",
+  "setup": "x_div_fade",
+  "setup_params": {
+   "near": 0.05
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 291,
+  "gross_exp": -0.9690721649484536,
+  "net_exp": -2.4690721649484537,
+  "net": -718.5,
+  "target_first": 0.45017182130584193,
+  "stop_first": 0.4570446735395189,
+  "neither": 0.09278350515463923,
+  "win_rate": 0.4879725085910653,
+  "active": 0.5843373493975904,
+  "trades_per_day": 0.5843373493975904,
+  "base_gross_exp": -1.2013059350201838,
+  "lift": 0.23223377007173018,
+  "z": 0.05735778779577958,
+  "base_target_first": 0.44111720318313036,
+  "p_long": 0.4948453608247423,
+  "lift_h1": 0.8704235820790074,
+  "lift_h2": -0.32772632304433236,
+  "neighbour_z": 0.012052983228778444,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r2",
+  "setup": "x_div_fade",
+  "setup_params": {
+   "near": 0.1
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 121,
+  "gross_exp": -0.5619834710743802,
+  "net_exp": -2.06198347107438,
+  "net": -249.5,
+  "target_first": 0.4380165289256198,
+  "stop_first": 0.4297520661157025,
+  "neither": 0.1322314049586777,
+  "win_rate": 0.49586776859504134,
+  "active": 0.2429718875502008,
+  "trades_per_day": 0.2429718875502008,
+  "base_gross_exp": -0.641236216249585,
+  "lift": 0.07925274517520486,
+  "z": 0.012052983228778444,
+  "base_target_first": 0.4310959094381554,
+  "p_long": 0.45454545454545453,
+  "lift_h1": -3.1365415615281926,
+  "lift_h2": 2.671086962518242,
+  "neighbour_z": 0.05735778779577958,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "r2",
+  "setup": "noise_break",
+  "setup_params": {
+   "mult": 1.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 376,
+  "gross_exp": 2.9986702127659575,
+  "net_exp": 1.4986702127659575,
+  "net": 563.5,
+  "target_first": 0.45478723404255317,
+  "stop_first": 0.4148936170212766,
+  "neither": 0.13031914893617025,
+  "win_rate": 0.523936170212766,
+  "active": 0.7550200803212851,
+  "trades_per_day": 0.7550200803212851,
+  "base_gross_exp": -0.4937990543735225,
+  "lift": 3.49246926713948,
+  "z": 0.955102322418605,
+  "base_target_first": 0.43426690307328614,
+  "p_long": 0.4308510638297872,
+  "lift_h1": 7.094955123737685,
+  "lift_h2": 0.42237048294495105,
+  "neighbour_z": 2.0743135923236884,
+  "killed_by": [
+   "lift over random below z 2.0"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "new",
+  "setup": "streak_rev",
+  "setup_params": {
+   "n": 3
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 130,
+  "gross_exp": -3.580769230769231,
+  "net_exp": -5.0807692307692305,
+  "net": -660.5,
+  "target_first": 0.35384615384615387,
+  "stop_first": 0.38461538461538464,
+  "neither": 0.26153846153846144,
+  "win_rate": 0.5,
+  "active": 0.26104417670682734,
+  "trades_per_day": 0.26104417670682734,
+  "base_gross_exp": -0.8161538461538461,
+  "lift": -2.764615384615385,
+  "z": -0.21246263581454397,
+  "base_target_first": 0.36384615384615393,
+  "p_long": 0.5,
+  "lift_h1": -17.929747793190415,
+  "lift_h2": 10.642240802675584,
+  "neighbour_z": 0.4021438853619165,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "new",
+  "setup": "streak_rev",
+  "setup_params": {
+   "n": 4
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 67,
+  "gross_exp": 3.2611940298507465,
+  "net_exp": 1.7611940298507462,
+  "net": 118.0,
+  "target_first": 0.34328358208955223,
+  "stop_first": 0.3582089552238806,
+  "neither": 0.2985074626865672,
+  "win_rate": 0.5373134328358209,
+  "active": 0.13453815261044177,
+  "trades_per_day": 0.13453815261044177,
+  "base_gross_exp": -3.345771144278607,
+  "lift": 6.606965174129353,
+  "z": 0.4021438853619165,
+  "base_target_first": 0.33980099502487554,
+  "p_long": 0.4925373134328358,
+  "lift_h1": -10.872978855721392,
+  "lift_h2": 22.58862828713575,
+  "neighbour_z": -0.21246263581454397,
+  "killed_by": [
+   "fewer than 80 trades",
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "new",
+  "setup": "d_a12",
+  "setup_params": {
+   "k": 0.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 242,
+  "gross_exp": 6.892561983471074,
+  "net_exp": 5.392561983471074,
+  "net": 1305.0,
+  "target_first": 0.4049586776859504,
+  "stop_first": 0.371900826446281,
+  "neither": 0.22314049586776863,
+  "win_rate": 0.5454545454545454,
+  "active": 0.4859437751004016,
+  "trades_per_day": 0.4859437751004016,
+  "base_gross_exp": -1.9499311294765842,
+  "lift": 8.842493112947658,
+  "z": 1.1250620891816772,
+  "base_target_first": 0.37644628099173555,
+  "p_long": 0.6942148760330579,
+  "lift_h1": 5.149931129476585,
+  "lift_h2": 12.47452129341101,
+  "neighbour_z": 0.6550119371519382,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "new",
+  "setup": "d_a12",
+  "setup_params": {
+   "k": 0.75
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 154,
+  "gross_exp": 2.8344155844155843,
+  "net_exp": 1.3344155844155845,
+  "net": 205.5,
+  "target_first": 0.42207792207792205,
+  "stop_first": 0.38961038961038963,
+  "neither": 0.18831168831168832,
+  "win_rate": 0.5194805194805194,
+  "active": 0.3092369477911647,
+  "trades_per_day": 0.3092369477911647,
+  "base_gross_exp": -4.415692640692641,
+  "lift": 7.250108225108225,
+  "z": 0.6550119371519382,
+  "base_target_first": 0.38701298701298714,
+  "p_long": 0.7272727272727273,
+  "lift_h1": -2.774180777028878,
+  "lift_h2": 17.809025974025975,
+  "neighbour_z": 1.1250620891816772,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "new",
+  "setup": "pwh_break",
+  "setup_params": {},
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 109,
+  "gross_exp": 3.2477064220183487,
+  "net_exp": 1.7477064220183487,
+  "net": 190.5,
+  "target_first": 0.4954128440366973,
+  "stop_first": 0.3944954128440367,
+  "neither": 0.110091743119266,
+  "win_rate": 0.5412844036697247,
+  "active": 0.21887550200803213,
+  "trades_per_day": 0.21887550200803213,
+  "base_gross_exp": -1.2964831804281352,
+  "lift": 4.544189602446484,
+  "z": 0.6031169565111704,
+  "base_target_first": 0.4324159021406729,
+  "p_long": 0.4954128440366973,
+  "lift_h1": -1.6635168195718648,
+  "lift_h2": 9.804957756699322,
+  "neighbour_z": 0.3239882352528789,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "new",
+  "setup": "nday_break",
+  "setup_params": {
+   "n": 10
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 136,
+  "gross_exp": 0.3235294117647059,
+  "net_exp": -1.1764705882352942,
+  "net": -160.0,
+  "target_first": 0.4485294117647059,
+  "stop_first": 0.4117647058823529,
+  "neither": 0.13970588235294124,
+  "win_rate": 0.5073529411764706,
+  "active": 0.27309236947791166,
+  "trades_per_day": 0.27309236947791166,
+  "base_gross_exp": -0.16825980392156872,
+  "lift": 0.49178921568627465,
+  "z": 0.08861491684883438,
+  "base_target_first": 0.429656862745098,
+  "p_long": 0.5,
+  "lift_h1": -2.838782449599558,
+  "lift_h2": 4.12979826546003,
+  "neighbour_z": 0.49440546528940665,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MYM",
+  "source": "new",
+  "setup": "nday_break",
+  "setup_params": {
+   "n": 20
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 102,
+  "gross_exp": 2.1715686274509802,
+  "net_exp": 0.6715686274509803,
+  "net": 68.5,
+  "target_first": 0.47058823529411764,
+  "stop_first": 0.4215686274509804,
+  "neither": 0.10784313725490197,
+  "win_rate": 0.5392156862745098,
+  "active": 0.20481927710843373,
+  "trades_per_day": 0.20481927710843373,
+  "base_gross_exp": -1.6132352941176473,
+  "lift": 3.7848039215686278,
+  "z": 0.49440546528940665,
+  "base_target_first": 0.43300653594771243,
+  "p_long": 0.4803921568627451,
+  "lift_h1": -0.42450055493895644,
+  "lift_h2": 8.337725090036015,
+  "neighbour_z": 0.08861491684883438,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "r1",
+  "setup": "vwap_pullback",
+  "setup_params": {
+   "trend_min": 90
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 300,
+  "gross_exp": -3.0466666666665843,
+  "net_exp": -4.546666666666583,
+  "net": -1363.999999999975,
+  "target_first": 0.4066666666666667,
+  "stop_first": 0.49666666666666665,
+  "neither": 0.09666666666666662,
+  "win_rate": 0.4633333333333333,
+  "active": 0.5813953488372093,
+  "trades_per_day": 0.5813953488372093,
+  "base_gross_exp": -4.200777777777571,
+  "lift": 1.1541111111109865,
+  "z": 0.20228390941252075,
+  "base_target_first": 0.4205555555555556,
+  "p_long": 0.49333333333333335,
+  "lift_h1": 4.0145708812258745,
+  "lift_h2": -1.5218028673835846,
+  "neighbour_z": 0.6180953120384338,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "r1",
+  "setup": "pdh_break",
+  "setup_params": {},
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 202,
+  "gross_exp": -0.8811881188118813,
+  "net_exp": -2.381188118811881,
+  "net": -481.0,
+  "target_first": 0.46534653465346537,
+  "stop_first": 0.45544554455445546,
+  "neither": 0.07920792079207922,
+  "win_rate": 0.504950495049505,
+  "active": 0.39147286821705424,
+  "trades_per_day": 0.39147286821705424,
+  "base_gross_exp": -2.6798679867984903,
+  "lift": 1.798679867986609,
+  "z": 0.2895924848636393,
+  "base_target_first": 0.4427392739273927,
+  "p_long": 0.5,
+  "lift_h1": -1.0933278894900704,
+  "lift_h2": 4.470344177274589,
+  "neighbour_z": 1.440834948727147,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "r1",
+  "setup": "nr_break",
+  "setup_params": {
+   "box_min": 30,
+   "k": 0.12
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 240,
+  "gross_exp": -1.441666666666671,
+  "net_exp": -2.9416666666666713,
+  "net": -706.0000000000011,
+  "target_first": 0.21666666666666667,
+  "stop_first": 0.21666666666666667,
+  "neither": 0.5666666666666667,
+  "win_rate": 0.48333333333333334,
+  "active": 0.46511627906976744,
+  "trades_per_day": 0.46511627906976744,
+  "base_gross_exp": -1.2621170385866356,
+  "lift": -0.1795496280800355,
+  "z": -0.03991718501536921,
+  "base_target_first": 0.21630927475592746,
+  "p_long": 0.4375,
+  "lift_h1": -3.7624731253477663,
+  "lift_h2": 3.5248289029933804,
+  "neighbour_z": -0.9236041311717182,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "r1",
+  "setup": "nr_break",
+  "setup_params": {
+   "box_min": 60,
+   "k": 0.18
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 172,
+  "gross_exp": -6.127906976744144,
+  "net_exp": -7.627906976744144,
+  "net": -1311.9999999999927,
+  "target_first": 0.1744186046511628,
+  "stop_first": 0.20930232558139536,
+  "neither": 0.6162790697674418,
+  "win_rate": 0.4476744186046512,
+  "active": 0.3333333333333333,
+  "trades_per_day": 0.3333333333333333,
+  "base_gross_exp": -1.087421233963409,
+  "lift": -5.040485742780735,
+  "z": -0.9236041311717182,
+  "base_target_first": 0.18561018178521238,
+  "p_long": 0.46511627906976744,
+  "lift_h1": -9.582791531994008,
+  "lift_h2": 0.4335750801173124,
+  "neighbour_z": -0.03991718501536921,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "r1",
+  "setup": "open_drive",
+  "setup_params": {
+   "k": 0.08
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 251,
+  "gross_exp": 3.027888446215121,
+  "net_exp": 1.5278884462151208,
+  "net": 383.49999999999534,
+  "target_first": 0.5059760956175299,
+  "stop_first": 0.4820717131474104,
+  "neither": 0.01195219123505975,
+  "win_rate": 0.5139442231075697,
+  "active": 0.48643410852713176,
+  "trades_per_day": 0.48643410852713176,
+  "base_gross_exp": -1.426162018592324,
+  "lift": 4.4540504648074455,
+  "z": 0.8226780509230588,
+  "base_target_first": 0.48911022576361235,
+  "p_long": 0.4541832669322709,
+  "lift_h1": 9.672063657936599,
+  "lift_h2": -0.48081472559376914,
+  "neighbour_z": 0.8353989118475975,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "r1",
+  "setup": "open_drive",
+  "setup_params": {
+   "k": 0.12
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 164,
+  "gross_exp": 5.00609756097571,
+  "net_exp": 3.5060975609757095,
+  "net": 575.0000000000164,
+  "target_first": 0.524390243902439,
+  "stop_first": 0.4695121951219512,
+  "neither": 0.0060975609756097615,
+  "win_rate": 0.5304878048780488,
+  "active": 0.3178294573643411,
+  "trades_per_day": 0.3178294573643411,
+  "base_gross_exp": -1.0764227642275686,
+  "lift": 6.082520325203278,
+  "z": 0.8353989118475975,
+  "base_target_first": 0.4890243902439025,
+  "p_long": 0.4695121951219512,
+  "lift_h1": 12.039837398373876,
+  "lift_h2": 0.1252032520326819,
+  "neighbour_z": 0.8226780509230588,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "r1",
+  "setup": "clv_pressure",
+  "setup_params": {
+   "win": 60
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 238,
+  "gross_exp": 0.10504201680675876,
+  "net_exp": -1.3949579831932415,
+  "net": -331.9999999999915,
+  "target_first": 0.35294117647058826,
+  "stop_first": 0.35294117647058826,
+  "neither": 0.29411764705882343,
+  "win_rate": 0.5126050420168067,
+  "active": 0.46124031007751937,
+  "trades_per_day": 0.46124031007751937,
+  "base_gross_exp": -1.580244588717061,
+  "lift": 1.6852866055238198,
+  "z": 0.36107412200422545,
+  "base_target_first": 0.3440512949798385,
+  "p_long": 0.47058823529411764,
+  "lift_h1": 3.510937658023929,
+  "lift_h2": 0.3393686763084116,
+  "neighbour_z": 0.39302397462050914,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "r1",
+  "setup": "wick_reject",
+  "setup_params": {
+   "n": 24,
+   "wick": 0.6
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 276,
+  "gross_exp": -0.25724637681134355,
+  "net_exp": -1.7572463768113438,
+  "net": -484.9999999999309,
+  "target_first": 0.3115942028985507,
+  "stop_first": 0.32608695652173914,
+  "neither": 0.3623188405797101,
+  "win_rate": 0.48188405797101447,
+  "active": 0.5348837209302325,
+  "trades_per_day": 0.5348837209302325,
+  "base_gross_exp": -1.690124591371631,
+  "lift": 1.4328782145602874,
+  "z": 0.25319241134302817,
+  "base_target_first": 0.31372620464623,
+  "p_long": 0.4927536231884058,
+  "lift_h1": 3.8142625224060334,
+  "lift_h2": -1.203005179620119,
+  "neighbour_z": 0.058231677686578456,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "r1",
+  "setup": "burst_go",
+  "setup_params": {
+   "k": 2.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 163,
+  "gross_exp": -1.6441717791410408,
+  "net_exp": -3.1441717791410406,
+  "net": -512.4999999999897,
+  "target_first": 0.37423312883435583,
+  "stop_first": 0.38650306748466257,
+  "neither": 0.23926380368098155,
+  "win_rate": 0.5030674846625767,
+  "active": 0.31589147286821706,
+  "trades_per_day": 0.31589147286821706,
+  "base_gross_exp": -2.1916155419222907,
+  "lift": 0.5474437627812498,
+  "z": 0.08379455843543591,
+  "base_target_first": 0.35644171779141093,
+  "p_long": 0.4539877300613497,
+  "lift_h1": 5.086964379131666,
+  "lift_h2": -4.52267017236337,
+  "neighbour_z": 0.17667210909164213,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "r1",
+  "setup": "burst_go",
+  "setup_params": {
+   "k": 3.0
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 76,
+  "gross_exp": 2.421052631579372,
+  "net_exp": 0.9210526315793733,
+  "net": 70.00000000003237,
+  "target_first": 0.39473684210526316,
+  "stop_first": 0.34210526315789475,
+  "neither": 0.2631578947368421,
+  "win_rate": 0.5263157894736842,
+  "active": 0.14728682170542637,
+  "trades_per_day": 0.14728682170542637,
+  "base_gross_exp": 0.7157894736845982,
+  "lift": 1.7052631578947737,
+  "z": 0.17667210909164213,
+  "base_target_first": 0.3710526315789473,
+  "p_long": 0.5921052631578947,
+  "lift_h1": 7.264602683178437,
+  "lift_h2": -9.635789473683904,
+  "neighbour_z": 0.08379455843543591,
+  "killed_by": [
+   "fewer than 80 trades",
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "r1s",
+  "setup": "gap_fade",
+  "setup_params": {
+   "gap": 0.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 186,
+  "gross_exp": -2.8010752688173217,
+  "net_exp": -4.301075268817322,
+  "net": -800.0000000000219,
+  "target_first": 0.4731182795698925,
+  "stop_first": 0.5161290322580645,
+  "neither": 0.010752688172043001,
+  "win_rate": 0.4731182795698925,
+  "active": 0.36046511627906974,
+  "trades_per_day": 0.36046511627906974,
+  "base_gross_exp": -3.317025089605833,
+  "lift": 0.5159498207885114,
+  "z": 0.07231275453197476,
+  "base_target_first": 0.4648745519713262,
+  "p_long": 0.43548387096774194,
+  "lift_h1": 3.0592931308429865,
+  "lift_h2": -2.2560086182596244,
+  "neighbour_z": 0.06766995978944734,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "r1s",
+  "setup": "gap_go",
+  "setup_params": {
+   "gap": 0.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 186,
+  "gross_exp": -2.833333333332855,
+  "net_exp": -4.333333333332854,
+  "net": -805.999999999911,
+  "target_first": 0.46774193548387094,
+  "stop_first": 0.510752688172043,
+  "neither": 0.021505376344086002,
+  "win_rate": 0.478494623655914,
+  "active": 0.36046511627906974,
+  "trades_per_day": 0.36046511627906974,
+  "base_gross_exp": -3.1181003584224936,
+  "lift": 0.28476702508963836,
+  "z": 0.040217113365805246,
+  "base_target_first": 0.46362007168458774,
+  "p_long": 0.5645161290322581,
+  "lift_h1": -2.7891161364227504,
+  "lift_h2": 3.6349542910076345,
+  "neighbour_z": 1.381379549833685,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "r1s",
+  "setup": "extreme_fade",
+  "setup_params": {
+   "k": 0.75
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 214,
+  "gross_exp": 2.392523364486446,
+  "net_exp": 0.8925233644864466,
+  "net": 191.0000000000996,
+  "target_first": 0.4158878504672897,
+  "stop_first": 0.397196261682243,
+  "neither": 0.1869158878504673,
+  "win_rate": 0.5093457943925234,
+  "active": 0.41472868217054265,
+  "trades_per_day": 0.41472868217054265,
+  "base_gross_exp": -1.1557632398749778,
+  "lift": 3.548286604361424,
+  "z": 0.6330123226162685,
+  "base_target_first": 0.4023364485981308,
+  "p_long": 0.5607476635514018,
+  "lift_h1": 7.471078555190364,
+  "lift_h2": -0.679188216434812,
+  "neighbour_z": -0.06840000848804689,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "r1s",
+  "setup": "extreme_fade",
+  "setup_params": {
+   "k": 1.0
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 95,
+  "gross_exp": -4.368421052630816,
+  "net_exp": -5.868421052630817,
+  "net": -557.4999999999276,
+  "target_first": 0.3684210526315789,
+  "stop_first": 0.42105263157894735,
+  "neither": 0.21052631578947367,
+  "win_rate": 0.4631578947368421,
+  "active": 0.18410852713178294,
+  "trades_per_day": 0.18410852713178294,
+  "base_gross_exp": -3.7757894736838025,
+  "lift": -0.5926315789470133,
+  "z": -0.06840000848804689,
+  "base_target_first": 0.3764912280701755,
+  "p_long": 0.5684210526315789,
+  "lift_h1": -4.69359828141817,
+  "lift_h2": 3.7757894736853093,
+  "neighbour_z": 0.6330123226162685,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "r2",
+  "setup": "noise_break",
+  "setup_params": {
+   "mult": 1.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 365,
+  "gross_exp": 2.2328767123285216,
+  "net_exp": 0.732876712328521,
+  "net": 267.4999999999102,
+  "target_first": 0.4383561643835616,
+  "stop_first": 0.4191780821917808,
+  "neither": 0.14246575342465756,
+  "win_rate": 0.4876712328767123,
+  "active": 0.7073643410852714,
+  "trades_per_day": 0.7073643410852714,
+  "base_gross_exp": -0.634229656720396,
+  "lift": 2.8671063690489174,
+  "z": 0.6132568052243847,
+  "base_target_first": 0.4223762627446773,
+  "p_long": 0.42191780821917807,
+  "lift_h1": 9.796079367702855,
+  "lift_h2": -3.376187009946559,
+  "neighbour_z": 2.0743135923236884,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "new",
+  "setup": "eia_mom",
+  "setup_params": {
+   "w": 5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 68,
+  "gross_exp": -3.2499999999997184,
+  "net_exp": -4.749999999999719,
+  "net": -322.9999999999809,
+  "target_first": 0.47058823529411764,
+  "stop_first": 0.5147058823529411,
+  "neither": 0.014705882352941235,
+  "win_rate": 0.47058823529411764,
+  "active": 0.13178294573643412,
+  "trades_per_day": 0.13178294573643412,
+  "base_gross_exp": 0.9519607843141016,
+  "lift": -4.20196078431382,
+  "z": -0.38169937754575456,
+  "base_target_first": 0.5029411764705881,
+  "p_long": 0.5294117647058824,
+  "lift_h1": -0.18725490196097816,
+  "lift_h2": -8.216666666666663,
+  "neighbour_z": 1.1381126876046845,
+  "killed_by": [
+   "fewer than 80 trades",
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "new",
+  "setup": "eia_mom",
+  "setup_params": {
+   "w": 15
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 71,
+  "gross_exp": 12.619718309859715,
+  "net_exp": 11.119718309859715,
+  "net": 789.5000000000398,
+  "target_first": 0.5211267605633803,
+  "stop_first": 0.4225352112676056,
+  "neither": 0.05633802816901412,
+  "win_rate": 0.5492957746478874,
+  "active": 0.1375968992248062,
+  "trades_per_day": 0.1375968992248062,
+  "base_gross_exp": 0.24741784037599826,
+  "lift": 12.372300469483717,
+  "z": 1.1381126876046845,
+  "base_target_first": 0.47840375586854456,
+  "p_long": 0.5915492957746479,
+  "lift_h1": 30.209725016767177,
+  "lift_h2": -4.969640062597419,
+  "neighbour_z": -0.38169937754575456,
+  "killed_by": [
+   "fewer than 80 trades",
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "new",
+  "setup": "d_a12",
+  "setup_params": {
+   "k": 0.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 290,
+  "gross_exp": -4.303448275861606,
+  "net_exp": -5.803448275861606,
+  "net": -1682.9999999998656,
+  "target_first": 0.3758620689655172,
+  "stop_first": 0.3793103448275862,
+  "neither": 0.2448275862068966,
+  "win_rate": 0.49310344827586206,
+  "active": 0.562015503875969,
+  "trades_per_day": 0.562015503875969,
+  "base_gross_exp": -1.614482758620198,
+  "lift": -2.688965517241408,
+  "z": -0.29465079612419265,
+  "base_target_first": 0.37402298850574717,
+  "p_long": 0.5896551724137931,
+  "lift_h1": -6.621628352490804,
+  "lift_h2": 1.1898252243744352,
+  "neighbour_z": -0.24384741458304363,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "new",
+  "setup": "d_a12",
+  "setup_params": {
+   "k": 0.75
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 184,
+  "gross_exp": -6.478260869564747,
+  "net_exp": -7.978260869564748,
+  "net": -1467.9999999999136,
+  "target_first": 0.3532608695652174,
+  "stop_first": 0.3804347826086957,
+  "neither": 0.2663043478260869,
+  "win_rate": 0.5,
+  "active": 0.35658914728682173,
+  "trades_per_day": 0.35658914728682173,
+  "base_gross_exp": -2.8108695652168536,
+  "lift": -3.6673913043478934,
+  "z": -0.24384741458304363,
+  "base_target_first": 0.35634057971014493,
+  "p_long": 0.6141304347826086,
+  "lift_h1": -9.46870032725609,
+  "lift_h2": 2.26141901576708,
+  "neighbour_z": -0.29465079612419265,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "new",
+  "setup": "pwh_break",
+  "setup_params": {},
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 102,
+  "gross_exp": 14.068627450980324,
+  "net_exp": 12.568627450980324,
+  "net": 1281.9999999999932,
+  "target_first": 0.5490196078431373,
+  "stop_first": 0.3431372549019608,
+  "neither": 0.10784313725490191,
+  "win_rate": 0.5980392156862745,
+  "active": 0.19767441860465115,
+  "trades_per_day": 0.19767441860465115,
+  "base_gross_exp": -1.5535947712417597,
+  "lift": 15.622222222222085,
+  "z": 1.7658115079329912,
+  "base_target_first": 0.44411764705882356,
+  "p_long": 0.46078431372549017,
+  "lift_h1": 18.331372549019267,
+  "lift_h2": 12.574428104575262,
+  "neighbour_z": 0.6031169565111704,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "new",
+  "setup": "nday_break",
+  "setup_params": {
+   "n": 10
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 108,
+  "gross_exp": 3.8611111111110548,
+  "net_exp": 2.361111111111056,
+  "net": 254.99999999999406,
+  "target_first": 0.4722222222222222,
+  "stop_first": 0.4166666666666667,
+  "neither": 0.1111111111111111,
+  "win_rate": 0.5185185185185185,
+  "active": 0.20930232558139536,
+  "trades_per_day": 0.20930232558139536,
+  "base_gross_exp": -1.9287037037035284,
+  "lift": 5.789814814814584,
+  "z": 0.7524118611420759,
+  "base_target_first": 0.4342592592592592,
+  "p_long": 0.5092592592592593,
+  "lift_h1": 4.928703703703647,
+  "lift_h2": 6.788703703703272,
+  "neighbour_z": 0.27932136295470095,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MCL",
+  "source": "new",
+  "setup": "nday_break",
+  "setup_params": {
+   "n": 20
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 69,
+  "gross_exp": -0.5942028985503527,
+  "net_exp": -2.094202898550353,
+  "net": -144.49999999997436,
+  "target_first": 0.42028985507246375,
+  "stop_first": 0.463768115942029,
+  "neither": 0.11594202898550726,
+  "win_rate": 0.4927536231884058,
+  "active": 0.13372093023255813,
+  "trades_per_day": 0.13372093023255813,
+  "base_gross_exp": -3.3956521739126098,
+  "lift": 2.8014492753622573,
+  "z": 0.27932136295470095,
+  "base_target_first": 0.4120772946859903,
+  "p_long": 0.5797101449275363,
+  "lift_h1": 8.256763285024174,
+  "lift_h2": -3.1498023715416563,
+  "neighbour_z": 0.7524118611420759,
+  "killed_by": [
+   "fewer than 80 trades",
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1",
+  "setup": "vwap_pullback",
+  "setup_params": {
+   "trend_min": 90
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 290,
+  "gross_exp": 6.543103448275862,
+  "net_exp": 5.043103448275862,
+  "net": 1462.5,
+  "target_first": 0.45517241379310347,
+  "stop_first": 0.40344827586206894,
+  "neither": 0.1413793103448276,
+  "win_rate": 0.5344827586206896,
+  "active": 0.5823293172690763,
+  "trades_per_day": 0.5823293172690763,
+  "base_gross_exp": 1.6670689655172415,
+  "lift": 4.87603448275862,
+  "z": 0.4461468259495752,
+  "base_target_first": 0.43310344827586206,
+  "p_long": 0.4862068965517241,
+  "lift_h1": 0.3737473610133708,
+  "lift_h2": 9.50425970581143,
+  "neighbour_z": 0.015375862223768964,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1",
+  "setup": "vwap_pullback",
+  "setup_params": {
+   "trend_min": 60
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 298,
+  "gross_exp": -2.3758389261744965,
+  "net_exp": -3.8758389261744965,
+  "net": -1155.0,
+  "target_first": 0.4395973154362416,
+  "stop_first": 0.46308724832214765,
+  "neither": 0.09731543624161076,
+  "win_rate": 0.4966442953020134,
+  "active": 0.5983935742971888,
+  "trades_per_day": 0.5983935742971888,
+  "base_gross_exp": -2.5538590604026847,
+  "lift": 0.1780201342281882,
+  "z": 0.015375862223768964,
+  "base_target_first": 0.44138702460850116,
+  "p_long": 0.49328859060402686,
+  "lift_h1": 0.07272698493098684,
+  "lift_h2": 0.29846337694944713,
+  "neighbour_z": 0.4461468259495752,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1",
+  "setup": "gap_fade",
+  "setup_params": {
+   "gap": 0.25
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 252,
+  "gross_exp": -8.813492063492063,
+  "net_exp": -10.313492063492063,
+  "net": -2599.0,
+  "target_first": 0.45634920634920634,
+  "stop_first": 0.5357142857142857,
+  "neither": 0.00793650793650802,
+  "win_rate": 0.45634920634920634,
+  "active": 0.5060240963855421,
+  "trades_per_day": 0.5060240963855421,
+  "base_gross_exp": 0.4402777777777777,
+  "lift": -9.253769841269841,
+  "z": -0.7747457823939515,
+  "base_target_first": 0.4985449735449735,
+  "p_long": 0.5357142857142857,
+  "lift_h1": -2.2640482695810564,
+  "lift_h2": -15.8133547008547,
+  "neighbour_z": -0.8296363737725282,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1",
+  "setup": "gap_go",
+  "setup_params": {
+   "gap": 0.25
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 252,
+  "gross_exp": 7.6726190476190474,
+  "net_exp": 6.1726190476190474,
+  "net": 1555.5,
+  "target_first": 0.5317460317460317,
+  "stop_first": 0.4603174603174603,
+  "neither": 0.007936507936507964,
+  "win_rate": 0.5396825396825397,
+  "active": 0.5060240963855421,
+  "trades_per_day": 0.5060240963855421,
+  "base_gross_exp": 2.437764550264551,
+  "lift": 5.234854497354497,
+  "z": 0.47282481018519235,
+  "base_target_first": 0.5035714285714287,
+  "p_long": 0.4642857142857143,
+  "lift_h1": -1.1139940584612722,
+  "lift_h2": 11.193004680504679,
+  "neighbour_z": 0.8192979914995488,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1",
+  "setup": "pdh_break",
+  "setup_params": {},
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 255,
+  "gross_exp": 1.9058823529411764,
+  "net_exp": 0.40588235294117647,
+  "net": 103.5,
+  "target_first": 0.4745098039215686,
+  "stop_first": 0.44313725490196076,
+  "neither": 0.08235294117647063,
+  "win_rate": 0.5215686274509804,
+  "active": 0.5120481927710844,
+  "trades_per_day": 0.5120481927710844,
+  "base_gross_exp": -1.50078431372549,
+  "lift": 3.4066666666666663,
+  "z": 0.2508996876163915,
+  "base_target_first": 0.451764705882353,
+  "p_long": 0.5098039215686274,
+  "lift_h1": -12.888559948569592,
+  "lift_h2": 18.354167772372104,
+  "neighbour_z": 1.440834948727147,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1",
+  "setup": "nr_break",
+  "setup_params": {
+   "box_min": 60,
+   "k": 0.18
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 333,
+  "gross_exp": 9.627627627627628,
+  "net_exp": 8.127627627627628,
+  "net": 2706.5,
+  "target_first": 0.3213213213213213,
+  "stop_first": 0.26426426426426425,
+  "neither": 0.41441441441441446,
+  "win_rate": 0.5195195195195195,
+  "active": 0.6686746987951807,
+  "trades_per_day": 0.6686746987951807,
+  "base_gross_exp": 2.9594761047036915,
+  "lift": 6.668151522923937,
+  "z": 0.778562753630414,
+  "base_target_first": 0.29712963336430015,
+  "p_long": 0.6126126126126126,
+  "lift_h1": 10.065523895296309,
+  "lift_h2": 3.5260730282442854,
+  "neighbour_z": 1.4991977909561296,
+  "killed_by": [
+   "lift over random below z 2.0"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1",
+  "setup": "open_drive",
+  "setup_params": {
+   "k": 0.08
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 281,
+  "gross_exp": 5.451957295373665,
+  "net_exp": 3.9519572953736657,
+  "net": 1110.5,
+  "target_first": 0.5124555160142349,
+  "stop_first": 0.4875444839857651,
+  "neither": 0.0,
+  "win_rate": 0.5124555160142349,
+  "active": 0.5642570281124498,
+  "trades_per_day": 0.5642570281124498,
+  "base_gross_exp": 0.4777580071174378,
+  "lift": 4.974199288256227,
+  "z": 0.41140302760583264,
+  "base_target_first": 0.5040332147093713,
+  "p_long": 0.5266903914590747,
+  "lift_h1": 9.504880881771452,
+  "lift_h2": 0.2120230147803724,
+  "neighbour_z": 0.5371206460273196,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1",
+  "setup": "open_drive",
+  "setup_params": {
+   "k": 0.12
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 190,
+  "gross_exp": 4.7368421052631575,
+  "net_exp": 3.236842105263158,
+  "net": 615.0,
+  "target_first": 0.5105263157894737,
+  "stop_first": 0.48947368421052634,
+  "neither": -5.551115123125783e-17,
+  "win_rate": 0.5105263157894737,
+  "active": 0.3815261044176707,
+  "trades_per_day": 0.3815261044176707,
+  "base_gross_exp": -2.1323684210526315,
+  "lift": 6.869210526315789,
+  "z": 0.5371206460273196,
+  "base_target_first": 0.49350877192982456,
+  "p_long": 0.5684210526315789,
+  "lift_h1": 9.988751399776035,
+  "lift_h2": 3.8146600877192984,
+  "neighbour_z": 0.41140302760583264,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1",
+  "setup": "climax_fade",
+  "setup_params": {
+   "k": 4.0
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 209,
+  "gross_exp": -4.320574162679426,
+  "net_exp": -5.820574162679426,
+  "net": -1216.5,
+  "target_first": 0.37799043062200954,
+  "stop_first": 0.3875598086124402,
+  "neither": 0.23444976076555024,
+  "win_rate": 0.49760765550239233,
+  "active": 0.41967871485943775,
+  "trades_per_day": 0.41967871485943775,
+  "base_gross_exp": -2.463317384370016,
+  "lift": -1.8572567783094103,
+  "z": -0.1688294548351021,
+  "base_target_first": 0.373524720893142,
+  "p_long": 0.5550239234449761,
+  "lift_h1": -15.219115048062417,
+  "lift_h2": 5.46702108807372,
+  "neighbour_z": -0.8290634461333558,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1",
+  "setup": "clv_pressure",
+  "setup_params": {
+   "win": 60
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 146,
+  "gross_exp": 7.986301369863014,
+  "net_exp": 6.486301369863014,
+  "net": 947.0,
+  "target_first": 0.4178082191780822,
+  "stop_first": 0.3493150684931507,
+  "neither": 0.2328767123287671,
+  "win_rate": 0.541095890410959,
+  "active": 0.2931726907630522,
+  "trades_per_day": 0.2931726907630522,
+  "base_gross_exp": 5.491438356164384,
+  "lift": 2.4948630136986303,
+  "z": 0.17653578676642648,
+  "base_target_first": 0.413013698630137,
+  "p_long": 0.6643835616438356,
+  "lift_h1": -2.444563356164384,
+  "lift_h2": 6.350025058469763,
+  "neighbour_z": 0.39302397462050914,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1",
+  "setup": "wick_reject",
+  "setup_params": {
+   "n": 24,
+   "wick": 0.6
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 346,
+  "gross_exp": -1.4913294797687862,
+  "net_exp": -2.991329479768786,
+  "net": -1035.0,
+  "target_first": 0.3208092485549133,
+  "stop_first": 0.32947976878612717,
+  "neither": 0.3497109826589596,
+  "win_rate": 0.476878612716763,
+  "active": 0.6947791164658634,
+  "trades_per_day": 0.6947791164658634,
+  "base_gross_exp": -1.4705202312138728,
+  "lift": -0.020809248554913395,
+  "z": -0.0024436534398765033,
+  "base_target_first": 0.3215799614643545,
+  "p_long": 0.5260115606936416,
+  "lift_h1": 3.3865786253744568,
+  "lift_h2": -2.2543601515612472,
+  "neighbour_z": 0.058231677686578456,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1",
+  "setup": "burst_go",
+  "setup_params": {
+   "k": 2.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 111,
+  "gross_exp": -0.5135135135135135,
+  "net_exp": -2.0135135135135136,
+  "net": -223.5,
+  "target_first": 0.4144144144144144,
+  "stop_first": 0.36936936936936937,
+  "neither": 0.21621621621621623,
+  "win_rate": 0.4954954954954955,
+  "active": 0.22289156626506024,
+  "trades_per_day": 0.22289156626506024,
+  "base_gross_exp": -3.370570570570571,
+  "lift": 2.8570570570570575,
+  "z": 0.1849126680197096,
+  "base_target_first": 0.38798798798798795,
+  "p_long": 0.3783783783783784,
+  "lift_h1": 1.9935213902427023,
+  "lift_h2": 3.910570570570571,
+  "neighbour_z": -0.526776492388989,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1",
+  "setup": "burst_go",
+  "setup_params": {
+   "k": 3.0
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 53,
+  "gross_exp": -20.20754716981132,
+  "net_exp": -21.70754716981132,
+  "net": -1150.5,
+  "target_first": 0.33962264150943394,
+  "stop_first": 0.4339622641509434,
+  "neither": 0.2264150943396227,
+  "win_rate": 0.41509433962264153,
+  "active": 0.10642570281124498,
+  "trades_per_day": 0.10642570281124498,
+  "base_gross_exp": -8.467295597484277,
+  "lift": -11.740251572327043,
+  "z": -0.526776492388989,
+  "base_target_first": 0.36100628930817613,
+  "p_long": 0.3018867924528302,
+  "lift_h1": -22.291963661774982,
+  "lift_h2": -0.7827044025157228,
+  "neighbour_z": 0.1849126680197096,
+  "killed_by": [
+   "fewer than 80 trades",
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1",
+  "setup": "orb_vol",
+  "setup_params": {
+   "vol_x": 1.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 256,
+  "gross_exp": 3.89453125,
+  "net_exp": 2.39453125,
+  "net": 613.0,
+  "target_first": 0.50390625,
+  "stop_first": 0.4765625,
+  "neither": 0.01953125,
+  "win_rate": 0.515625,
+  "active": 0.5140562248995983,
+  "trades_per_day": 0.5140562248995983,
+  "base_gross_exp": -0.4471354166666667,
+  "lift": 4.341666666666667,
+  "z": 0.34819349668377014,
+  "base_target_first": 0.4890625,
+  "p_long": 0.484375,
+  "lift_h1": 12.350196641156463,
+  "lift_h2": -0.6256493934599155,
+  "neighbour_z": 0.8585967885211471,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1s",
+  "setup": "gap_fade",
+  "setup_params": {
+   "gap": 0.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 117,
+  "gross_exp": -15.931623931623932,
+  "net_exp": -17.431623931623932,
+  "net": -2039.5,
+  "target_first": 0.42735042735042733,
+  "stop_first": 0.5726495726495726,
+  "neither": 0.0,
+  "win_rate": 0.42735042735042733,
+  "active": 0.23493975903614459,
+  "trades_per_day": 0.23493975903614459,
+  "base_gross_exp": -2.3981481481481484,
+  "lift": -13.533475783475783,
+  "z": -0.8296363737725282,
+  "base_target_first": 0.49430199430199434,
+  "p_long": 0.5384615384615384,
+  "lift_h1": -6.705300127713921,
+  "lift_h2": -20.24591964846202,
+  "neighbour_z": -0.7747457823939515,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1s",
+  "setup": "gap_go",
+  "setup_params": {
+   "gap": 0.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 117,
+  "gross_exp": 14.076923076923077,
+  "net_exp": 12.576923076923077,
+  "net": 1471.5,
+  "target_first": 0.5641025641025641,
+  "stop_first": 0.4358974358974359,
+  "neither": 0.0,
+  "win_rate": 0.5641025641025641,
+  "active": 0.23493975903614459,
+  "trades_per_day": 0.23493975903614459,
+  "base_gross_exp": 0.5368945868945869,
+  "lift": 13.54002849002849,
+  "z": 0.8192979914995488,
+  "base_target_first": 0.5017094017094017,
+  "p_long": 0.46153846153846156,
+  "lift_h1": 8.066553688967483,
+  "lift_h2": 18.920732531749483,
+  "neighbour_z": 0.47282481018519235,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1s",
+  "setup": "extreme_fade",
+  "setup_params": {
+   "k": 0.75
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 194,
+  "gross_exp": -23.644329896907216,
+  "net_exp": -25.144329896907216,
+  "net": -4878.0,
+  "target_first": 0.3247422680412371,
+  "stop_first": 0.4845360824742268,
+  "neither": 0.19072164948453613,
+  "win_rate": 0.4020618556701031,
+  "active": 0.3895582329317269,
+  "trades_per_day": 0.3895582329317269,
+  "base_gross_exp": -0.2583333333333333,
+  "lift": -23.385996563573883,
+  "z": -2.1127361488947085,
+  "base_target_first": 0.40601374570446747,
+  "p_long": 0.5257731958762887,
+  "lift_h1": -25.670238095238094,
+  "lift_h2": -21.367880258899678,
+  "neighbour_z": -0.6795696407689955,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r1s",
+  "setup": "extreme_fade",
+  "setup_params": {
+   "k": 1.0
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 97,
+  "gross_exp": -16.70618556701031,
+  "net_exp": -18.20618556701031,
+  "net": -1766.0,
+  "target_first": 0.28865979381443296,
+  "stop_first": 0.4329896907216495,
+  "neither": 0.27835051546391754,
+  "win_rate": 0.4329896907216495,
+  "active": 0.19477911646586346,
+  "trades_per_day": 0.19477911646586346,
+  "base_gross_exp": -5.560137457044673,
+  "lift": -11.146048109965635,
+  "z": -0.6795696407689955,
+  "base_target_first": 0.331958762886598,
+  "p_long": 0.5773195876288659,
+  "lift_h1": -22.265949499477067,
+  "lift_h2": -1.116333131190621,
+  "neighbour_z": -2.1127361488947085,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r2",
+  "setup": "x_leader",
+  "setup_params": {
+   "leader": "MES",
+   "k": 1
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.1,
+   "rr": 1.0
+  },
+  "trades": 120,
+  "gross_exp": -2.4458333333333333,
+  "net_exp": -3.9458333333333333,
+  "net": -473.5,
+  "target_first": 0.4666666666666667,
+  "stop_first": 0.5333333333333333,
+  "neither": 0.0,
+  "win_rate": 0.4666666666666667,
+  "active": 0.24096385542168675,
+  "trades_per_day": 0.24096385542168675,
+  "base_gross_exp": -1.2529166666666667,
+  "lift": -1.1929166666666666,
+  "z": -0.19445124342435835,
+  "base_target_first": 0.4836111111111112,
+  "p_long": 0.45,
+  "lift_h1": -1.187559523809524,
+  "lift_h2": -1.1958012820512822,
+  "neighbour_z": -0.7093411986057655,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r2",
+  "setup": "x_leader",
+  "setup_params": {
+   "leader": "MES",
+   "k": 3
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.1,
+   "rr": 1.0
+  },
+  "trades": 94,
+  "gross_exp": -10.388297872340425,
+  "net_exp": -11.888297872340425,
+  "net": -1117.5,
+  "target_first": 0.4148936170212766,
+  "stop_first": 0.5851063829787234,
+  "neither": 0.0,
+  "win_rate": 0.4148936170212766,
+  "active": 0.18875502008032127,
+  "trades_per_day": 0.18875502008032127,
+  "base_gross_exp": -5.382978723404255,
+  "lift": -5.00531914893617,
+  "z": -0.7093411986057655,
+  "base_target_first": 0.4468085106382979,
+  "p_long": 0.4148936170212766,
+  "lift_h1": -13.851396276595745,
+  "lift_h2": -0.43960192175703483,
+  "neighbour_z": -0.19445124342435835,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r2",
+  "setup": "x_div_fade",
+  "setup_params": {
+   "near": 0.05
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 264,
+  "gross_exp": 4.149621212121212,
+  "net_exp": 2.649621212121212,
+  "net": 699.5,
+  "target_first": 0.4621212121212121,
+  "stop_first": 0.4166666666666667,
+  "neither": 0.12121212121212116,
+  "win_rate": 0.5265151515151515,
+  "active": 0.5301204819277109,
+  "trades_per_day": 0.5301204819277109,
+  "base_gross_exp": -1.6922348484848484,
+  "lift": 5.8418560606060606,
+  "z": 0.5527612600578886,
+  "base_target_first": 0.4319444444444444,
+  "p_long": 0.4583333333333333,
+  "lift_h1": 0.9133886946386945,
+  "lift_h2": 9.045359848484848,
+  "neighbour_z": 1.3059126495143294,
+  "killed_by": [
+   "lift over random below z 2.0"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r2",
+  "setup": "x_div_fade",
+  "setup_params": {
+   "near": 0.1
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 98,
+  "gross_exp": 20.290816326530614,
+  "net_exp": 18.790816326530614,
+  "net": 1841.5,
+  "target_first": 0.5306122448979592,
+  "stop_first": 0.3673469387755102,
+  "neither": 0.10204081632653056,
+  "win_rate": 0.5918367346938775,
+  "active": 0.19678714859437751,
+  "trades_per_day": 0.19678714859437751,
+  "base_gross_exp": 0.10527210884353716,
+  "lift": 20.185544217687077,
+  "z": 1.3059126495143294,
+  "base_target_first": 0.4527210884353741,
+  "p_long": 0.37755102040816324,
+  "lift_h1": 25.839172335600907,
+  "lift_h2": 18.035572961579,
+  "neighbour_z": 0.5527612600578886,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "r2",
+  "setup": "noise_break",
+  "setup_params": {
+   "mult": 1.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 380,
+  "gross_exp": 11.44078947368421,
+  "net_exp": 9.94078947368421,
+  "net": 3777.5,
+  "target_first": 0.4763157894736842,
+  "stop_first": 0.3815789473684211,
+  "neither": 0.14210526315789468,
+  "win_rate": 0.5447368421052632,
+  "active": 0.7630522088353414,
+  "trades_per_day": 0.7630522088353414,
+  "base_gross_exp": -1.3743190459692476,
+  "lift": 12.815108519653458,
+  "z": 1.4418726604515313,
+  "base_target_first": 0.42422281135427026,
+  "p_long": 0.48157894736842105,
+  "lift_h1": 17.37152574987986,
+  "lift_h2": 8.757403623083675,
+  "neighbour_z": 2.0743135923236884,
+  "killed_by": [
+   "lift over random below z 2.0"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "new",
+  "setup": "streak_rev",
+  "setup_params": {
+   "n": 3
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 117,
+  "gross_exp": -5.538461538461538,
+  "net_exp": -7.038461538461538,
+  "net": -823.5,
+  "target_first": 0.37606837606837606,
+  "stop_first": 0.37606837606837606,
+  "neither": 0.24786324786324787,
+  "win_rate": 0.4700854700854701,
+  "active": 0.23493975903614459,
+  "trades_per_day": 0.23493975903614459,
+  "base_gross_exp": -3.7300569800569803,
+  "lift": -1.808404558404558,
+  "z": -0.058159131802054086,
+  "base_target_first": 0.3678062678062679,
+  "p_long": 0.5042735042735043,
+  "lift_h1": -8.638364072574598,
+  "lift_h2": 4.68005698005698,
+  "neighbour_z": 0.7674892392729118,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "new",
+  "setup": "streak_rev",
+  "setup_params": {
+   "n": 4
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 50,
+  "gross_exp": 32.05,
+  "net_exp": 30.55,
+  "net": 1527.5,
+  "target_first": 0.46,
+  "stop_first": 0.34,
+  "neither": 0.2,
+  "win_rate": 0.56,
+  "active": 0.10040160642570281,
+  "trades_per_day": 0.10040160642570281,
+  "base_gross_exp": -0.8763333333333332,
+  "lift": 32.92633333333333,
+  "z": 0.7674892392729118,
+  "base_target_first": 0.3993333333333334,
+  "p_long": 0.44,
+  "lift_h1": 11.828714285714286,
+  "lift_h2": 48.20391954022989,
+  "neighbour_z": -0.058159131802054086,
+  "killed_by": [
+   "fewer than 80 trades",
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "new",
+  "setup": "d_a12",
+  "setup_params": {
+   "k": 0.5
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 268,
+  "gross_exp": -10.938432835820896,
+  "net_exp": -12.438432835820896,
+  "net": -3333.5,
+  "target_first": 0.34328358208955223,
+  "stop_first": 0.3880597014925373,
+  "neither": 0.26865671641791045,
+  "win_rate": 0.48507462686567165,
+  "active": 0.5381526104417671,
+  "trades_per_day": 0.5381526104417671,
+  "base_gross_exp": 2.529228855721393,
+  "lift": -13.46766169154229,
+  "z": -0.6488196692060129,
+  "base_target_first": 0.36840796019900496,
+  "p_long": 0.6194029850746269,
+  "lift_h1": -23.138717906816282,
+  "lift_h2": -3.3536563366374237,
+  "neighbour_z": -0.7011182512366636,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "new",
+  "setup": "d_a12",
+  "setup_params": {
+   "k": 0.75
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.5,
+   "rr": 1.0
+  },
+  "trades": 178,
+  "gross_exp": -11.280898876404494,
+  "net_exp": -12.780898876404494,
+  "net": -2275.0,
+  "target_first": 0.34269662921348315,
+  "stop_first": 0.38202247191011235,
+  "neither": 0.27528089887640445,
+  "win_rate": 0.4887640449438202,
+  "active": 0.357429718875502,
+  "trades_per_day": 0.357429718875502,
+  "base_gross_exp": 6.037172284644195,
+  "lift": -17.31807116104869,
+  "z": -0.7011182512366636,
+  "base_target_first": 0.3698501872659176,
+  "p_long": 0.6853932584269663,
+  "lift_h1": -33.16217228464419,
+  "lift_h2": -0.36856763348140476,
+  "neighbour_z": -0.6488196692060129,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no profit before costs",
+   "lift not positive in both halves",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "new",
+  "setup": "pwh_break",
+  "setup_params": {},
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 129,
+  "gross_exp": 7.372093023255814,
+  "net_exp": 5.872093023255814,
+  "net": 757.5,
+  "target_first": 0.4573643410852713,
+  "stop_first": 0.4263565891472868,
+  "neither": 0.11627906976744196,
+  "win_rate": 0.5348837209302325,
+  "active": 0.25903614457831325,
+  "trades_per_day": 0.25903614457831325,
+  "base_gross_exp": 3.28733850129199,
+  "lift": 4.0847545219638235,
+  "z": 0.2351510870954648,
+  "base_target_first": 0.4532299741602068,
+  "p_long": 0.5658914728682171,
+  "lift_h1": 2.503706274827413,
+  "lift_h2": 5.793306659998333,
+  "neighbour_z": 0.6031169565111704,
+  "killed_by": [
+   "lift over random below z 2.0",
+   "no neighbour with lift (not a plateau)"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "new",
+  "setup": "nday_break",
+  "setup_params": {
+   "n": 10
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 135,
+  "gross_exp": 19.6,
+  "net_exp": 18.1,
+  "net": 2443.5,
+  "target_first": 0.5037037037037037,
+  "stop_first": 0.37777777777777777,
+  "neither": 0.11851851851851858,
+  "win_rate": 0.6,
+  "active": 0.2710843373493976,
+  "trades_per_day": 0.2710843373493976,
+  "base_gross_exp": -0.3922222222222221,
+  "lift": 19.992222222222225,
+  "z": 1.2743980178457084,
+  "base_target_first": 0.44197530864197526,
+  "p_long": 0.5555555555555556,
+  "lift_h1": 9.261074681238615,
+  "lift_h2": 28.83816816816817,
+  "neighbour_z": 1.397295431107345,
+  "killed_by": [
+   "lift over random below z 2.0"
+  ],
+  "advance": false
+ },
+ {
+  "instrument": "MNQ",
+  "source": "new",
+  "setup": "nday_break",
+  "setup_params": {
+   "n": 20
+  },
+  "exit": {
+   "kind": "bracket",
+   "stop": 0.25,
+   "rr": 1.0
+  },
+  "trades": 89,
+  "gross_exp": 20.56741573033708,
+  "net_exp": 19.06741573033708,
+  "net": 1697.0,
+  "target_first": 0.5168539325842697,
+  "stop_first": 0.38202247191011235,
+  "neither": 0.10112359550561795,
+  "win_rate": 0.5842696629213483,
+  "active": 0.178714859437751,
+  "trades_per_day": 0.178714859437751,
+  "base_gross_exp": -3.917415730337078,
+  "lift": 24.484831460674158,
+  "z": 1.397295431107345,
+  "base_target_first": 0.4400749063670412,
+  "p_long": 0.5730337078651685,
+  "lift_h1": 15.829915730337078,
+  "lift_h2": 31.550068791561564,
+  "neighbour_z": 1.2743980178457084,
+  "killed_by": [
+   "lift over random below z 2.0"
+  ],
+  "advance": false
+ }
+]

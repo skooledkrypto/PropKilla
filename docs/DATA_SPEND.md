@@ -8,9 +8,9 @@ Written by `data/spend.py` after every download. Do not edit by hand; the source
 | Project spend cap (Connor) | NOT SET |
 | Ceiling enforced in code | 61.99 |
 | Ask Connor before any single download above | 5.00 |
-| **Spent so far** | **52.92** |
-| **Remaining under the ceiling** | **9.07** |
-| Remaining credits | 9.07 |
+| **Spent so far** | **58.31** |
+| **Remaining under the ceiling** | **3.68** |
+| Remaining credits | 3.68 |
 
 ## Purchases
 
@@ -62,3 +62,4 @@ Written by `data/spend.py` after every download. Do not edit by hand; the source
 | 2026-12-06T05:09:44+00:00 | M2K | ohlcv-1m | 2021-12-01 | 2026-11-01 | 1983778 | 7.2991 | 5y 1-minute, unattended run 2026-12-05 (Connor pre-approved up to $56 total) |
 | 2026-12-06T05:10:24+00:00 | MNQ | ohlcv-1m | 2021-12-01 | 2026-12-01 | 2851321 | 10.6261 | 5y 1-minute, unattended run 2026-12-05 (Connor pre-approved up to $56 total) |
 | 2026-12-06T05:11:23+00:00 | MCL | ohlcv-1m | 2021-12-01 | 2026-12-01 | 3473927 | 16.5808 | 5y 1-minute, unattended run 2026-12-05 (Connor pre-approved up to $56 total) |
+| 2026-12-07T05:30:29+00:00 | M2K | tbbo | 2025-08-01 | 2025-11-01 | 2582449 | 5.3874 | order-flow pilot, M2K.v.0 (Round 3 Track B; Connor's cap $8) |
