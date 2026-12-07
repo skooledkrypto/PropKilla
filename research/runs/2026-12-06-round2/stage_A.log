@@ -1,0 +1,11 @@
+[MES] 1293 days: 498 screening, 498 validation, 38 excluded, 259 holdout (locked, not loaded)
+[MNQ] 1293 days: 498 screening, 498 validation, 38 excluded, 259 holdout (locked, not loaded)
+[MYM] 1293 days: 498 screening, 497 validation, 39 excluded, 259 holdout (locked, not loaded)
+[M2K] 1293 days: 498 screening, 497 validation, 39 excluded, 259 holdout (locked, not loaded)
+[MCL] 1291 days: 516 screening, 516 validation, 1 excluded, 258 holdout (locked, not loaded)
+[MES] stage A: 38 setups tested, 9 dropped by the activity pre-check (38 trials used)
+[M2K] stage A: 45 setups tested, 4 dropped by the activity pre-check (83 trials used)
+[MYM] stage A: 44 setups tested, 5 dropped by the activity pre-check (127 trials used)
+[MCL] stage A: 32 setups tested, 1 dropped by the activity pre-check (159 trials used)
+[MNQ] stage A: 42 setups tested, 5 dropped by the activity pre-check (201 trials used)
+stage A: 225 rows, 2 advance, 201 of 677 trials used, 600s

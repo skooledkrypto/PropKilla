@@ -128,3 +128,28 @@ Ordered by how much they matter.
 - **The `distribution` filter uses percentage changes of back-adjusted prices**, which are slightly off for older
   dates (the adjustment shifts price levels by the sum of later roll gaps).
 - **Funded Live (90/10 split) is not modelled**; the funded stage is Funded Sim at 80/20 for 60 trading days.
+
+## Added in the Round 2 unattended run (2026-12-06)
+
+- **Intraday equity is only seen at 1-minute resolution.** The hard-fail rule for a dip to the drawdown floor uses
+  each trade's worst point on 1-minute bars plus one tick of stop slippage. A faster spike through the stop would
+  be worse than modelled.
+- **`huggingface_hub` could not download the Kronos weights on this PC** (`RecursionError` inside `truststore`
+  during the TLS setup). Worked around by downloading the four public weight files with `curl` into
+  `data/store/kronos_weights/` and loading them from disk. Nothing was skipped.
+- **Kronos forecasts are sampled, not deterministic by nature.** Each batch is seeded from its first checkpoint, so
+  a rerun with the same batching gives the same numbers; a different batch size would not.
+- **Kronos was pre-trained on public market data that may include the screening period.** A screening result from
+  it is weaker evidence than the same result from a rule.
+- **Sessions family: overnight fills are costed like daytime fills** (1 tick per side). Thin-hours slippage on M2K,
+  MYM and MCL is probably worse.
+- **Session clock times are fixed in Chicago time.** In the weeks when Europe and the US are on different
+  daylight-saving time the London open is an hour off.
+- **Cross-market setups use the other markets' bars with the same timestamp**, forward-filled for up to 3 minutes
+  when a market did not trade. Live, the bars of four instruments do not close at exactly the same instant; the
+  1-bar-delay stress test is the check for that.
+- **EIA release times before 2026 could not be verified**, so the event filter blocks the whole day.
+- **The ML walk-forward retrains every 60 trading days** with fixed settings. No hyper-parameter search was done
+  beyond the 8 registered configurations, so better settings may exist; searching for them would cost trials.
+- **Trial caps allow one full run per family (two for cross-market and ML).** A second survivor in a family is
+  reported as "passed Stage A, not started" and is not tested further in this round.

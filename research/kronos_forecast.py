@@ -34,8 +34,13 @@ def load_predictor():
     sys.path.insert(0, str(ROOT / "reference" / "Kronos"))
     from model import Kronos, KronosPredictor, KronosTokenizer
     torch.manual_seed(0)
-    tok = KronosTokenizer.from_pretrained("NeoQuasar/Kronos-Tokenizer-2k")
-    model = Kronos.from_pretrained("NeoQuasar/Kronos-mini")
+    # The weight files are downloaded once with curl into data/store/kronos_weights/ (huggingface_hub's own
+    # downloader crashes on this PC: truststore recursion error). Loaded from disk; no network use here.
+    w = ROOT / "data" / "store" / "kronos_weights"
+    tok = KronosTokenizer.from_pretrained(str(w / "tok"))
+    model = Kronos.from_pretrained(str(w / "mini"))
+    tok.eval()
+    model.eval()
     return KronosPredictor(model, tok, device="cpu", max_context=2048)
 
 
@@ -87,7 +92,12 @@ def main(argv=None) -> int:
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--run", choices=["screen", "research"])
     ap.add_argument("--samples", type=int, default=3)
+    ap.add_argument("--symbols", nargs="*", default=list(SYMBOLS))
+    ap.add_argument("--threads", type=int, default=0)
     args = ap.parse_args(argv)
+    if args.threads:
+        import torch
+        torch.set_num_threads(args.threads)
     run = Run(args.config, log=lambda *_: None)
     pred = load_predictor()
     if args.probe:
@@ -102,7 +112,7 @@ def main(argv=None) -> int:
                   f"projected {per * n_all / 3600:.2f} hours for {n_all} screening checkpoints", flush=True)
         return 0
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for sym in SYMBOLS:
+    for sym in args.symbols:
         path = OUT_DIR / f"{sym}_{args.run}.parquet"
         if path.exists():
             print(f"{sym}: {path.name} exists, skipped", flush=True)

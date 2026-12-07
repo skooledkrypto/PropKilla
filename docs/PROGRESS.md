@@ -2,6 +2,17 @@
 
 If a session restarts: read this file, then `docs/RESEARCH_REPORT_2026-12-02.md`.
 
+## CHECKPOINT: Round 2 unattended run (session 6, 2026-12-06) - IN PROGRESS
+
+If a session restarts mid-run: read this block, then `research/IDEA_BANK_ROUND2.md`, then continue at the first
+unchecked step. Never open the holdout. Never change `config/round2.yaml`, `config/thresholds.yaml` or the idea bank.
+
+- [x] Part 1: rule fix (intraday dip = hard fail), 39-day speed gate, 1 trade/day activity gate, decisions logged. Commit `17352e0`.
+- [x] Part 2: idea bank pre-registered (`research/IDEA_BANK_ROUND2.md`), code `research/round2.py`, config `config/round2.yaml`. Commit `a75c79d`.
+- [ ] Part 3: Kronos screening forecasts: `uv run --group kronos python -m research.kronos_forecast --run screen` (files in `data/store/kronos/`, skipped if present)
+- [ ] Part 3: `uv run python -u -m research.funnel --config config/round2.yaml --stage A` then B, C, V (each stage resumes from its JSON in `research/runs/2026-12-06-round2/`; commit after each)
+- [ ] Part 4: report `docs/RESEARCH_REPORT_ROUND2_2026-12-06.md`, then replace this block with the session recap.
+
 ## Recap for the next session (written 2026-12-06, end of session 5: unattended run)
 
 If a session restarts: read this recap, then `docs/RESEARCH_REPORT_2026-12-06.md`.
