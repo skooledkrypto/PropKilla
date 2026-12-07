@@ -1,8 +1,13 @@
 # PROGRESS
 
-If a session restarts: read this file, then `docs/RESEARCH_REPORT_ROUND4_2026-12-07.md`.
+If a session restarts: read this file, then `docs/FINAL_SUMMARY.md`.
 
-## Recap for the next session (written 2026-12-07, end of session 8: Round 4)
+## Recap for the next session (written 2026-12-07, end of session 8: research concluded)
+
+**RESEARCH IS CONCLUDED (Connor, 2026-12-07): no more rounds.** The real-data lock is back on
+(`real_data_research_confirmed: false`); only Connor reopens it. Read `docs/FINAL_SUMMARY.md` first. A later public
+version would follow `docs/PUBLIC_RELEASE_CHECKLIST.md`. The repo is committed locally; Connor pushes it to a new
+private GitHub repo himself. The Round 4 notes below are kept as the record of the last round.
 
 If a session restarts: read this recap, then `docs/RESEARCH_REPORT_ROUND4_2026-12-07.md`.
 

@@ -2,7 +2,7 @@
 #   uv run python -m research.runner --config config/research.yaml
 # LOCK: the runner refuses any non-synthetic data source until this is true. Connor sets it himself after
 # confirming the search budget (strategies.yaml grids), gates (thresholds.yaml) and costs (costs.yaml).
-real_data_research_confirmed: true
+real_data_research_confirmed: false   # Research concluded 2026-12-07 (Connor). Only Connor reopens it
 
 data:
   source: synthetic           # PLACEHOLDER - Connor decides: synthetic | databento (databento needs data pulled first)
