@@ -7,7 +7,7 @@
 - 21 new setups in 8 idea families were pre-registered and run on screening data: 201 setup-and-market tests (24 more were dropped unrun because their signals could not give 1 trade a day).
 - Only 3 of the 201 beat a random-direction baseline by 2 standard errors. Chance alone would give about 5, so Stage A shows no evidence of an edge in any family.
 - 2 advanced: the noise-area breakout on MNQ and one machine-learning configuration on MES. The ML model lost money after costs with every filter and stopped at Stage B.
-- The noise-area breakout on MNQ reached validation. It made money out of sample ($5,458 at 1 contract over 498 days) but passed only **28%** of simulated 39-day evaluations (gate: 60%), and failed 5 gates and the stress test. It is a near-miss, not a winner.
+- The noise-area breakout on MNQ reached validation. It made money out of sample ($5,458 at 1 contract over 498 days) but passed only **28%** of simulated 39-day evaluations (gate: 60%), and failed 4 gates and the stress test. It is a near-miss, not a winner.
 - Trials: 247 used in Round 2, **570 lifetime** of 1,000. The holdout was never loaded. No data was bought and no Databento credits were spent.
 
 ## 2. Rule fix and the gates used
