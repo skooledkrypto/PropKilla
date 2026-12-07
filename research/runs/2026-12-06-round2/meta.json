@@ -1,0 +1,81 @@
+{
+ "trials_used": 247,
+ "lifetime_trials": 570,
+ "trial_budget": 677,
+ "source": "databento",
+ "finished": "2026-12-06T18:59:54",
+ "trial_sharpe_std": 0.08130508613951899,
+ "family_trials": {
+  "imom": {
+   "A": 5,
+   "B": 8,
+   "C": 28,
+   "D": 2
+  },
+  "kronos": {
+   "A": 8
+  },
+  "ml": {
+   "A": 40,
+   "B": 8
+  },
+  "other": {
+   "A": 10
+  },
+  "regime": {
+   "A": 20
+  },
+  "sess": {
+   "A": 40
+  },
+  "xmkt": {
+   "A": 37
+  },
+  "xsec": {
+   "A": 41
+  }
+ },
+ "family_budget": {
+  "xmkt": 142,
+  "xsec": 90,
+  "sess": 85,
+  "event": 0,
+  "imom": 55,
+  "regime": 65,
+  "ml": 130,
+  "kronos": 30,
+  "other": 55
+ },
+ "instruments": {
+  "MES": {
+   "screen_days": 498,
+   "valid_days": 498,
+   "excluded_days": 38,
+   "holdout_days": 259
+  },
+  "M2K": {
+   "screen_days": 498,
+   "valid_days": 497,
+   "excluded_days": 39,
+   "holdout_days": 259
+  },
+  "MYM": {
+   "screen_days": 498,
+   "valid_days": 497,
+   "excluded_days": 39,
+   "holdout_days": 259
+  },
+  "MCL": {
+   "screen_days": 516,
+   "valid_days": 516,
+   "excluded_days": 1,
+   "holdout_days": 258
+  },
+  "MNQ": {
+   "screen_days": 498,
+   "valid_days": 498,
+   "excluded_days": 38,
+   "holdout_days": 259
+  }
+ }
+}

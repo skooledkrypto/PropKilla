@@ -2,18 +2,33 @@
 
 If a session restarts: read this file, then `docs/RESEARCH_REPORT_2026-12-02.md`.
 
-## CHECKPOINT: Round 2 unattended run (session 6, 2026-12-06) - IN PROGRESS
+## Recap for the next session (written 2026-12-06, end of session 6: Round 2 unattended run)
 
-If a session restarts mid-run: read this block, then `research/IDEA_BANK_ROUND2.md`, then continue at the first
-unchecked step. Never open the holdout. Never change `config/round2.yaml`, `config/thresholds.yaml` or the idea bank.
+If a session restarts: read this recap, then `docs/RESEARCH_REPORT_ROUND2_2026-12-06.md`.
 
-- [x] Part 1: rule fix (intraday dip = hard fail), 39-day speed gate, 1 trade/day activity gate, decisions logged. Commit `17352e0`.
-- [x] Part 2: idea bank pre-registered (`research/IDEA_BANK_ROUND2.md`), code `research/round2.py`, config `config/round2.yaml`. Commit `a75c79d`.
-- [ ] Part 3: Kronos screening forecasts: `uv run --group kronos python -m research.kronos_forecast --run screen` (files in `data/store/kronos/`, skipped if present)
-- [ ] Part 3: `uv run python -u -m research.funnel --config config/round2.yaml --stage A` then B, C, V (each stage resumes from its JSON in `research/runs/2026-12-06-round2/`; commit after each)
-- [ ] Part 4: report `docs/RESEARCH_REPORT_ROUND2_2026-12-06.md`, then replace this block with the session recap.
+**Where things stand:** Connor ordered Round 2 on 2026-12-06 (new strategy types, same data, FastPass 50K EOD with
+the intraday dip as a hard fail, 39-day speed gate, 1 trade a day). It is finished. **Nothing passed.** The holdout
+has never been opened. No data was bought.
 
-## Recap for the next session (written 2026-12-06, end of session 5: unattended run)
+| Part | Status | Where |
+|---|---|---|
+| 1. Rule fix and new gates, decisions logged | Done | `CLAUDE.md`, `config/thresholds.yaml`, firm profile, `risk/rules.py` |
+| 2. Idea bank pre-registered before any result (21 setups, 8 families, trial caps) | Done | `research/IDEA_BANK_ROUND2.md`, `research/round2.py`, `config/round2.yaml` |
+| 3. Funnel on real data | Done: 201 tests, 2 advanced from A, 1 reached validation, 0 winners | `research/runs/2026-12-06-round2/` |
+| 4. Report | Done | `docs/RESEARCH_REPORT_ROUND2_2026-12-06.md` |
+
+**Numbers to remember:** 570 lifetime trials used on this dataset (430 left of 1,000). $9.07 of Databento credits
+left (expire about 2027-01-13). 185 Python tests pass.
+
+**Waiting on Connor:**
+1. Read the Round 2 report. Section 8 lists what Claude decided without him; section 9 the options.
+2. Choose: revisit the gates, buy order-flow data, allow a book of low-frequency setups, or stop.
+3. Round 1 housekeeping is still open (rotate the old Tradovate secret, fix line 1 of `.env`, back up the repo).
+
+**Do not** re-tune the MNQ noise-area breakout or add ideas to the Round 2 menu without Connor. Do not open the
+holdout: no finalist qualifies.
+
+## Earlier recap (end of session 5: Round 1 unattended run)
 
 If a session restarts: read this recap, then `docs/RESEARCH_REPORT_2026-12-06.md`.
 
@@ -74,6 +89,7 @@ and no `.env` are out of date: see the recap and benchmark above.
 | 3 | 2026-12-01 | Committed session 2. Databento key verified; spend guard built; M2K one-month test download ($0.12) found and fixed a roll bug (tail of every download switched to the thin back month; thin serial months now skipped). Cost estimates for 1/3/5 years. Old bot NinjaKing reviewed: no evaluation passed, backtests had look-ahead and no costs, execution bridge failed repeatedly; one secret found in its git history (names only in the review). Connor's message left gates, EV gate, flat-by times and the spend cap blank, so those were not logged as decided. |
 | 4 | 2026-12-02 | Overnight run instruction (FastPass 50K EOD only). Official FastPass rules fetched and profiled; simulator now models the 5 x $150 payout rule, cycle consistency, payout cap and reserve. Feasibility screen on real daily bars ($0.60): 4 of 40 products pass at 1 contract. Idea bank pre-registered (19 setups, 17 filter states, 16 exits, 1,000-trial budget). Staged-composition funnel built and run end to end on synthetic data (no-edge: 0 of 68 setups advance; planted edge: found, and still refused as a winner on fewer than 200 out-of-sample trades). Real-data research did not start: budget, years and split were blank and the lock is Connor's. |
 | 5 | 2026-12-05/06 | Unattended run ordered by Connor (halt lifted). FastPass 50K EOD profile rebuilt from his numbers: close-only drawdown with an information column for intraday dips, risk-based sizing ($200/$300/$400), funded size scaling, 21-day speed gate, activity floor, recency gate. Idea bank audited and pre-registered (26 setups, 46 variants, 21 filter states, 18 exits). Bought 5 years of 1-minute data for 5 markets ($52.21). Found and fixed a roll bug (series stopped rolling after December 2025). Funnel on real data: 171 variants, 2 beat random direction, 1 reached validation and lost money out of sample. Nothing passed. 323 trials used. Holdout not opened. |
+| 6 | 2026-12-06 | Round 2 unattended run. Intraday dip to the floor made a hard fail; 39-day speed gate; 1 trade/day activity gate. Funnel made menu-driven with per-family trial caps. 21 new setups pre-registered (cross-market, cross-sectional, sessions, noise area, regime switch, periodicity, ML walk-forward, Kronos). 201 tests on real data: 3 with lift of 2 standard errors, 2 advanced, 1 reached validation and failed 5 gates. Nothing passed. 247 trials used (570 lifetime). Holdout not opened. |
 
 ## Final summary (autonomous build session, 2026-12-01)
 

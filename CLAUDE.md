@@ -151,6 +151,7 @@ Clone references into `reference/` (shallow, `--depth 1`). Read them for pattern
 | 2026-12-06 | Trial budget for Round 2 = the remaining 677 of the lifetime 1,000 (323 used). Not to be raised. The Deflated Sharpe always uses the lifetime total | Connor |
 | 2026-12-06 | Round 1's 171 setups and their failed filter/exit combinations are CLOSED: no retests, no tweaks. Round 2 ideas must be genuinely different strategy types, pre-registered in `research/IDEA_BANK_ROUND2.md` with the trial allocation before any result | Connor |
 | 2026-12-06 | Choices Claude made during the Round 2 unattended run are listed in `docs/DECISIONS_NEEDED.md` under "Made during unattended run 2026-12-06". They are Claude's conservative picks, not Connor's decisions | Connor's instruction: take the conservative option, log it, continue |
+| 2026-12-06 | Result of Round 2 (not a decision): nothing passed. 21 new setups in 8 families, 201 setup-market tests, 3 beat random direction by 2 standard errors (fewer than chance), 2 advanced, 1 reached validation (MNQ noise-area breakout: profitable out of sample, 28% evaluation pass rate, 5 gates failed). 247 trials used, 570 lifetime; holdout not opened; no data bought. Report: `docs/RESEARCH_REPORT_ROUND2_2026-12-06.md` | Claude's note |
 
 ## Safety rules for Claude
 - Never place orders. Connor enables strategies himself.

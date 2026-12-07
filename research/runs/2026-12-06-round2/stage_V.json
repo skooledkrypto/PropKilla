@@ -1,0 +1,334 @@
+[
+ {
+  "instrument": "MNQ",
+  "family": "imom",
+  "setup": "noise_break",
+  "setup_params": {
+   "mult": 1.0
+  },
+  "filters": [],
+  "filters_dropped": [],
+  "exit": {
+   "kind": "trail",
+   "stop": 0.15
+  },
+  "risk": {
+   "risk_per_trade_usd": 400,
+   "daily_profit_cap_usd": 1350,
+   "daily_loss_stop": null,
+   "payout_reserve": 0,
+   "ev": 94.155,
+   "pass_rate": 0.395,
+   "blow_rate": 0.525,
+   "timeout_rate": 0.08,
+   "funded_blow": 0.975,
+   "payout": 489.0,
+   "avg_qty_eval": 4.772898099430903,
+   "avg_qty_funded": 4.789339174881343,
+   "risk_skip": 0.0,
+   "plateau_ev": 94.155
+  },
+  "label": "noise_break(mult=1.0) | filters none | exit kind=trail,stop=0.15",
+  "folds": [
+   {
+    "test": [
+     738853,
+     739035
+    ],
+    "exit": {
+     "kind": "trail",
+     "stop": 0.25
+    },
+    "trades": 131,
+    "net": 55.0
+   },
+   {
+    "test": [
+     739036,
+     739216
+    ],
+    "exit": {
+     "kind": "trail",
+     "stop": 0.25
+    },
+    "trades": 124,
+    "net": 2950.5
+   },
+   {
+    "test": [
+     739217,
+     739404
+    ],
+    "exit": {
+     "kind": "trail",
+     "stop": 0.25
+    },
+    "trades": 111,
+    "net": 1666.5
+   },
+   {
+    "test": [
+     739405,
+     739586
+    ],
+    "exit": {
+     "kind": "trail",
+     "stop": 0.25
+    },
+    "trades": 124,
+    "net": 786.0
+   }
+  ],
+  "oos": {
+   "trades": 490,
+   "days": 498,
+   "net_pnl": 5458.0,
+   "sharpe_daily": 0.07509437350559306,
+   "sharpe_annual": 1.1920862229359814,
+   "max_drawdown": 2396.0,
+   "gross_pnl": 6193.0,
+   "costs": 735.0,
+   "avg_trade": 11.138775510204082,
+   "win_rate": 0.5306122448979592,
+   "profit_factor": 1.1943697583732484,
+   "t_stat": 1.5464356600869456,
+   "worst_mae": -343.5,
+   "worst_intra_dd": 551.5,
+   "trades_per_day": 0.9839357429718876,
+   "best_day": 707.0,
+   "worst_day": -400.5,
+   "net_at_eval_size": 15029.5,
+   "net_at_funded_size": 15029.5,
+   "avg_size_eval": 2.746938775510204,
+   "avg_size_funded": 2.746938775510204,
+   "trades_sized": 490,
+   "active": 0.9839357429718876,
+   "recent_net": 5546.5,
+   "recent_trades": 237,
+   "best_day_sized": 1650.0
+  },
+  "lookahead_ok": true,
+  "removal": [
+   {
+    "removed": "nothing (strategy as chosen in Stage C)",
+    "trades": 620,
+    "net": 12685.5,
+    "active": 1.2449799196787148,
+    "ev": -24.101985,
+    "pass_rate": 0.2325
+   },
+   {
+    "removed": "trailing stop (stop and end-of-session exit only)",
+    "trades": 442,
+    "net": 8091.0,
+    "active": 0.8875502008032129,
+    "ev": -84.9,
+    "pass_rate": 0.1,
+    "keep": true
+   },
+   {
+    "removed": "daily risk rules (profit cap, daily stop, payout reserve)",
+    "trades": 620,
+    "net": 12685.5,
+    "active": 1.2449799196787148,
+    "ev": -29.739469999999997,
+    "pass_rate": 0.215,
+    "keep": true
+   }
+  ],
+  "stress": [
+   {
+    "test": "2x slippage",
+    "trades": 620,
+    "net": 9359.5,
+    "ok": true
+   },
+   {
+    "test": "+$1 commission per round turn",
+    "trades": 620,
+    "net": 9313.0,
+    "ok": true
+   },
+   {
+    "test": "entries delayed one bar",
+    "trades": 618,
+    "net": 4985.5,
+    "ok": true
+   },
+   {
+    "test": "best 5% of trading days removed",
+    "trades": null,
+    "net": -12635.0,
+    "ok": false
+   },
+   {
+    "test": "same rules on MES",
+    "trades": 656,
+    "net": -1395.5,
+    "ok": false
+   },
+   {
+    "test": "same rules on MYM",
+    "trades": 720,
+    "net": -15397.0,
+    "ok": false
+   },
+   {
+    "test": "same rules on M2K",
+    "trades": 671,
+    "net": -35297.499999992026,
+    "ok": false
+   }
+  ],
+  "stress_ok": false,
+  "strict": {
+   "pass_rate": 0.2765,
+   "pass_ci95": [
+    0.2568976603896372,
+    0.29610233961036286
+   ],
+   "blow_rate": 0.3965,
+   "timeout_rate": 0.327,
+   "avg_days_to_pass": 24.09403254972875,
+   "median_days_to_pass": 24.0,
+   "pass_within": {
+    "10": 0.017,
+    "15": 0.057,
+    "21": 0.1095,
+    "30": 0.2,
+    "39": 0.2765
+   },
+   "horizon_days": 39,
+   "eval_dip_rate": 0.3965,
+   "pass_rate_no_dip": 0.2765,
+   "funded_dip_rate": 0.811,
+   "avg_qty_eval": 2.747372853429021,
+   "avg_qty_funded": 2.738385283449661,
+   "funded_clip_rate": 0.0,
+   "risk_skip_rate": 0.0,
+   "funded_survival": 0.18799999999999994,
+   "funded_any_payout": 0.436,
+   "funded_payout_count": 0.524,
+   "expected_payout": 625.6528,
+   "ev": 73.99299920000001,
+   "cost_per_pass": 358.04701627486435
+  },
+  "generous": {
+   "pass_rate": 0.2775,
+   "pass_ci95": [
+    0.2578758211636767,
+    0.29712417883632336
+   ],
+   "blow_rate": 0.373,
+   "timeout_rate": 0.3495,
+   "avg_days_to_pass": 24.136936936936937,
+   "median_days_to_pass": 24.0,
+   "pass_within": {
+    "10": 0.017,
+    "15": 0.057,
+    "21": 0.1095,
+    "30": 0.2,
+    "39": 0.2775
+   },
+   "horizon_days": 39,
+   "eval_dip_rate": 0.373,
+   "pass_rate_no_dip": 0.2775,
+   "funded_dip_rate": 0.646,
+   "avg_qty_eval": 2.747593272060159,
+   "avg_qty_funded": 2.7429257200606365,
+   "funded_clip_rate": 0.0,
+   "risk_skip_rate": 0.0,
+   "funded_survival": 0.351,
+   "funded_any_payout": 0.4475,
+   "funded_payout_count": 0.729,
+   "expected_payout": 868.4866000000001,
+   "ev": 142.00503150000003,
+   "cost_per_pass": 356.7567567567567
+  },
+  "long_horizon": {
+   "pass_rate": 0.4355,
+   "pass_ci95": [
+    0.41376962973624243,
+    0.45723037026375757
+   ],
+   "blow_rate": 0.56,
+   "timeout_rate": 0.0045,
+   "avg_days_to_pass": 37.5752009184845,
+   "median_days_to_pass": 33.0,
+   "pass_within": {
+    "10": 0.02,
+    "15": 0.051,
+    "21": 0.1075,
+    "30": 0.1945,
+    "39": 0.267
+   },
+   "horizon_days": 120,
+   "eval_dip_rate": 0.56,
+   "pass_rate_no_dip": 0.4355,
+   "funded_dip_rate": 0.8125,
+   "avg_qty_eval": 2.7382057231245165,
+   "avg_qty_funded": 2.736505526273525,
+   "funded_clip_rate": 0.0,
+   "risk_skip_rate": 0.0,
+   "funded_survival": 0.1865,
+   "funded_any_payout": 0.4355,
+   "funded_payout_count": 0.5185,
+   "expected_payout": 618.7266000000001,
+   "ev": 170.45543430000004,
+   "cost_per_pass": 227.32491389207806
+  },
+  "zero_edge": {
+   "pass_rate": 0.1335,
+   "ev": -48.531393
+  },
+  "edge_over_zero_edge": 0.14300000000000002,
+  "dsr": {
+   "sharpe": 0.07509437350559306,
+   "psr": 0.9581785430642294,
+   "dsr": 2.4448271678885975e-05,
+   "sr_benchmark": 0.2513710668856734,
+   "skew": 0.9331978905751134,
+   "kurt": 5.67614328355483,
+   "n_obs": 498,
+   "n_trials": 570
+  },
+  "pbo": {
+   "pbo": 0.31746031746031744,
+   "n_splits": 252,
+   "n_variants": 16,
+   "median_logit": 1.178654996341646,
+   "mean_is_sharpe_of_winner": 0.12036477752934588,
+   "mean_oos_sharpe_of_winner": 0.08021958940176091,
+   "prob_oos_loss": 0.011904761904761904
+  },
+  "gates_strict": {
+   "oos_trades": true,
+   "oos_profit": true,
+   "pass_rate": false,
+   "edge_over_zero_edge": false,
+   "deflated_sharpe": false,
+   "pbo": true,
+   "positive_ev": true,
+   "activity": false,
+   "recency": true,
+   "all": false
+  },
+  "gates_generous": {
+   "oos_trades": true,
+   "oos_profit": true,
+   "pass_rate": false,
+   "edge_over_zero_edge": false,
+   "deflated_sharpe": false,
+   "pbo": true,
+   "positive_ev": true,
+   "activity": false,
+   "recency": true,
+   "all": false
+  },
+  "winner": false,
+  "generous_only": false,
+  "eval_size_only": false,
+  "passes_only_with_more_time": false,
+  "oos_trades_csv": "oos_MNQ_noise_break.csv"
+ }
+]

@@ -375,6 +375,14 @@ Connor was away. Each item is Claude's conservative pick, not Connor's decision.
     version of the 0.05 buffer could almost never fire; it was redefined (price must have closed beyond the range
     by the buffer earlier in the session) before the idea bank was committed.
 
+### Part 3 and 4: research and report
+54. **Kronos weights fetched with `curl`** after the HuggingFace downloader crashed on this PC. Same public files,
+    stored under `data/store/` (not committed). Kronos stayed in the run (probe: 0.7 hours projected).
+55. **Nothing was added after Stage A.** Only 247 of the 677 trials were used because 2 setups survived Stage A. The
+    unused trials were not spent on new ideas or on re-tuning the 3 setups with lift of 2 standard errors.
+56. **No LuxAlgo cross-check was run** because no candidate met the gates (the instruction made it conditional on
+    finalists).
+
 ## Previously failed (from the old bot; full evidence in `docs/PRIOR_BOT_REVIEW.md`)
 
 These are kept out of the first research run. `config/strategies.yaml` lists them under `previously_failed` and the
