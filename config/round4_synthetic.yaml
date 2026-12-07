@@ -1,0 +1,48 @@
+# SYNTHETIC plumbing run (no real data, no lifetime ledger) of ROUND 4: the last free ideas (Connor, 2026-12-07: "exhaust all free strategy options before giving up").
+# Read by research/round4_run.py. The menu, the selection rules and the trial caps are pre-registered in
+# research/IDEA_BANK_ROUND4.md. Nothing here changes after Stage A starts. Gates are those of Round 3, unchanged.
+run_dir: research/runs/synthetic_round4
+menu: round4                           # research/round4.py (set by Run4)
+firm: tradeday_fastpass_50k_eod        # the only gate profile (Connor)
+data:
+  source: synthetic
+  synthetic: {start: "2021-01-04", days: 420, seed: 11, open_drive: 0.35}
+instruments: [MES, M2K, MYM, MCL, MNQ, MNQ_MES, MYM_MES, M2K_MES]   # the last three are two-leg pairs (research/round4.py)
+related:                               # "same rules on a related instrument" groups
+  - [MES, MNQ, MYM, M2K]
+  - [MNQ_MES, MYM_MES, M2K_MES]
+breadth_group: [MES, MNQ, MYM, M2K]
+split:                                 # Connor: last 20% locked holdout; the rest 50/50 screening / validation
+  screen: 0.40
+  validate: 0.40
+  holdout: 0.20
+trial_budget: 142                      # 282 of the lifetime 1,000 were left; 140 stay unused (see the idea bank)
+stage_caps:                            # not transferable between stages
+  A: 70                                # every pre-registered setup x variant x market, once
+  C: 60                                # up to 10 exits for each of at most 6 Stage A survivors
+  K: 12                                # the book: 12 sizing and daily-risk settings, one book only
+rules:                                 # all as in Round 3
+  baseline_seeds: 30
+  a_min_trades: 80
+  a_min_z: 2.0
+  a_neighbour_z: 1.0
+  a_max_advance: 6
+  reference_risk_usd: 300
+  v_folds: 4
+  v_min_trades: 100
+  v_min_z: 2.0
+  book_max_components: 6
+  book_max_corr: 0.70
+risk_grid:
+  risk_per_trade_usd: [200, 300, 400]
+  daily_profit_cap_usd: [null, 1350]
+  daily_loss_stop: [null]
+  payout_reserve: [0, 1000]
+prop_sim:
+  n_sims_screen: 400
+  n_sims_final: 2000
+  horizon_days: 39
+  funded_horizon_days: 60
+  info_horizon_days: 120
+  block_days: 1
+  seed: 2026

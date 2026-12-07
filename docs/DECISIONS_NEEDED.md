@@ -465,6 +465,43 @@ any of them.
 87. **Repos cloned into `reference/`:** greysun/Orderflow (MIT), nkaz001/hftbacktest (MIT),
     databento/databento-python (Apache-2.0). Licences are recorded in `docs/REFERENCE_NOTES.md`. No code copied.
 
+## Made by Claude in Round 4 (2026-12-07)
+
+Connor's instruction was one line: "Exhaust all free strategy options before giving up." Everything below is how
+Claude read it. They are Claude's conservative picks, not Connor's decisions, and he can overturn any of them.
+
+### Registration (all fixed before any Round 4 result)
+88. **What the instruction means.** Read as: run one more round on the data already owned, spending nothing, on
+    ideas that were never tested. NOT read as permission to change gates, raise the trial budget, re-tune closed
+    setups, build a book from near-misses, or open the holdout. Alternative: Connor may have meant something
+    wider (other firms' rules, looser gates); those are his calls and are listed in the report as open levers.
+89. **Trial budget for the round: 142, leaving 140 of the lifetime 1,000.** The draft order-flow idea bank needs
+    135. "Exhaust" was read as "test every idea worth a trial", not "use every trial". Alternative: use all 282.
+90. **Free public data is allowed as a signal.** VIX closes (CBOE) and the 10-year Treasury yield (treasury.gov),
+    downloaded with no key and no account. Connor's rule forbids paid API calls; these are free files. Nothing
+    about Connor or the project was sent. The files sit in `data/store/external/` and are not committed.
+    FRED timed out twice, so the Treasury's own files were used for the yield.
+91. **One-sided setups get timing baselines** (random minute; random day), and the lower z counts. Round 3 dropped
+    turn-of-the-month for the lack of such a baseline and called it "Connor's call". Claude chose the stricter of
+    the options it could see: the rule must beat being long at other times AND on other days. Alternative: count
+    the market's drift as edge (the random-direction baseline cannot, and a drift-only rule would then pass on
+    drift alone).
+92. **Thresholds were picked after counting raw signals** on screening days (no trade simulated, no P&L). One was
+    moved for that reason: `vix_spike` 0.10 (71 days) became 0.08 (98 days), because Stage A needs 80 trades.
+93. **Overnight trades use the daytime cost model** (1 tick a side). Optimistic at 01:00 CT and on Sunday evening,
+    most of all for M2K and MYM. The 2x slippage stress covers part of it.
+94. **The whole-night variant ends about 07:00 CT** (840 minutes from 17:00), so that nothing is held into the
+    07:30 CT data releases, where TradeDay liquidates positions.
+95. **Turn of the month uses the weekday calendar and ignores holidays**, so the days are known in advance.
+96. **Two-leg pairs are modelled as one synthetic instrument** with fixed contract counts (2 MNQ : 3 MES, 3 MYM :
+    2 MES, 3 M2K : 1 MES), both legs' costs, bars only where both legs traded, and stops checked at bar opens
+    and closes. Stop fills are somewhat optimistic. The "+$1 commission" stress adds $1 per pair, not per
+    contract. If a pair reached the book, Stage K stops with an error until the book counts contracts per leg.
+97. **Ideas dropped without a test** are listed with reasons in `research/IDEA_BANK_ROUND4.md` section 5
+    (multi-day holds, news days, day-of-week rules, a second machine-learning pass, the tick pilot, and others).
+98. **`research/round3_run.py` was edited** to let a later menu supply its own baseline test and per-setup exit
+    lists. Round 3's behaviour is unchanged (its tests pass); its results were not re-run.
+
 ## Previously failed (from the old bot; full evidence in `docs/PRIOR_BOT_REVIEW.md`)
 
 These are kept out of the first research run. `config/strategies.yaml` lists them under `previously_failed` and the

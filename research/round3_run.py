@@ -50,10 +50,22 @@ def _vkey(params: dict) -> str:
     return json.dumps(params, sort_keys=True)
 
 
+def _exits(run: Run, row: dict) -> list[dict]:
+    """The exit menu for one component (Round 3: one list for all; Round 4: clock setups have their own)."""
+    return run.M.exits_for(row["setup"], row["setup_params"]) if hasattr(run.M, "exits_for") else run.M.exits
+
+
+def _nb(run: Run, row: dict, k: int) -> list[int]:
+    return run.M.neighbours_for(row["setup"], row["setup_params"], k) if hasattr(run.M, "neighbours_for") else run.M.exit_neighbours(k)
+
+
 # ============================================================================ the Time Machine test
 def time_machine(run: Run, sym: str, p: dict, which: str = "screen", keep: set | None = None) -> tuple[pd.DataFrame, dict]:
     """The setup's trades and their lift over a matched random baseline: the same entry bars with the direction
-    drawn at random, `baseline_seeds` times. `keep` restricts both to a set of trading days (validation)."""
+    drawn at random, `baseline_seeds` times. `keep` restricts both to a set of trading days (validation).
+    A later round's menu may bring its own version (Round 4: baselines for one-sided setups)."""
+    if hasattr(run.M, "time_machine"):
+        return run.M.time_machine(run, sym, p, which, keep)
     d = run.data(sym)
     bars = d[which]
     full = run.bt(sym, which, p)
@@ -151,10 +163,10 @@ def stage_a(run: Run) -> list[dict]:
 
 # ============================================================================ Stage C: exits
 def stage_c(run: Run) -> list[dict]:
-    out, EX = [], run.M.exits
+    out = []
     run.ensure_cross()
     for a in [r for r in run.load("stage_A") if r["advance"]]:
-        sym = a["instrument"]
+        sym, EX = a["instrument"], _exits(run, a)
         days = run.data(sym)["screen_days"]
         specs = [run.M.spec(a["setup"], a["setup_params"], (), ex) for ex in EX]
         row = {"instrument": sym, "source": a["source"], "setup": a["setup"], "setup_params": a["setup_params"], "stage_a_z": a["z"],
@@ -170,11 +182,11 @@ def stage_c(run: Run) -> list[dict]:
             run.sharpes.append(sr)
             exits.append({"exit": ex, **tstats(tr, days), "sharpe": sr})
         for k, e in enumerate(exits):
-            nb = [exits[j]["sharpe"] for j in run.M.exit_neighbours(k)]
+            nb = [exits[j]["sharpe"] for j in _nb(run, a, k)]
             e["plateau"] = min(e["sharpe"], float(np.mean(nb))) if nb and e["trades"] >= run.rules["a_min_trades"] else None
         k = int(np.argmax([e["plateau"] if e["plateau"] is not None else -1e18 for e in exits]))
         row.update(exits=exits, chosen_exit=exits[k]["exit"], exit_index=k, exit_plateau=exits[k]["plateau"],
-                   neighbour_exits=[EX[j] for j in run.M.exit_neighbours(k)])
+                   neighbour_exits=[EX[j] for j in _nb(run, a, k)])
         if exits[k]["plateau"] is None or exits[k]["plateau"] <= 0 or exits[k]["net_exp"] <= 0:
             row["killed_by"].append("no exit with profit after costs on a plateau (screening data)")
         out.append(row)
@@ -193,14 +205,14 @@ def comp_name(c: dict) -> str:
 
 
 def stage_v(run: Run) -> list[dict]:
-    R, th, out, EX = run.rules, run.thresholds, [], run.M.exits
+    R, th, out = run.rules, run.thresholds, []
     run.ensure_cross()
     P = run.cfg["prop_sim"]
     all_sr = run.prior_sharpes + run.sharpes               # every trial ever run on this dataset
     sr_std = float(np.std(all_sr, ddof=1)) if len(all_sr) > 1 else None
     ref = float(R["reference_risk_usd"])
     for c in [r for r in run.load("stage_C") if r["advance"]]:
-        sym = c["instrument"]
+        sym, EX = c["instrument"], _exits(run, c)
         d = run.data(sym)
         vdays = d["valid_days"]
         vset = set(vdays.tolist())
@@ -210,7 +222,7 @@ def stage_v(run: Run) -> list[dict]:
         base_p = mk(ex)
 
         # ---- walk-forward: each validation fold trades the plateau member that did best on everything before it
-        members = [k] + run.M.exit_neighbours(k)
+        members = [k] + _nb(run, c, k)
         vtr = [run.bt(sym, "research", mk(EX[j])) for j in members]
         vdaily = [st.daily_pnl(t, d["research_days"]) for t in vtr]
         folds, parts = [], []
@@ -256,7 +268,8 @@ def stage_v(run: Run) -> list[dict]:
         stress.append({"test": "best 5% of trading days removed", "trades": None, "net": float(dv.iloc[:-k5].sum()),
                        "ok": bool(dv.iloc[:-k5].sum() > 0)})
         rel_ok = []
-        from research.round3 import applicable
+        from research import round3 as _r3
+        applicable = getattr(run.M, "applicable", None) or _r3.applicable
         for other in run.group(sym):
             if not applicable(c["setup"], c["setup_params"], other):
                 continue
@@ -322,7 +335,7 @@ def _load_oos(run: Run, v: dict) -> pd.DataFrame:
 def simulate_book(run: Run, comps: dict[str, pd.DataFrame], days, g: dict, n_sims: int, reading="strict", flip=False,
                   horizon=None):
     """The book on one account: size, combined limit, merge overlaps, then the two-stage FastPass Monte Carlo."""
-    limit = run.eval_limit("MES")                           # every market in the book is a micro: one shared limit
+    limit = int(run.firm.evaluation.contract_limit(True))   # every market in the book is a micro: one shared limit
     clusters, taken, info = bk.book(comps, float(g["risk_per_trade_usd"]), limit)
     ov = {k: g[k] for k in RISK_KEYS if k != "risk_per_trade_usd"}       # the clusters are already sized
     res = run.prop(clusters, days, "MES", ov, n_sims, reading, flip, horizon) if len(clusters) else None
