@@ -201,7 +201,7 @@ def build(config_path: str = "config/overnight.yaml") -> str:
     b_max = R["a_max_advance"] * (len(cp.MENU_FILTERS) + 3)
     c_max = R["b_max_advance"] * (len(cp.MENU_EXITS) + risk_n)
     d_max = R["b_max_advance"] * 5
-    act = f"{th['min_active_day_frac']:.0%}"
+    act = f"{th.get('min_active_day_frac', 0.60):.0%}"   # Round 1 text; Round 2 uses min_trades_per_day
     L = ["# IDEA BANK (pre-registered 2026-12-05)", "",
          "Written by `research/idea_bank.py` and committed **before** any strategy is run on real data. Rules, "
          "parameters and grids are read from `research/compose.py` and `config/overnight.yaml`, the code and config "

@@ -14,15 +14,15 @@ evaluation:
   drawdown_lock: none                  # NOT PUBLISHED - headline = the floor keeps trailing (see unknown_rules)
   drawdown_lock_offset: 0
   daily_loss_limit: null               # NOT PUBLISHED - Connor: use none
-  eod_breach_check: eod                # CONNOR - the floor is checked and trailed only at the session close.
-                                       # Intraday dips below the floor are counted for information, never a fail.
+  eod_breach_check: intraday           # CONNOR 2026-12-06 (TradeDay help centre): the floor TRAILS only at the close,
+                                       # but equity at or below the active floor at ANY point in the day fails the account.
   consistency_pct: 0.45                # CONNOR - best day <= 45% of total profit; a bigger day raises the profit needed
   min_trading_days: 3                  # CONNOR
   max_contracts: 5                     # CONNOR - 5 contracts (50 micros)
   max_contracts_unit: minis
   micros_per_mini: 10
   max_trades_per_day: 200              # TradeDay terms
-  time_limit_days: null                # no firm time limit; Connor's 21-day speed gate is the simulation horizon
+  time_limit_days: null                # no firm time limit; Connor's speed gate (39 trading days) is the simulation horizon
   flatten_by: "15:50"                  # kept as configured (Connor: keep the current settings)
 unknown_rules:
   drawdown_lock: {strict: none, generous: at_start_balance}      # CONNOR: report both; headline = strict
@@ -39,7 +39,7 @@ funded:                        # Funded Sim stage
   drawdown_type: eod_trailing
   drawdown_lock: none
   drawdown_lock_offset: 0
-  eod_breach_check: eod                # CONNOR - close only
+  eod_breach_check: intraday           # CONNOR 2026-12-06 - an intraday dip to the floor fails the funded account too
   daily_loss_limit: null               # NOT PUBLISHED - none
   consistency_pct: 0.45                # CONNOR
   max_contracts: 2                     # CONNOR - 2 contracts (20 micros) ...

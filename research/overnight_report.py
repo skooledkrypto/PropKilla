@@ -116,7 +116,7 @@ def _profile_lines(cfg: dict) -> list[str]:
         f"| Deflated Sharpe (lifetime trial count) | at least {th['min_deflated_sharpe_prob']} |",
         f"| PBO | at most {th['max_pbo']} |",
         "| EV per attempt at $99 | above $0 |",
-        f"| **Activity floor** | trades on at least {th['min_active_day_frac']:.0%} of validation days |",
+        f"| **Activity floor** | trades on at least {th.get('min_active_day_frac', 0.60):.0%} of validation days |",
         f"| **Recency gate** | profitable after costs over the last {th['recent_window_days']} validation days |",
         "| Also required | stress tests and the look-ahead check |",
         "", "| Other settings | Value |", "|---|---|",

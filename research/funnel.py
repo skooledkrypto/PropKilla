@@ -87,7 +87,7 @@ class Run:
         self.instruments = load_instruments()
         self.firm = load_firm(resolve(f"config/firms/{self.cfg['firm']}.yaml"))
         self.thresholds = load_yaml("config/thresholds.yaml")
-        self.act_min = float(self.thresholds["min_active_day_frac"])
+        self.act_min = float(self.thresholds["min_trades_per_day"])     # ACTIVITY GATE: average trades per trading day
         if int(self.cfg["prop_sim"]["horizon_days"]) != int(self.thresholds["max_eval_days"]):
             raise ValueError("prop_sim.horizon_days must equal thresholds.max_eval_days (the speed gate)")
         self.dir = resolve(self.cfg["run_dir"])
@@ -224,7 +224,8 @@ def sized(tr: pd.DataFrame, risk_usd: float, limit: int) -> pd.DataFrame:
 
 
 def active_frac(tr: pd.DataFrame, days) -> float:
-    return float(tr["trading_day"].nunique() / max(len(days), 1)) if len(tr) else 0.0
+    """ACTIVITY (Connor, 2026-12-06): average trades per trading day. (The name is kept from the 60%-of-days rule.)"""
+    return float(len(tr) / max(len(days), 1))
 
 
 def tstats(tr: pd.DataFrame, days=None) -> dict:
@@ -243,11 +244,13 @@ def tstats(tr: pd.DataFrame, days=None) -> dict:
 
 
 def signal_day_frac(run: Run, sym: str, p: dict) -> float:
-    """Share of screening days with at least one raw entry signal. No trade is simulated and no P&L is seen."""
+    """Upper bound on trades per screening day from the raw entry signals: the mean over days of
+    min(signal bars that day, max trades per day). No trade is simulated and no P&L is seen."""
     bars = run.data(sym)["screen"]
     strat = build_strategy("composed", p, run.instruments[sym])
     strat.prepare(bars)
-    return float(len(np.unique(bars.day[strat.candidates()])) / max(len(run.data(sym)["screen_days"]), 1))
+    _, counts = np.unique(bars.day[strat.candidates()], return_counts=True)
+    return float(np.minimum(counts, int(p["max_trades_per_day"])).sum() / max(len(run.data(sym)["screen_days"]), 1))
 
 
 # ============================================================================ Stage A
@@ -273,7 +276,7 @@ def stage_a(run: Run) -> list[dict]:
                 rows.append({"instrument": sym, "setup": p["setup"], "setup_params": p["setup_params"], **tstats(pd.DataFrame(), days),
                              "signal_days": f, "precheck_dropped": True, "base_gross_exp": None, "lift": None, "z": None,
                              "lift_h1": None, "lift_h2": None, "base_target_first": None,
-                             "killed_by": [f"pre-check: signals on {f:.0%} of days, below the activity floor (not run, not a trial)"]})
+                             "killed_by": [f"pre-check: at most {f:.2f} trades a day from its signals, below the activity gate (not run, not a trial)"]})
             else:
                 p["_sig"] = f
                 specs.append(p)
@@ -321,7 +324,7 @@ def stage_a(run: Run) -> list[dict]:
         if r["trades"] < R["a_min_trades"]:
             why.append(f"fewer than {R['a_min_trades']} trades")
         if (r["active"] or 0) < run.act_min:
-            why.append(f"trades on fewer than {run.act_min:.0%} of days (activity floor)")
+            why.append(f"fewer than {run.act_min:g} trades per day (activity gate)")
         if r["z"] is None or r["z"] < R["a_min_z"]:
             why.append(f"lift over random below z {R['a_min_z']}")
         if r["gross_exp"] <= 0:
@@ -488,7 +491,7 @@ def stage_c(run: Run) -> list[dict]:
             row["info_long_horizon"] = {"days": info_h, "pass_rate": r.pass_rate, "ev": r.ev_per_attempt,
                                         "median_days_to_pass": r.median_days_to_pass}
         if best["plateau_ev"] <= 0:
-            row["killed_by"].append("no sizing / daily-risk setting with positive EV on a plateau (21-day evaluation)")
+            row["killed_by"].append("no sizing / daily-risk setting with positive EV on a plateau (evaluation inside the speed gate)")
         out.append(row)
         run.log(f"[{sym}] stage C {b['setup']}: exit {chosen['exit']}, risk {best} ({run.trials} trials)")
     for r in out:
@@ -510,7 +513,7 @@ def gates(th: dict, summary: dict, dsr: dict, pbo: dict, sim, edge: float, sized
          "deflated_sharpe": ge(dsr.get("dsr"), th["min_deflated_sharpe_prob"]),
          "pbo": None if pbo.get("pbo") is None or np.isnan(pbo["pbo"]) else bool(pbo["pbo"] <= th["max_pbo"]),
          "positive_ev": bool(sim.ev_per_attempt > 0),
-         "activity": bool(active >= th["min_active_day_frac"]),
+         "activity": bool(active >= th["min_trades_per_day"]),
          "recency": bool(recent_net > 0) if th.get("require_recent_12m_profit") else True}
     g["all"] = all(v is True for v in g.values())
     return g

@@ -48,7 +48,8 @@ class AccountTracker:
         self.day_profits: list[float] = []
         self._traded_today = False
         self.withdrawn = 0.0
-        self.intraday_dips = 0     # trades whose worst point was at or below the floor (information only on close-only accounts)
+        self.intraday_dips = 0     # trades whose worst point was at or below the floor. With eod_breach_check = intraday
+                                   # (FastPass, Connor 2026-12-06) the first one fails the account.
 
     # ------------------------------------------------------------------ floor
     def _floor_for_peak(self, peak: float) -> float:
@@ -132,6 +133,7 @@ class AccountTracker:
         return False
 
     def _fail_at_floor(self) -> str:
+        self.intraday_dips += 1                    # failed inside the day, not at the close
         self.day_pnl += self.floor - self.balance
         self.balance = self.floor
         return self._fail(BREACH_DRAWDOWN)

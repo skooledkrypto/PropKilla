@@ -31,7 +31,7 @@ risk_grid:                             # sizing and daily risk rules tested in S
 prop_sim:
   n_sims_screen: 150
   n_sims_final: 500
-  horizon_days: 21                     # Connor's SPEED GATE: not passing within 21 trading days is a fail
+  horizon_days: 39                     # Connor's SPEED GATE (2026-12-06): not passing within 39 trading days is a fail
   funded_horizon_days: 60              # Connor
   info_horizon_days: 120               # information only: would it pass with more time (never a gate)
   block_days: 1

@@ -313,6 +313,28 @@ Connor was away and said: take the more conservative option, log it here, contin
 31. **Nothing was done with the 677 unused trials.** The pre-registered menu was run once, as registered. Adding
     ideas after seeing results would have broken the pre-registration, so the deferred list waits for Connor.
 
+## Made during unattended run 2026-12-06 (Round 2)
+
+Connor was away. Each item is Claude's conservative pick, not Connor's decision. Connor can overturn any of them.
+
+### Part 1: rules and gates
+32. **Intraday-dip rule applied to both readings.** Connor made the dip a hard fail. The profile had no "generous"
+    reading for it, and none was added: strict and generous now differ only in the drawdown lock (and the payout
+    consistency basis). Conservative because no reported number relaxes the rule.
+33. **"At or below the floor" fails.** TradeDay's wording is "never fall below"; the simulator fails the account when
+    equity touches the floor exactly (equity <= floor). The stricter of the two readings.
+34. **Intraday equity is measured from each trade's worst point (MAE) on 1-minute bars**, with the stop assumed to
+    fill one tick worse. Equity between bars is not seen. A gap through a stop is modelled at the next bar's open.
+35. **Activity gate measured on trades actually taken at evaluation size** (trades skipped because one contract
+    already exceeds the risk cap do not count), divided by ALL validation trading days, including days with no trade.
+36. **Activity pre-check changed to match the new gate.** Before a setup is run, the most trades a day its raw signals
+    could give (signal bars per day, capped at its trades-per-day limit) is computed with no P&L. Below 1.0 = dropped,
+    not a trial. This is the "structurally cannot average 1 trade a day" test in numbers.
+37. **Round 1's run config (`config/overnight.yaml`) is kept as a record and can no longer be run** (its 21-day
+    horizon does not match the gate file). Not edited to 39 days, so Round 1's numbers stay reproducible in git only.
+38. **The live kill switch (C#) was not changed.** It already treats an end-of-day account as failed the moment
+    equity reaches the floor intraday (it has no close-only mode), so it was already on the strict side.
+
 ## Previously failed (from the old bot; full evidence in `docs/PRIOR_BOT_REVIEW.md`)
 
 These are kept out of the first research run. `config/strategies.yaml` lists them under `previously_failed` and the

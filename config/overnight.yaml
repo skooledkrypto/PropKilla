@@ -1,4 +1,5 @@
-# Research run of 2026-12-05 (Connor's unattended-run instruction). Read by research/funnel.py.
+# ROUND 1 RECORD (run of 2026-12-05, finished). Its 21-day horizon no longer matches config/thresholds.yaml, so the
+# funnel refuses to run it again. Round 2 uses config/round2.yaml.
 # The selection rules below are pre-registered in research/IDEA_BANK.md. Do not change them mid-run.
 run_dir: research/runs/2026-12-05
 firm: tradeday_fastpass_50k_eod        # the only gate profile (Connor)

@@ -55,7 +55,7 @@ class Attempt:
     clipped: int = 0
     skipped: int = 0
     payout_count: int = 0
-    dipped: bool = False        # equity was at or below the floor inside a trade at least once (close-only accounts)
+    dipped: bool = False        # equity was at or below the floor inside a trade (a hard fail unless eod_breach_check = eod)
     qty_sum: float = 0.0        # contracts summed over trades taken
     risk_skipped: int = 0       # trades skipped because 1 contract already exceeded the per-trade risk cap
 
@@ -234,7 +234,8 @@ class PropSimResult:
     horizon_days: int = 0
     median_days_to_pass: float = float("nan")
     pass_within: dict | None = None          # {days: share of ALL attempts that passed within that many trading days}
-    eval_dip_rate: float = 0.0               # share of attempts with an intraday dip to or below the floor (information)
+    eval_dip_rate: float = 0.0               # share of attempts with an intraday dip to or below the floor (these FAIL when
+                                             # eod_breach_check = intraday; information only when it is eod)
     pass_rate_no_dip: float = 0.0            # share of attempts that passed without any such dip (= the pass rate if a dip failed the account)
     funded_dip_rate: float = 0.0
     avg_qty_eval: float = float("nan")       # average contracts per trade taken
@@ -306,7 +307,7 @@ def monte_carlo(pool: list[np.ndarray], firm: FirmProfile, is_micro: bool, n_sim
         pool_trades=int(sum(len(d) for d in pool)),
         horizon_days=horizon_days,
         median_days_to_pass=float(np.median(days_pass)) if days_pass else float("nan"),
-        pass_within={int(k): float(np.sum(np.array(days_pass) <= k)) / n_sims for k in (10, 15, 21) if k <= max(horizon_days, 21)},
+        pass_within={int(k): float(np.sum(np.array(days_pass) <= k)) / n_sims for k in (10, 15, 21, 30, 39) if k <= max(horizon_days, 21)},
         eval_dip_rate=dips / n_sims, pass_rate_no_dip=pass_no_dip / n_sims, funded_dip_rate=f_dip / n_sims,
         avg_qty_eval=e_qty / e_tr if e_tr else float("nan"), avg_qty_funded=f_qty / f_tr if f_tr else float("nan"),
         funded_clip_rate=f_clip / f_tr if f_tr else 0.0,
