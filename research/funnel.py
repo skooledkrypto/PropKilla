@@ -146,6 +146,9 @@ class Run:
         if self.cfg.get("menu", "round1") == "round2":
             from research.round2 import MENU
             self.M = MENU
+        elif self.cfg.get("menu") == "round3":
+            from research.round3 import MENU
+            self.M = MENU
         else:
             self.M = MenuR1()
         self.family_budget: dict = self.cfg.get("family_budget") or {}

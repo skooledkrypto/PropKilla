@@ -374,3 +374,164 @@ What to borrow
 
 What to avoid
 - Reads browser cookies and scrapes social sites; keep it away from the execution path and from any machine holding broker credentials.
+
+## Round 3: order-flow references (2026-12-06)
+
+Reference gathering only. No market data downloaded, no Databento API call made. Docs fetched 2026-12-06.
+
+| Repo (in `reference/`) | URL | Commit | Licence | Use |
+|---|---|---|---|---|
+| `Orderflow` | https://github.com/greysun/Orderflow | fe927b2 (2024-12-28) | MIT (`LICENCE`, Andrea Ferrante) | Cumulative delta, big-print filter, tape-speed clusters |
+| `hftbacktest` | https://github.com/nkaz001/hftbacktest | 5f3ec40 (2025-12-23) | MIT | Latency, queue and fill model ideas; Databento converter |
+| `databento-python` | https://github.com/databento/databento-python | 5a9e362 (2026-12-01) | Apache-2.0 | Official client; `examples/historical_metadata_get_cost.py` |
+| `nautilus_trader` (already there) | https://github.com/nautechsystems/nautilus_trader | 0bc0c21 | see earlier section | Book-imbalance strategy, Databento adapter |
+
+Databento's microprice / book-imbalance / markout examples are NOT in a GitHub repo; they live on the docs
+site (every page has a `.md` twin, e.g. https://databento.com/docs/examples/order-book/microprice.md).
+
+### Databento facts (official docs)
+- Index timestamp: "The DataFrame index will be set to `ts_recv` if it exists in the schema, otherwise it
+  will be set to `ts_event`." trades, tbbo, mbp-1 and bbo-1m all have `ts_recv`, so all four are indexed by
+  `ts_recv`; `ts_event` is a column. Historical requests are filtered on the index timestamp.
+  (https://databento.com/docs/api-historical/helpers/dbn-store-to-df ,
+  https://databento.com/docs/standards-and-conventions/common-fields-enums-types#index-timestamp)
+- `to_df()` defaults: `price_type="float"`, `pretty_ts=True` (tz-aware UTC), `map_symbols=True` (adds a
+  `symbol` column with the raw symbol). Raw prices are int64 in units of 1e-9. Spread prices can be negative.
+- trades (https://databento.com/docs/schemas-and-data-formats/trades): every trade event. Columns: ts_event,
+  rtype, publisher_id, instrument_id, action (always T), side, depth, price, size, flags, ts_in_delta,
+  sequence, symbol.
+- tbbo (https://databento.com/docs/schemas-and-data-formats/tbbo): "every trade event alongside the BBO
+  immediately *before* the effect of each trade". Trades columns plus bid_px_00, ask_px_00, bid_sz_00,
+  ask_sz_00, bid_ct_00, ask_ct_00 (ct = order count).
+- mbp-1 (https://databento.com/docs/schemas-and-data-formats/mbp-1): every event that changes the top level,
+  plus every trade. Same columns as tbbo; action can be A, C, M, R or T. tbbo = mbp-1 rows with action T.
+- bbo-1m (https://databento.com/docs/schemas-and-data-formats/bbo): last BBO and last sale per 1-minute
+  interval. `ts_recv` = "The end timestamp of the interval, clamped to the second/minute boundary";
+  `ts_event` = time of the last trade; price/size/side = last trade (forward-filled if no trade in the
+  interval). No record if neither a trade nor a BBO update occurred. No `action`, `depth`, `ts_in_delta`.
+  So the row indexed 14:31:00 describes the book at the END of the 14:30 minute; do not shift it again.
+- Side, when action is Trade (common-fields page, #side): "`A` - The trade aggressor was a seller",
+  "`B` - The trade aggressor was a buyer", "`N` - No side specified". Schema pages word it "**A**sk for a
+  sell aggressor in a trade, **B**id for a buy aggressor in a trade". So buy volume = size where side == "B".
+- Side N on CME: "Implied trades may not have an aggressing side set. These trades will be normalized with
+  side set to **N**one." Also: "If a trade is partially filled by contra liquidity on the implied book, we
+  show the full quantity of the trade but only the fill quantities on the direct book. A full implied trade
+  will have trade side `N`." (https://databento.com/docs/venues-and-datasets/glbx-mdp3 and Futures intro
+  example). Auction/opening trades can also be N. Track N volume as its own column; do not guess a side.
+- Implied book: the merged real+implied top of book is only in CMBP-1 / CBBO. Read-across (not stated
+  word for word): mbp-1, tbbo and bbo-1m show the direct book only, so displayed size understates liquidity.
+- Flags: bit field, test with `&` (128 F_LAST, 8 F_BAD_TS_RECV, 4 F_MAYBE_BAD_BOOK). GLBX page: outside
+  MBO "this flag [F_LAST] can be ignored"; F_PUBLISHER_SPECIFIC has no meaning on GLBX. Drop or flag rows
+  with F_BAD_TS_RECV or F_MAYBE_BAD_BOOK.
+- Trade aggregation: each CME Trade Summary entry becomes one T record, so one aggressor order sweeping
+  several levels prints several rows. Databento's markout example rebuilds the aggressor order with
+  `trades.groupby("ts_event").agg(size=sum, side=first, cost=sum)` (add instrument_id to the key). The docs
+  do not promise that equal ts_event always means one order; treat it as a heuristic for "large trade".
+- Cost: `client.metadata.get_cost(dataset="GLBX.MDP3", symbols=[...], schema="tbbo", stype_in=...,
+  start=..., end=...)` returns US dollars as a float. Default schema is "trades", so always pass `schema`.
+  "Access to metadata, symbology, and account management is free."
+  (https://databento.com/docs/api-reference-historical/metadata/metadata-get-cost ,
+  https://databento.com/docs/api-reference-historical/basics/metered-pricing). Cost can be overstated unless
+  start/end sit on 10-minute boundaries. Streaming the same data twice is billed twice.
+- Parent symbology (`stype_in="parent"`, `MNQ.FUT`): "`ES.FUT` refers to all E-mini S&P 500 futures and
+  futures spreads"; "`ESH4-ESZ4` is a calendar spread contained in `ES.FUT`". So it returns every expiry
+  plus calendar spreads, interleaved; costs more and must be filtered (symbol contains "-", or
+  `instrument_class` from the definition schema).
+  (https://databento.com/docs/standards-and-conventions/symbology)
+- Continuous (`stype_in="continuous"`, `[ROOT].[RULE].[RANK]`, e.g. `MNQ.c.0`): c = calendar (nearest
+  expiry, rolls at expiration), n = ranked by open interest at the previous day's close, v = ranked by the
+  previous day's volume. Rank 0 = front. Prices are unadjusted (no back-adjustment); the symbol maps to one
+  real instrument per date, so `instrument_id` changes at the roll. `symbology.resolve` (free) lists the
+  mapping dates. For index micros v.0 is the usual "lead month" choice; c.0 holds the expiring contract
+  through expiry week when volume has already moved.
+
+### Reference formulas
+- Databento microprice (https://databento.com/docs/examples/order-book/microprice):
+  `(bid_sz_00*ask_px_00 + ask_sz_00*bid_px_00) / (bid_sz_00 + ask_sz_00)`.
+- Databento book imbalance over N levels: `(sum bid_sz - sum ask_sz) / (sum bid_sz + sum ask_sz)`, range -1
+  to +1, 0 when both sides are empty. With mbp-1/tbbo only N=1 is possible.
+- Databento book skew (https://databento.com/docs/examples/algo-trading/high-frequency): `log10(bid_sz) -
+  log10(ask_sz)` at the top of book; their toy rule buys above k=1.7 and ignores extreme values.
+- Databento trade side in examples: `is_buy = where(side == "B", 1, -1)`; trades with side N excluded
+  (`df[(df.action == "T") & (df.side != "N")]`). No ready-made "trade-side pressure" example was found; the
+  per-minute form is ours: buy_vol = sum(size | B), sell_vol = sum(size | A), delta = buy_vol - sell_vol.
+- Databento markout (https://databento.com/docs/examples/algo-trading/execution-slippage): mid at t+offset
+  minus trade price, sign-flipped for sell aggressors. Useful for measuring our own market-order slippage.
+- NautilusTrader: indicator `reference/nautilus_trader/crates/indicators/src/book/imbalance.rs`
+  (`BookImbalanceRatio` = smaller of best bid/ask size divided by the larger, 0 to 1, no direction).
+  Strategy `crates/trading/src/examples/strategies/orderbook_imbalance/strategy.rs`: act only if larger >
+  trigger_min_size (100) and ratio < trigger_imbalance_ratio (0.20); buy at the ask if bid size > ask size,
+  else sell at the bid; size = min(smaller, max_trade_size); 1 second minimum between triggers; FOK.
+  Tutorials: `docs/tutorials/backtest_book_imbalance_betfair.md`, `docs/tutorials/gold_book_imbalance_ax.md`,
+  `examples/backtest/*_book_imbalance.py`. Databento: `docs/integrations/databento.md`,
+  `crates/adapters/databento/src/decode/primitives.rs` (`parse_aggressor_side`: A -> Sell, B -> Buy, else
+  NoAggressor), `docs/how_to/data_catalog_databento.py`. Nautilus uses Databento `ts_recv` as its event
+  time. Also `crates/indicators/src/volatility/vpin.rs` (VPIN).
+- greysun/Orderflow (`reference/Orderflow/orderflow/`): input is a Sierra Chart style tick table with Date,
+  Time, Price, Volume, TradeType (1 = traded at the bid = sell aggressor, 2 = traded at the ask = buy
+  aggressor), AskPrice, BidPrice, AskSize, BidSize, AskDOM_n/BidDOM_n. What it does:
+  `volume_profile.py` cumulative delta: running sums of ask-side and bid-side volume, reset when the session
+  flips RTH -> ETH, with an optional minimum trade size filter; `footprint.py` is only a big-print filter
+  (TradeType == side and Volume >= threshold); `_volume_factory.py:get_orders_in_row(_v2)`: per side, add
+  up consecutive trades within `seconds_split` seconds (optionally same price or within N ticks) and emit a
+  cluster when the sum reaches `min_volume_summation`; `dom.py`: sum of the first N depth levels and a depth
+  "shape" ratio sum/(max*N); `compressor.py`: range and volume bars.
+  It does NOT build a price-by-bar footprint table and has no diagonal or stacked imbalance code.
+- Footprint and imbalance to reimplement (definition from NinjaTrader's Volumetric help, not from the repo):
+  per bar and price level keep bid_vol (sell aggressors) and ask_vol (buy aggressors); level delta =
+  ask_vol - bid_vol; bar delta = sum of level deltas. Diagonal imbalance: compare ask_vol at price p with
+  bid_vol at p - 1 tick; buy imbalance if ask_vol/bid_vol >= ratio (default 1.5) and the difference >= a
+  minimum (default 10); sell imbalance is the mirror. "Stacked" = k or more consecutive levels with the same
+  imbalance; k is a parameter we must choose and count as a trial (no official definition found).
+- hftbacktest (`reference/hftbacktest/docs/latency_models.rst`, `docs/order_fill.rst`,
+  `hftbacktest/src/backtest/models/{latency,queue}.rs`, `py-hftbacktest/hftbacktest/data/utils/databento.py`):
+  three latencies (feed: exchange ts -> local ts; order entry; order response), constant or interpolated
+  from measured data. Queue models (risk-averse: advance only on trades at the price; probabilistic: part
+  of each size decrease is assumed ahead of you) matter only for resting limit orders. Its market-order
+  fill ignores size at the best price or walks a book that never changes, and it states no market impact.
+  What still matters for 1-minute decisions with market and stop orders: (1) feature time must be
+  `ts_recv`-based and available before the decision, plus a feed + order latency allowance, so a bar closing
+  at 14:31:00 fills at the first quote after 14:31:00 + latency, never at the bar close; (2) market orders
+  pay the ask/bid, not last; with 20 to 50 micros check order size against bid_sz_00/ask_sz_00 and charge
+  extra ticks when size exceeds it; (3) stop orders become market orders and slip more in fast tape. Queue
+  position is irrelevant unless limit entries are added.
+
+### NinjaTrader 8 facts (official help, https://ninjatrader.com/support/helpGuides/nt8/<page>.htm)
+- `onmarketdata.htm`: `OnMarketData(MarketDataEventArgs e)` is called in sequence for every level-one
+  change. "By default, this method is not called on historical data (backtest), however it can be called
+  historically by using TickReplay". It fires per tick in real time regardless of `Calculate`.
+- `marketdataeventargs.htm`: fields Ask, Bid, Price, Volume, Time, MarketDataType (Ask, Bid, Last, ...).
+  "Tick Replay ONLY replays the Last market data event, and only stores the best inside bid/ask price at the
+  time of the last trade event." Historical bid/ask events and bid/ask sizes do not replay.
+- `developing_for__tick_replay.htm` (two underscores): on a Last event `e.Ask` / `e.Bid` are "the current
+  asking/bidding price at the time of the last trade event". Official classification sample:
+  `Price >= Ask` -> traded at ask (buy), `Price <= Bid` -> traded at bid (sell); anything between is
+  unclassified. This is inferred from quotes, unlike Databento's exchange-reported side.
+- `tick_replay.htm`: must be switched on (Tools > Settings > Market data > Show Tick Replay, then per data
+  series). "Tick Replay isn't designed for NinjaScript strategy backtests. It doesn't give the same results
+  as running a strategy on live data". Needs tick history from the data provider; not for Renko/Line Break.
+  So Tick Replay is needed only to backfill history on load; live aggressor volume needs no Tick Replay.
+- `getcurrentbid.htm` / `getcurrentask.htm`: real-time only; "When accessed during State.Historical, the
+  Close price of the evaluated bar is substituted". `GetCurrentBidVolume()` / `GetCurrentAskVolume()` give
+  top-of-book size, also real-time only (historically the bar volume is substituted).
+- `onmarketdepth.htm`: level-two events (Operation Add/Update/Remove, Position 0 = best, Price, Volume);
+  "This method is not called on historical data (backtest)". Do not assume ordering between OnMarketDepth
+  and OnMarketData. Bid/Ask events in OnMarketData also carry Price and Volume for the best level.
+- `calculate.htm`: `Calculate` controls OnBarUpdate only. Historically OnBarUpdate runs once per bar unless
+  Tick Replay or an added 1-tick series is used. Avoid OnPriceChange for volume logic ("it can potentially
+  miss volume updates"). A 1-minute decision can stay on OnBarClose and accumulate in OnMarketData.
+- `order_flow_plus.htm`, `order_flow_volumetric_bars.htm`, `order_flow_volumetric_bars2.htm`: Order Flow +
+  (Volumetric bars, Cumulative Delta, Trade Detector, Volume Profile, VWAP, Depth Map) is "included with a
+  funded [NinjaTrader Brokerage] account", else a paid add-on subscription, or a legacy lifetime licence.
+  NinjaScript access: `AddVolumetric()`, then `VolumetricBarsType.Volumes[bar]` with BarDelta,
+  CumulativeDelta, TotalBuyingVolume, TotalSellingVolume, Trades, Get{Bid,Ask}VolumeForPrice(price),
+  MaxSeenDelta/MinSeenDelta. Bid/Ask delta needs historical bid/ask ticks from the provider, else Up/Down
+  Tick. Whether a TradeDay prop login includes Order Flow + is not stated anywhere official.
+
+### Not verified
+- That bid_sz_00/ask_sz_00/size are "contracts": docs say only "order quantity" / "size at the top level".
+- Meaning of `depth` on a trade record beyond "the book level where the update event occurred".
+- The exact time of day a continuous symbol switches contract, and whether v/n ranks can flip back.
+- That equal `ts_event` always identifies one aggressor order on CME (heuristic only).
+- Whether the TradeDay data feed delivers bid/ask-stamped historical ticks for Tick Replay, and how closely
+  NinjaTrader's price-vs-quote classification matches Databento's `side` (needs a same-day comparison).

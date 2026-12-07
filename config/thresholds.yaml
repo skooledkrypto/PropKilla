@@ -10,6 +10,8 @@ max_pbo: 0.50
 # Added by Connor on 2026-12-05, changed by Connor on 2026-12-06
 max_eval_days: 39                    # SPEED GATE: passed in fewer than 40 trading days; not passed by day 39 = FAIL (was 21)
 min_trades_per_day: 1.0              # ACTIVITY GATE: average trades per trading day on validation data (replaces 60% of days)
+                                     # Connor 2026-12-06 (Round 3): the gate applies to the BOOK (all strategies on one
+                                     # account), not to each component. The number is unchanged.
 require_recent_12m_profit: true      # RECENCY GATE: profitable after costs on the most recent 12 months of validation data
 recent_window_days: 252              # trading days counted as "the most recent 12 months"
 budget_cap_usd: null                 # PLACEHOLDER - Connor decides (total spend on evals/data; null = not set)

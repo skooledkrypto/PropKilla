@@ -2,7 +2,26 @@
 
 If a session restarts: read this file, then `docs/RESEARCH_REPORT_2026-12-02.md`.
 
-## Recap for the next session (written 2026-12-06, end of session 6: Round 2 unattended run)
+## ROUND 3 CHECKPOINT (session 7, 2026-12-06, unattended run in progress)
+
+Connor's Round 3 instruction: Track A (low-frequency book, up to 250 trials), Track B (order-flow cost table, pilot
+of at most $8, pipeline, draft idea bank), tools scout, report `docs/RESEARCH_REPORT_ROUND3_2026-12-06.md`.
+To resume: finish the first part below that is not "Done". Stages write `research/runs/2026-12-06-round3/stage_*.json`
+and `uv run python -m research.round3_run --stage all` skips finished stages.
+
+| Part | Status |
+|---|---|
+| 0. Decisions logged (`CLAUDE.md`), activity gate moved to the book | Done |
+| A1. Track A pre-registration: `research/IDEA_BANK_ROUND3.md`, `research/round3.py`, `config/round3.yaml`, tests | Done (committed before any result) |
+| A2. Track A stages A, C, V, K on real data | Not started |
+| B1. Order-flow cost table (`docs/ORDER_FLOW_COSTS.md`) | Not started |
+| B2. Pilot purchase (at most $8) | Not started |
+| B3. Order-flow pipeline and tests (`research/orderflow.py`) | Not started |
+| B4. Draft order-flow idea bank, NinjaScript feasibility note | Not started |
+| T. Tools scout (`docs/TOOLS_SCOUT.md`) | Drafted by a sub-agent; to be reviewed |
+| R. Report, final recap, commit | Not started |
+
+## Recap for the previous session (written 2026-12-06, end of session 6: Round 2 unattended run)
 
 If a session restarts: read this recap, then `docs/RESEARCH_REPORT_ROUND2_2026-12-06.md`.
 

@@ -1,0 +1,51 @@
+# ROUND 3, TRACK A: low-frequency strategy book (Connor's instruction of 2026-12-06). Read by research/round3_run.py.
+# The menu, the selection rules and the trial caps below are pre-registered in research/IDEA_BANK_ROUND3.md.
+# Nothing here changes after Stage A starts.
+run_dir: research/runs/2026-12-06-round3
+menu: round3                           # research/round3.py
+firm: tradeday_fastpass_50k_eod        # the only gate profile (Connor)
+data:
+  source: databento                    # the SAME data as Rounds 1 and 2; nothing is bought
+  excluded_days: research/runs/2026-12-05/excluded_days.json   # bad days found by the Round 1 data checks
+lifetime_ledger: research/trial_ledger_real.json   # every trial ever run on this dataset (570 before Round 3); never reset
+prior_sharpes:                         # trial Sharpes of Rounds 1 and 2, for the lifetime Deflated Sharpe spread
+  - research/runs/2026-12-05/sharpes.json
+  - research/runs/2026-12-06-round2/sharpes.json
+instruments: [MES, M2K, MYM, MCL, MNQ]
+related:                               # "same rules on a related instrument" stress group
+  - [MES, MNQ, MYM, M2K]
+breadth_group: [MES, MNQ, MYM, M2K]
+split:                                 # Connor: last 20% locked holdout; the rest 50/50 screening / validation
+  screen: 0.40
+  validate: 0.40
+  holdout: 0.20
+trial_budget: 250                      # Connor: up to 250 trials for Track A (430 of the lifetime 1,000 were left)
+stage_caps:                            # sum = 210; 40 of the 250 stay unused. Not transferable between stages
+  A: 138                               # every pre-registered setup x variant x market, once
+  C: 60                                # 10 exits for each of at most 6 Stage A survivors
+  K: 12                                # the book: 12 sizing and daily-risk settings, one book only
+rules:
+  baseline_seeds: 30                   # random-direction replays per test (as in Rounds 1 and 2)
+  a_min_trades: 80                     # was 150: a setup that trades once a week has about 100 screening trades
+  a_min_z: 2.0                         # lift over matched random direction, in standard errors (unchanged)
+  a_neighbour_z: 1.0                   # a neighbouring variant (or the same setup on a related market) must also show lift
+  a_max_advance: 6                     # at most 6 components in a book (Connor)
+  reference_risk_usd: 300              # per-trade risk used when one size is needed (as in Rounds 1 and 2)
+  v_folds: 4
+  v_min_trades: 100                    # a component with fewer out-of-sample trades cannot be judged
+  v_min_z: 2.0                         # component gate: lift over random direction on VALIDATION data
+  book_max_components: 6               # Connor
+  book_max_corr: 0.70                  # a component is not added if its daily P&L correlates above this with one already in
+risk_grid:                             # the book's sizing and daily risk rules: 12 combinations (as in Round 2)
+  risk_per_trade_usd: [200, 300, 400]  # Connor
+  daily_profit_cap_usd: [null, 1350]   # 1350 = 45% of the $3,000 target (the consistency rule)
+  daily_loss_stop: [null]
+  payout_reserve: [0, 1000]
+prop_sim:
+  n_sims_screen: 400
+  n_sims_final: 2000
+  horizon_days: 39                     # Connor's SPEED GATE: not passed by trading day 39 = fail
+  funded_horizon_days: 60              # Connor
+  info_horizon_days: 120               # information only (never a gate)
+  block_days: 1
+  seed: 2026

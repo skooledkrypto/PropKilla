@@ -383,6 +383,49 @@ Connor was away. Each item is Claude's conservative pick, not Connor's decision.
 56. **No LuxAlgo cross-check was run** because no candidate met the gates (the instruction made it conditional on
     finalists).
 
+## Made during unattended run (Round 3)
+
+Connor was away (2026-12-06). Each item is Claude's conservative pick, not Connor's decision. Connor can overturn
+any of them.
+
+### Track A: registration (all fixed before any Round 3 result)
+57. **Trial allocation: 210 of the 250 allowed.** Stage A 138 (every candidate once), exits up to 60 (10 exits x at
+    most 6 survivors), the book up to 12. The other 40 stay unused. Caps are per stage and not transferable.
+58. **Candidates (a) taken literally from the result files.** Every (setup, variant, market) that the Round 1 or
+    Round 2 pre-check dropped is in (83), plus the 4 Round 1 variants dropped "by construction" on all 5 markets
+    (20), plus the EIA idea Round 2 dropped for activity (2). Nothing that was ever run is in; a test checks this.
+59. **`noise_break` mult=1.5 is included** because it was never run on any market. It is the wider-band sibling of
+    the Round 2 MNQ near-miss (mult=1.0, tested, closed). Flagged so its result is not read as a re-tune.
+60. **No context filters and no per-component sizing for components.** Filters would cut a few-trades-a-week setup
+    below what can be judged, and sizing is a book decision. A survivor costs 10 trials (exits) instead of 45.
+61. **Minimum trades for a component: 80 on screening data (was 150), 100 out of sample.** Connor's component gate
+    list has no trade count; a once-a-week setup has about 100 trades per 498 days. The confirmed gate of 200
+    out-of-sample trades is applied to the book. Components with fewer than 200 are flagged as thin.
+62. **"Beats the random-entry baseline" for a component = the Stage A test repeated on validation days**, same
+    fixed exit, lift of 2 standard errors or more. The stricter of the readings considered (the other was "lift
+    above zero").
+63. **Deflated Sharpe, PBO, recency and stress are applied to each component at the existing thresholds** (0.95,
+    0.50, last 252 days, the Round 2 stress list). The component's standalone evaluation pass rate is reported as
+    information only: Connor moved the speed and pass-rate gates to the book.
+64. **Book construction rule:** components in order of Deflated Sharpe; one is left out if its daily P&L correlates
+    above 0.70 with one already in; at most 6. The correlation is measured on screening data.
+65. **Trades open at the same time are merged and their worst excursions are added** (as if all were at their worst
+    together). This overstates drawdown risk; the alternative needs a per-minute equity path for every trade.
+66. **Combined position limit:** in time order, a new trade gets only the contracts still free under 50 micros; the
+    funded limit cuts the whole open position in proportion.
+67. **The book's 12 sizing settings are chosen on screening data** and tested once on validation data. The book's
+    PBO gate uses the worst PBO among its components.
+68. **New setups (b) are four, all conditioned on daily information:** `streak_rev`, `d_a12` (Vibe-Trading alpha101
+    #12 on daily bars), `pwh_break`, `nday_break`. 33 trials.
+69. **Ideas dropped before testing:** macro-event trades (cannot be traded live at TradeDay, too few), the
+    turn-of-the-month long (long-only: the random-direction baseline cannot test it), last-half-hour momentum (old
+    bot's list), opening range after a narrow day, prior-week failed break, relative-volume opening drive,
+    inside-day breakout (all relatives of closed setups). Listed in the idea bank, section 5.
+70. **EIA setup uses only the 221 standard-Wednesday report days** and enters 5 or 15 minutes after 09:30 CT. The
+    39 holiday-moved weeks are left out because their release time could not be verified.
+71. **Stage A fixed exits:** as registered in Rounds 1 and 2 for the old candidates; stop 0.50 ADR with an equal
+    target for the two open-entry ideas (`streak_rev`, `d_a12`).
+
 ## Previously failed (from the old bot; full evidence in `docs/PRIOR_BOT_REVIEW.md`)
 
 These are kept out of the first research run. `config/strategies.yaml` lists them under `previously_failed` and the
