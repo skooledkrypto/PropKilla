@@ -1,27 +1,45 @@
 # PROGRESS
 
-If a session restarts: read this file, then `docs/RESEARCH_REPORT_2026-12-02.md`.
+If a session restarts: read this file, then `docs/RESEARCH_REPORT_ROUND3_2026-12-06.md`.
 
-## ROUND 3 CHECKPOINT (session 7, 2026-12-06, unattended run in progress)
+## Recap for the next session (written 2026-12-06, end of session 7: Round 3 unattended run)
 
-Connor's Round 3 instruction: Track A (low-frequency book, up to 250 trials), Track B (order-flow cost table, pilot
-of at most $8, pipeline, draft idea bank), tools scout, report `docs/RESEARCH_REPORT_ROUND3_2026-12-06.md`.
-To resume: finish the first part below that is not "Done". Stages write `research/runs/2026-12-06-round3/stage_*.json`
-and `uv run python -m research.round3_run --stage all` skips finished stages.
+If a session restarts: read this recap, then `docs/RESEARCH_REPORT_ROUND3_2026-12-06.md`.
 
-| Part | Status |
-|---|---|
-| 0. Decisions logged (`CLAUDE.md`), activity gate moved to the book | Done |
-| A1. Track A pre-registration: `research/IDEA_BANK_ROUND3.md`, `research/round3.py`, `config/round3.yaml`, tests | Done (committed before any result) |
-| A2. Track A stages A, C, V, K on real data | Not started |
-| B1. Order-flow cost table (`docs/ORDER_FLOW_COSTS.md`) | Not started |
-| B2. Pilot purchase (at most $8) | Not started |
-| B3. Order-flow pipeline and tests (`research/orderflow.py`) | Not started |
-| B4. Draft order-flow idea bank, NinjaScript feasibility note | Not started |
-| T. Tools scout (`docs/TOOLS_SCOUT.md`) | Drafted by a sub-agent; to be reviewed |
-| R. Report, final recap, commit | Not started |
+**Where things stand:** Connor ordered Round 3 on 2026-12-06 (Track A: a book of low-frequency strategies; Track B:
+order-flow prices, pilot and pipeline; a tools scout). It is finished. **No book passed: no component survived, so
+no book was built.** The holdout has never been opened.
 
-## Recap for the previous session (written 2026-12-06, end of session 6: Round 2 unattended run)
+| Part | Status | Where |
+|---|---|---|
+| 0. Decisions logged; activity gate moved to the book | Done | `CLAUDE.md`, `config/thresholds.yaml` |
+| A1. Track A pre-registration (138 tests, 24 setup names) | Done, committed before any result | `research/IDEA_BANK_ROUND3.md`, `research/round3.py`, `config/round3.yaml` |
+| A2. Track A on real data | Done: 138 tests, 1 advanced (MES `noise_break` mult=1.5), 0 survived validation, no book | `research/runs/2026-12-06-round3/` |
+| B1. Order-flow cost table | Done | `docs/ORDER_FLOW_COSTS.md`, `data/orderflow_costs.json` |
+| B2. Pilot purchase | Done: 3 months of M2K `tbbo`, $5.39 (cap $8) | `docs/DATA_SPEND.md` |
+| B3. Order-flow pipeline and tests | Done, run on the pilot (frequency only) | `research/orderflow.py`, `tests/test_orderflow.py`, `research/orderflow_pilot.py` |
+| B4. Draft order-flow idea bank (NOT run), NinjaScript note | Done | `docs/ORDER_FLOW_IDEA_BANK_DRAFT.md`, `docs/ORDER_FLOW_NINJASCRIPT.md` |
+| T. Tools scout | Done | `docs/TOOLS_SCOUT.md` |
+| R. Report | Done | `docs/RESEARCH_REPORT_ROUND3_2026-12-06.md` |
+
+**Numbers to remember:** 718 lifetime trials used on this dataset (282 left of 1,000). $3.68 of Databento credits
+left (expire about 2027-01-13); $58.31 spent on data in total; no evaluation bought. 221 Python tests pass.
+
+**Waiting on Connor:**
+1. Read the Round 3 report. Section 6 lists what Claude decided without him and the recommended next step.
+2. Choose: stop, or one last capped attempt with order-flow data (about $150 for M2K, MYM and MCL `tbbo`; MNQ and
+   MES are far dearer). Claude's recommendation: do not buy yet; if continuing, do the NinjaTrader parity check
+   first (cents of data plus one recorded sim session).
+3. Two method questions that should be settled before any further result: how the Deflated Sharpe spread is
+   measured (the bar is now about 4.0 a year), and the slippage model for multi-contract M2K orders (median 3
+   contracts at the best price).
+4. Round 1 housekeeping is still open (rotate the old Tradovate secret, fix line 1 of `.env`, compare the ledger
+   with the Databento portal, back up the repo).
+
+**Do not** re-tune the noise-area breakout (near-miss on MNQ in Round 2, failed on MES in Round 3) or the four
+Stage A near-misses, run the draft order-flow idea bank, buy more data, or open the holdout without Connor.
+
+## Earlier recap (end of session 6: Round 2 unattended run)
 
 If a session restarts: read this recap, then `docs/RESEARCH_REPORT_ROUND2_2026-12-06.md`.
 
@@ -109,6 +127,7 @@ and no `.env` are out of date: see the recap and benchmark above.
 | 4 | 2026-12-02 | Overnight run instruction (FastPass 50K EOD only). Official FastPass rules fetched and profiled; simulator now models the 5 x $150 payout rule, cycle consistency, payout cap and reserve. Feasibility screen on real daily bars ($0.60): 4 of 40 products pass at 1 contract. Idea bank pre-registered (19 setups, 17 filter states, 16 exits, 1,000-trial budget). Staged-composition funnel built and run end to end on synthetic data (no-edge: 0 of 68 setups advance; planted edge: found, and still refused as a winner on fewer than 200 out-of-sample trades). Real-data research did not start: budget, years and split were blank and the lock is Connor's. |
 | 5 | 2026-12-05/06 | Unattended run ordered by Connor (halt lifted). FastPass 50K EOD profile rebuilt from his numbers: close-only drawdown with an information column for intraday dips, risk-based sizing ($200/$300/$400), funded size scaling, 21-day speed gate, activity floor, recency gate. Idea bank audited and pre-registered (26 setups, 46 variants, 21 filter states, 18 exits). Bought 5 years of 1-minute data for 5 markets ($52.21). Found and fixed a roll bug (series stopped rolling after December 2025). Funnel on real data: 171 variants, 2 beat random direction, 1 reached validation and lost money out of sample. Nothing passed. 323 trials used. Holdout not opened. |
 | 6 | 2026-12-06 | Round 2 unattended run. Intraday dip to the floor made a hard fail; 39-day speed gate; 1 trade/day activity gate. Funnel made menu-driven with per-family trial caps. 21 new setups pre-registered (cross-market, cross-sectional, sessions, noise area, regime switch, periodicity, ML walk-forward, Kronos). 201 tests on real data: 3 with lift of 2 standard errors, 2 advanced, 1 reached validation and failed 4 gates and the stress test. Nothing passed. 247 trials used (570 lifetime). Holdout not opened. |
+| 7 | 2026-12-06 | Round 3 unattended run. Track A: activity gate moved to the book; 138 pre-registered tests of low-frequency setups (105 never-run candidates from Rounds 1 and 2, 33 new); 1 advanced, 0 survived validation, no book built; book simulator written and tested. Track B: free cost estimates for 4 tick schemas; pilot of 3 months of M2K tbbo for $5.39; order-flow pipeline with a look-ahead test; draft order-flow idea bank (not run); NinjaScript feasibility note. Tools scout: nothing to use now. 148 trials used (718 lifetime). Holdout not opened. |
 
 ## Final summary (autonomous build session, 2026-12-01)
 

@@ -172,15 +172,15 @@ Ordered by how much they matter.
   trades and could not be judged at all.
 - **EIA setup:** standard Wednesdays only, release time assumed 09:30 CT; 39 holiday-moved weeks left out.
 - **Order-flow pilot is one market for three months** (M2K, 2025-08-01 to 2025-10-31). MNQ, the market Connor
-  named, costs about 1 a month for , over the  cap. Frequencies measured on M2K may not carry to other
+  named, costs about $41 a month for `tbbo`, over the $8 cap. Frequencies measured on M2K may not carry to other
   markets.
 - **Databento marked 2025-09-17 and 2025-09-24 as degraded quality** in the pilot. They were kept; the pilot draws
   no conclusions.
 - **Tick volume and bar volume disagree on one pilot day (2025-09-16)** and on 1.5% of bars: the bars roll on our
-  own volume rule, the ticks on Databento's  rule (the previous day's volume), one day apart at the September
+  own volume rule, the ticks on Databento's `v.0` rule (the previous day's volume), one day apart at the September
   roll. A real order-flow round should build bars and ticks from the same contract series.
-- **Top-of-book features are sampled only at trade times** ( gives the quote just before each trade), not
-  continuously.  would fix that at 2 to 4 times the cost.
+- **Top-of-book features are sampled only at trade times** (`tbbo` gives the quote just before each trade), not
+  continuously. `mbp-1` would fix that at 2 to 4 times the cost.
 - **M2K top of book is thin:** median 3 contracts at the best bid or ask at trade times, mean spread 1.2 ticks.
   The cost model (1 tick of slippage per side at any size) is optimistic for orders of 10 or more M2K contracts.
   The same check has not been done for the other markets (no tick data).
@@ -188,8 +188,11 @@ Ordered by how much they matter.
   documents it in an equities example, not for CME.
 - **NinjaTrader order-flow features have not been built or run.** The feasibility note is from documentation. Trade
   counts, large-trade grouping and book sizes may differ from the research numbers; a parity check is required.
-- **Sub-agent research:**  and the Round 3 section of  were drafted
+- **Sub-agent research:** `docs/TOOLS_SCOUT.md` and the Round 3 section of `docs/REFERENCE_NOTES.md` were drafted
   by research sub-agents from public pages. Their own "not verified" lists stand.
-- **python-dotenv warns "could not parse statement starting at line 1"** on every Databento call: line 1 of 
-  is still a text line with no  (Round 1 housekeeping, Connor). The key is read correctly.
-
+- **python-dotenv warns "could not parse statement starting at line 1"** on every Databento call: line 1 of `.env`
+  is still a text line with no `=` (Round 1 housekeeping, Connor). The key is read correctly.
+- **A shell quoting mistake during this run** made the shell try to run a few backticked words from a text block as
+  commands (all failed with "command not found"; two Markdown files were opened as scripts and stopped at their
+  first lines). Nothing was changed or sent anywhere; the damaged text was rewritten. Long text is now written
+  with the file tools only.

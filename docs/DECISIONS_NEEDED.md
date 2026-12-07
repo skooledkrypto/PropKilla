@@ -437,17 +437,17 @@ any of them.
     hold-to-close exits that a "target removed" test would run.
 
 ### Track B: order flow
-76. **Pilot market: M2K, not MNQ.** Connor's example was 1 to 2 months of MNQ. That costs 1 to 7 for 
-    (5 to 0 for );  buys about one week. Three months of M2K  cost .39: 66 trading days with
+76. **Pilot market: M2K, not MNQ.** Connor's example was 1 to 2 months of MNQ. That costs $41 to $67 for `tbbo`
+    ($25 to $40 for `trades`); $8 buys about one week. Three months of M2K `tbbo` cost $5.39: 66 trading days with
     quotes, which serves the two stated purposes (prove the pipeline, estimate signal frequency) far better per
     dollar. Connor may have wanted MNQ regardless; the price table lets him decide.
-77. **Schema: ** (every trade plus the best bid and ask before it), so book imbalance and microprice could be
-    built and tested. 67% dearer than .
+77. **Schema: `tbbo`** (every trade plus the best bid and ask before it), so book imbalance and microprice could be
+    built and tested. 67% dearer than `trades`.
 78. **Pilot window 2025-08-01 to 2025-10-31:** the most recent three full months before the holdout (which starts
     2025-12-02). No holdout-period data was bought or read.
-79. **Spent .39 of the  allowed.** .68 of credits remain. The pilot was above the  ask-first limit; the
-    instruction pre-approved up to . A hard  cap on all tick purchases was added to the loader.
-80. **Symbology: the lead-month continuous contract ()**, not the parent symbol (cheaper, no spreads).
+79. **Spent $5.39 of the $8 allowed.** $3.68 of credits remain. The pilot was above the $5 ask-first limit; the
+    instruction pre-approved up to $8. A hard $8 cap on all tick purchases was added to the loader.
+80. **Symbology: the lead-month continuous contract (`M2K.v.0`)**, not the parent symbol (cheaper, no spreads).
 81. **Causality rule for ticks:** a print belongs to the bar in which it was received, not the bar of its exchange
     timestamp (53 of 2.58 million prints differ).
 82. **Large trade = an aggressor order at or above the 99th percentile of order sizes over the previous 5 sessions**
@@ -460,10 +460,10 @@ any of them.
 
 ### Tools scout and references
 86. **Sub-agents were used for read-only research** (tools scout; order-flow references and cloning three public
-    repos into ). They made no purchases and no Databento calls. Their text was reviewed, not
+    repos into `reference/`). They made no purchases and no Databento calls. Their text was reviewed, not
     re-verified line by line.
-87. **Repos cloned into :** greysun/Orderflow (MIT), nkaz001/hftbacktest (MIT),
-    databento/databento-python (Apache-2.0). Licences are recorded in . No code copied.
+87. **Repos cloned into `reference/`:** greysun/Orderflow (MIT), nkaz001/hftbacktest (MIT),
+    databento/databento-python (Apache-2.0). Licences are recorded in `docs/REFERENCE_NOTES.md`. No code copied.
 
 ## Previously failed (from the old bot; full evidence in `docs/PRIOR_BOT_REVIEW.md`)
 
